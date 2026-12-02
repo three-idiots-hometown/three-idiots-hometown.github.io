@@ -4,44 +4,55 @@ const people = {
     nickname: "Habib",
     role: "The Guru",
     image: document.querySelector('.vip-card .avatar img')?.src || "",
+    age: "19",
+    className: "12th",
+    status: "Active",
     bio: "Founder and creator of Three Idiots Hometown. A creative personality focused on YouTube, gaming modifications, voice and digital content.",
-    education: "Student",
     position: "VIP Founder • Group Admin & Creator",
-    skills: "Professional YouTuber, Gaming Mod Creator, Voice Specialist, Content Creator",
+    achievements: "Founder of Three Idiots Hometown • Voice Specialist • Content Creator • YouTuber",
     type: "VIP Founder",
     vip: true
   },
+
   gopal: {
     name: "Gopal (Meta AI)",
     nickname: "Gopal",
     role: "Digital AI Member",
     image: "",
+    age: "AI",
+    className: "Digital Member",
+    status: "Active",
     bio: "Our digital AI member — part of the hometown for conversations, ideas and creative discussions.",
-    education: "Artificial Intelligence",
     position: "Digital Member",
-    skills: "AI Assistance, Conversations, Ideas",
+    achievements: "AI Assistance • Conversations • Creative Ideas",
     type: "AI Member"
   },
-  kedu: {
-    name: "Fahmida Naznin Bindu",
-    nickname: "Kedu",
-    role: "অশিক্ষিত ওমেন",
-    image: document.querySelector('.member-card:nth-child(3) .avatar img')?.src || "",
-    bio: "A unique personality of Three Idiots Hometown, known for comedy and unforgettable funny moments.",
-    education: "Student",
-    position: "Group Member",
-    skills: "Comedy, Entertainment",
-    type: "Human Member"
-  },
+
   partho: {
     name: "Partho Kumar",
     nickname: "Partho Dada",
     role: "OVER CONFIDENT PERSON",
     image: document.querySelector('.member-card:nth-child(4) .avatar img')?.src || "",
-    bio: "A member of Three Idiots Hometown with a confident personality and a place in our unforgettable adventures.",
-    education: "Student",
+    age: "18",
+    className: "12th",
+    status: "Active",
+    bio: "Confidence এমন পর্যায়ে যে প্রস্তুতি ছাড়াই নিজেকে সব বিষয়ে Expert মনে করেন! কথায় পাহাড় জয়, কাজে মাঝে মাঝে বিরতি!",
     position: "Group Member",
-    skills: "Confidence, Adventures",
+    achievements: "Overconfidence Champion • বইয়ের সঙ্গে দূরত্ব বজায় রাখার বিশেষ দক্ষতা • আত্মবিশ্বাসে ১০০/১০০",
+    type: "Human Member"
+  },
+
+  kedu: {
+    name: "Fahmida Naznin Bindu",
+    nickname: "Kedu",
+    role: "Oshikkito Women",
+    image: document.querySelector('.member-card:nth-child(3) .avatar img')?.src || "",
+    age: "18",
+    className: "12th",
+    status: "Active",
+    bio: "Three Idiots Hometown-এর Comedy Queen! পড়াশোনার সময় উধাও, কিন্তু হাসি-ঠাট্টার আসরে সবার আগে হাজির!",
+    position: "Group Member",
+    achievements: "Comedy Queen • বইয়ের সঙ্গে লুকোচুরি খেলার অভিজ্ঞতা • Gadhar Dak Specialist",
     type: "Human Member"
   }
 };
@@ -77,10 +88,11 @@ document.querySelectorAll(".profile-button").forEach(button => {
 
     document.getElementById("profileInfo").innerHTML = `
       <div><strong>Full Name:</strong> ${person.name}</div>
-      <div><strong>Known As:</strong> ${person.nickname}</div>
-      <div><strong>Education:</strong> ${person.education}</div>
+      <div><strong>Age:</strong> ${person.age}</div>
+      <div><strong>Class:</strong> ${person.className}</div>
+      <div><strong>Active Status:</strong> 🟢 ${person.status}</div>
       <div><strong>Position:</strong> ${person.position}</div>
-      <div><strong>Skills &amp; Roles:</strong> ${person.skills}</div>
+      <div><strong>Achievements:</strong> ${person.achievements}</div>
     `;
 
     window.scrollTo({top: 0, behavior: "smooth"});
