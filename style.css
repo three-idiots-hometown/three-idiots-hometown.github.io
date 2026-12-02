@@ -56,3 +56,20 @@ footer{padding:28px 15px;text-align:center;border-top:1px solid #29283b;color:va
 footer span{color:var(--pink)}
 [hidden]{display:none!important}
 @media(max-width:650px){.site-header{flex-direction:column}.main-nav{justify-content:center;gap:12px}section{padding:52px 6%}.hero{min-height:470px}.about-box,.profile-box{padding:22px}}
+html, body {
+  min-height: 100%;
+}
+
+body {
+  background-color: #080d1b !important;
+  background-image:
+    linear-gradient(
+      rgba(3, 8, 22, 0.48),
+      rgba(3, 8, 22, 0.62)
+    ),
+    url("./hometown-bg.png") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
