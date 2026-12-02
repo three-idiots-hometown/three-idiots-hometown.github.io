@@ -84,3 +84,10 @@ body {
   background-repeat: no-repeat !important;
   background-attachment: fixed !important;
 }
+
+body {
+  background:
+    linear-gradient(rgba(3,8,22,.48), rgba(3,8,22,.62)),
+    url("./file_00000000ac5082119713eeacf0c1b98f.png")
+    center center / cover fixed no-repeat !important;
+}
