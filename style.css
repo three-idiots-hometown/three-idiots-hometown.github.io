@@ -91,3 +91,6 @@ body {
     url("./file_00000000ac5082119713eeacf0c1b98f.png")
     center center / cover fixed no-repeat !important;
 }
+.hero {
+  background: transparent !important;
+}
