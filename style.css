@@ -94,3 +94,128 @@ body {
 .hero {
   background: transparent !important;
 }
+
+
+.intro-story {
+  min-height: 390px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #171329aa, #090914aa);
+  border-top: 1px solid #a78bfa44;
+  border-bottom: 1px solid #a78bfa44;
+}
+
+.intro-story h2 {
+  font-size: clamp(30px, 6vw, 52px);
+  color: #e9d5ff;
+  margin: 12px 0;
+}
+
+.intro-story p {
+  color: #c5bddb;
+  max-width: 550px;
+}
+
+.intro-story h3 {
+  color: #f6d58b;
+  letter-spacing: 3px;
+  margin-top: 22px;
+  font-size: 14px;
+}
+
+.intro-line {
+  width: 90px;
+  height: 3px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #a78bfa, #f0abfc);
+  margin: 24px auto;
+}
+
+.showcase-section {
+  text-align: center;
+}
+
+.showcase-grid {
+  max-width: 950px;
+  margin: 35px auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+}
+
+.showcase-card {
+  padding: 30px 20px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #211b38dd, #10101ddd);
+  border: 1px solid #a78bfa55;
+  transition: .3s;
+}
+
+.showcase-card:hover {
+  transform: translateY(-8px);
+  border-color: #f0abfc;
+  box-shadow: 0 12px 35px #a78bfa22;
+}
+
+.showcase-icon {
+  font-size: 35px;
+  color: #f0abfc;
+}
+
+.showcase-card h3 {
+  color: #e9d5ff;
+  margin: 12px 0;
+  letter-spacing: 2px;
+}
+
+.showcase-card p {
+  color: #c0b8d1;
+  font-size: 14px;
+}
+
+.members-intro {
+  text-align: center;
+  padding: 65px 15px 15px;
+}
+
+.members-intro h2 {
+  font-size: clamp(30px, 6vw, 48px);
+  color: #e9d5ff;
+}
+
+.members-intro p:last-of-type {
+  color: #c0b8d1;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .intro-story {
+    min-height: 350px;
+    padding: 45px 20px;
+  }
+
+  .showcase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
