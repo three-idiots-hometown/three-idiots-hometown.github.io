@@ -73,3 +73,14 @@ body {
   background-repeat: no-repeat !important;
   background-attachment: fixed !important;
 }
+
+body {
+  background-color: #080d1b !important;
+  background-image:
+    linear-gradient(rgba(3,8,22,.48), rgba(3,8,22,.62)),
+    url("./file_00000000ac5082119713eeacf0c1b98f.png") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
