@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Three Idiots Hometown | Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #100d1d;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+      border: 1px solid #59417e;
+      border-radius: 18px;
+      background: #1b1630;
+      box-shadow: 0 15px 50px #0007;
+    }
+    h1 { font-size: 23px; text-align: center; }
+    p { color: #bcb3d0; text-align: center; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 13px;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+    input {
+      border: 1px solid #59417e;
+      background: #100d1d;
+      color: white;
+    }
+    button {
+      border: 0;
+      background: #a77aff;
+      color: #160e25;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #dashboard { display: none; }
+    .item {
+      padding: 15px;
+      margin-top: 12px;
+      background: #29213f;
+      border-radius: 10px;
+    }
+    #message {
+      font-size: 14px;
+      color: #ffc7c7;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <section id="login">
+      <h1>THREE IDIOTS HOMETOWN</h1>
+      <p>Secure Admin Login</p>
+      <input id="email" type="email" placeholder="Owner Email">
+      <input id="password" type="password" placeholder="Password">
+      <button id="loginBtn">LOGIN</button>
+      <p id="message"></p>
+    </section>
+
+    <section id="dashboard">
+      <h1>WELCOME, OWNER</h1>
+      <p>Admin Control Panel</p>
+      <div class="item">👥 Members Management</div>
+      <div class="item">📸 Memories Management</div>
+      <div class="item">🎬 Videos Management</div>
+      <div class="item">🚀 Projects Management</div>
+      <div class="item">⚙️ Website Settings</div>
+      <div class="item">🛡️ Admin Accounts</div>
+      <button id="logoutBtn">LOG OUT</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc
+    } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // আপনার Firebase Config এখানে বসবে
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "three-idiots-hometown",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const OWNER_UID = "RjZ6VlcGeLa1A6OF8jPO1xDk8dv2";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const login = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      message.textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+      } catch (error) {
+        message.textContent = "Login failed. Email অথবা Password পরীক্ষা করুন।";
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        login.style.display = "block";
+        dashboard.style.display = "none";
+        return;
+      }
+
+      let allowed = user.uid === OWNER_UID;
+
+      if (!allowed) {
+        try {
+          const snap = await getDoc(doc(db, "admins", user.uid));
+          allowed = snap.exists() && snap.data().active === true;
+        } catch (error) {
+          allowed = false;
+        }
+      }
+
+      if (allowed) {
+        login.style.display = "none";
+        dashboard.style.display = "block";
+      } else {
+        message.textContent = "আপনার Admin Permission নেই।";
+        await signOut(auth);
+      }
+    });
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+  </script>
+</body>
+</html>
