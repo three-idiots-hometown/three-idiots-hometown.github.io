@@ -1,250 +1,214 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Three Idiots Hometown | Admin Panel</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-      display: grid;
-      place-items: center;
-      background: #100d1d;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-
-    .panel {
-      width: 100%;
-      max-width: 440px;
-      padding: 28px;
-      border: 1px solid #59417e;
-      border-radius: 18px;
-      background: #1b1630;
-      box-shadow: 0 15px 50px #0007;
-    }
-
-    h1 {
-      font-size: 23px;
-      text-align: center;
-    }
-
-    p {
-      color: #bcb3d0;
-      text-align: center;
-    }
-
-    input, button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 13px;
-      border-radius: 9px;
-      font-size: 15px;
-    }
-
-    input {
-      border: 1px solid #59417e;
-      background: #100d1d;
-      color: white;
-    }
-
-    button {
-      border: 0;
-      background: #a77aff;
-      color: #160e25;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #dashboard { display: none; }
-
-    .item {
-      padding: 15px;
-      margin-top: 12px;
-      background: #29213f;
-      border-radius: 10px;
-    }
-
-    #message {
-      font-size: 14px;
-      color: #ffc7c7;
-      overflow-wrap: anywhere;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Idiots Hometown | Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#100d1d;color:white;font-family:Arial,sans-serif}
+main{max-width:760px;margin:20px auto;background:#1b1630;padding:22px;border:1px solid #59417e;border-radius:16px}
+h1,h2{text-align:center;color:#c9a5ff}
+input,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:8px;font-size:15px}
+input,textarea{background:#100d1d;color:white;border:1px solid #59417e}
+button{border:0;background:#a77aff;color:#160e25;font-weight:bold;cursor:pointer}
+.item{background:#29213f;padding:14px;margin:12px 0;border-radius:10px}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+.secondary{background:#59417e;color:white}
+.danger{background:#b94355;color:white}
+#dashboard,#editor{display:none}
+small{color:#c9b8e5}
+</style>
 </head>
-
 <body>
+<main>
+<section id="login">
+<h1>THREE IDIOTS HOMETOWN</h1>
+<p style="text-align:center">Secure Admin Login</p>
+<input id="email" type="email" placeholder="Owner Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">LOGIN</button>
+<p id="message"></p>
+</section>
 
-  <main class="panel">
+<section id="dashboard">
+<h1>ADMIN CONTROL PANEL</h1>
+<h2>👥 Members Management</h2>
+<button id="addBtn">＋ ADD NEW MEMBER</button>
+<div id="memberList">Loading members...</div>
+<button class="secondary" id="logoutBtn">LOG OUT</button>
+</section>
 
-    <section id="login">
-      <h1>THREE IDIOTS HOMETOWN</h1>
-      <p>Secure Admin Login</p>
+<section id="editor">
+<h2 id="formTitle">Add Member</h2>
+<input id="memberId" placeholder="Document ID (যেমন: newmember)">
+<input id="name" placeholder="Name">
+<input id="fullName" placeholder="Full Name">
+<input id="role" placeholder="Role">
+<input id="initial" placeholder="Initial (যেমন: HRH)">
+<input id="tagline" placeholder="Tagline">
+<textarea id="bio" placeholder="Bio"></textarea>
+<input id="photo" placeholder="Photo URL (optional)">
+<input id="skills" placeholder="Skills (কমা দিয়ে আলাদা করুন)">
+<input id="order" type="number" placeholder="Order">
+<label><input id="active" type="checkbox" checked style="width:auto"> Active</label>
+<button id="saveBtn">SAVE MEMBER</button>
+<button class="secondary" id="cancelBtn">CANCEL</button>
+<p id="formMessage"></p>
+</section>
+</main>
 
-      <input
-        id="email"
-        type="email"
-        placeholder="Owner Email"
-        autocomplete="username"
-      >
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,setDoc,deleteDoc,query,orderBy} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        autocomplete="current-password"
-      >
+const firebaseConfig={
+apiKey:"AIzaSyBICLwttybLcEeBAWJ49p2MD1i5s9NXhzo",
+authDomain:"three-idiots-hometown.firebaseapp.com",
+projectId:"three-idiots-hometown",
+storageBucket:"three-idiots-hometown.firebasestorage.app",
+messagingSenderId:"678117325890",
+appId:"1:678117325890:web:6695397640c930399bc1db",
+measurementId:"G-RCM2GF9K8C"
+};
 
-      <button id="loginBtn">LOGIN</button>
+const OWNER_UID="RjZ6VlcGeLa1A6OF8jPO1xDk8dv2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-      <p id="message"></p>
-    </section>
+const $=id=>document.getElementById(id);
+const login=$("login"),dashboard=$("dashboard"),editor=$("editor");
 
-    <section id="dashboard">
-      <h1>WELCOME, OWNER</h1>
-      <p>Admin Control Panel</p>
+$("loginBtn").onclick=async()=>{
+$("message").textContent="Logging in...";
+try{
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+}catch(e){$("message").textContent="Login failed: "+e.message;}
+};
 
-      <div class="item">👥 Members Management</div>
-      <div class="item">📸 Memories Management</div>
-      <div class="item">🎬 Videos Management</div>
-      <div class="item">🚀 Projects Management</div>
-      <div class="item">⚙️ Website Settings</div>
-      <div class="item">🛡️ Admin Accounts</div>
+onAuthStateChanged(auth,async user=>{
+if(!user){login.style.display="block";dashboard.style.display="none";editor.style.display="none";return;}
+if(user.uid!==OWNER_UID){
+alert("আপনার Owner Permission নেই।");
+await signOut(auth);return;
+}
+login.style.display="none";
+dashboard.style.display="block";
+editor.style.display="none";
+loadMembers();
+});
 
-      <button id="logoutBtn">LOG OUT</button>
-    </section>
+$("logoutBtn").onclick=()=>signOut(auth);
 
-  </main>
+async function loadMembers(){
+$("memberList").textContent="Loading...";
+try{
+const q=query(collection(db,"members"),orderBy("order"));
+const snap=await getDocs(q);
+$("memberList").innerHTML="";
+if(snap.empty){$("memberList").textContent="কোনো সদস্য পাওয়া যায়নি।";return;}
+snap.forEach(s=>{
+const m=s.data();
+const card=document.createElement("div");
+card.className="item";
+const title=document.createElement("h3");
+title.textContent=m.name||s.id;
+const detail=document.createElement("small");
+detail.textContent=(m.role||"")+" • "+(m.active?"Active":"Inactive");
+const actions=document.createElement("div");
+actions.className="actions";
+const edit=document.createElement("button");
+edit.textContent="EDIT";
+edit.onclick=()=>editMember(s.id,m);
+const del=document.createElement("button");
+del.textContent="DELETE";
+del.className="danger";
+del.onclick=()=>removeMember(s.id);
+actions.append(edit,del);
+card.append(title,detail,actions);
+$("memberList").append(card);
+});
+}catch(e){$("memberList").textContent="Error: "+e.message;}
+}
 
-  <script type="module">
+function clearForm(){
+["memberId","name","fullName","role","initial","tagline","bio","photo","skills","order"].forEach(id=>$(id).value="");
+$("active").checked=true;
+$("formMessage").textContent="";
+}
 
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+$("addBtn").onclick=()=>{
+clearForm();
+$("memberId").disabled=false;
+$("formTitle").textContent="Add New Member";
+dashboard.style.display="none";
+editor.style.display="block";
+};
 
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      onAuthStateChanged,
-      signOut
-    } from
-      "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+function editMember(id,m){
+clearForm();
+$("memberId").value=id;
+$("memberId").disabled=true;
+$("name").value=m.name||"";
+$("fullName").value=m.fullName||"";
+$("role").value=m.role||"";
+$("initial").value=m.initial||"";
+$("tagline").value=m.tagline||"";
+$("bio").value=m.bio||"";
+$("photo").value=m.photo||"";
+$("skills").value=(m.skills||[]).join(", ");
+$("order").value=m.order??1;
+$("active").checked=m.active!==false;
+$("formTitle").textContent="Edit Member: "+id;
+dashboard.style.display="none";
+editor.style.display="block";
+}
 
-    import {
-      getFirestore,
-      doc,
-      getDoc
-    } from
-      "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+$("saveBtn").onclick=async()=>{
+const id=$("memberId").value.trim();
+if(!id||!$("name").value.trim()){
+$("formMessage").textContent="Document ID এবং Name দিন।";return;
+}
+const data={
+name:$("name").value.trim(),
+fullName:$("fullName").value.trim(),
+role:$("role").value.trim(),
+initial:$("initial").value.trim(),
+tagline:$("tagline").value.trim(),
+bio:$("bio").value.trim(),
+photo:$("photo").value.trim(),
+skills:$("skills").value.split(",").map(x=>x.trim()).filter(Boolean),
+order:Number($("order").value)||1,
+active:$("active").checked
+};
+try{
+await setDoc(doc(db,"members",id),data);
+alert("সদস্যের তথ্য সংরক্ষণ হয়েছে!");
+editor.style.display="none";
+dashboard.style.display="block";
+$("memberId").disabled=false;
+loadMembers();
+}catch(e){$("formMessage").textContent="Save failed: "+e.message;}
+};
 
+async function removeMember(id){
+if(!confirm(id+" সদস্যকে মুছে ফেলবেন?"))return;
+try{
+await deleteDoc(doc(db,"members",id));
+alert("সদস্য মুছে ফেলা হয়েছে।");
+loadMembers();
+}catch(e){alert("Delete failed: "+e.message);}
+}
 
-    // FIREBASE CONFIGURATION
+$("cancelBtn").onclick=()=>{
+editor.style.display="none";
+dashboard.style.display="block";
+$("memberId").disabled=false;
+};
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBICLwttybLcEeBAWJ49p2MD1i5s9NXhzo",
-      authDomain: "three-idiots-hometown.firebaseapp.com",
-      projectId: "three-idiots-hometown",
-      storageBucket: "three-idiots-hometown.firebasestorage.app",
-      messagingSenderId: "678117325890",
-      appId: "1:678117325890:web:6695397640c930399bc1db",
-      measurementId: "G-RCM2GF9K8C"
-    };
-
-
-    // OWNER UID
-
-    const OWNER_UID = "RjZ6VlcGeLa1A6OF8jPO1xDk8dv2";
-
-
-    // INITIALIZE FIREBASE
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-
-    // ELEMENTS
-
-    const login = document.getElementById("login");
-    const dashboard = document.getElementById("dashboard");
-    const message = document.getElementById("message");
-
-
-    // LOGIN
-
-    document.getElementById("loginBtn").onclick = async () => {
-
-      message.textContent = "";
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      if (!email || !password) {
-        message.textContent = "Email এবং Password লিখুন।";
-        return;
-      }
-
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (error) {
-        message.textContent =
-          "Login failed: " + error.message;
-      }
-    };
-
-
-    // CHECK OWNER OR ADMIN
-
-    onAuthStateChanged(auth, async (user) => {
-
-      if (!user) {
-        login.style.display = "block";
-        dashboard.style.display = "none";
-        return;
-      }
-
-      let allowed = user.uid === OWNER_UID;
-
-      if (!allowed) {
-        try {
-          const adminRef = doc(db, "admins", user.uid);
-          const adminSnap = await getDoc(adminRef);
-
-          allowed =
-            adminSnap.exists() &&
-            adminSnap.data().active === true;
-
-        } catch (error) {
-          allowed = false;
-          message.textContent =
-            "Permission check failed: " + error.message;
-        }
-      }
-
-      if (allowed) {
-        login.style.display = "none";
-        dashboard.style.display = "block";
-      } else {
-        message.textContent =
-          "আপনার Admin Permission নেই।";
-
-        await signOut(auth);
-      }
-
-    });
-
-
-    // LOGOUT
-
-    document.getElementById("logoutBtn").onclick = async () => {
-      await signOut(auth);
-    };
-
-  </script>
-
+</script>
 </body>
   </html>
