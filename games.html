@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -13,7 +14,7 @@
 }
 
 body {
-  background: #100d20;
+  background: #0b0b18;
   color: white;
   font-family: Arial, sans-serif;
   min-height: 100vh;
@@ -21,106 +22,188 @@ body {
 
 .games-header {
   text-align: center;
-  padding: 35px 15px;
-  background: linear-gradient(135deg,#24164b,#47256c);
+  padding: 48px 15px 38px;
+  background:
+    radial-gradient(circle at top, #49316e 0%, transparent 65%),
+    linear-gradient(135deg,#17112d,#241638,#11101e);
   border-bottom: 1px solid #b99b55;
 }
 
+.logo {
+  color: #e8cf89;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 17px;
+}
+
 .games-header h1 {
-  color: #f3d47a;
-  font-size: 30px;
-  margin-bottom: 10px;
+  color: #f5d77e;
+  font-size: 35px;
+  margin-bottom: 12px;
+  letter-spacing: 2px;
 }
 
 .games-header p {
-  color: #ddd3f4;
+  color: #d4c9e8;
   font-size: 14px;
+  line-height: 1.7;
 }
 
 .back-home {
   display: inline-block;
-  margin-top: 20px;
-  padding: 10px 18px;
-  color: white;
+  margin-top: 23px;
+  padding: 11px 22px;
+  color: #f5d77e;
   text-decoration: none;
-  border: 1px solid #d6b85c;
-  border-radius: 25px;
+  border: 1px solid #b99b55;
+  border-radius: 30px;
+  transition: .3s;
+}
+
+.back-home:hover {
+  background: #b99b55;
+  color: #17112d;
 }
 
 .games-container {
-  max-width: 900px;
-  margin: 30px auto;
+  max-width: 1050px;
+  margin: 40px auto;
   padding: 15px;
 }
 
 .games-title {
   text-align: center;
-  color: #f3d47a;
-  margin-bottom: 22px;
+  color: #f5d77e;
+  font-size: 23px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.games-subtitle {
+  text-align: center;
+  color: #a99bbf;
+  font-size: 13px;
+  margin-bottom: 30px;
 }
 
 .games-grid {
   display: grid;
   grid-template-columns: repeat(2,1fr);
-  gap: 16px;
+  gap: 20px;
 }
 
 .game-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-decoration: none;
+  color: white;
   background: linear-gradient(145deg,#211a38,#30234b);
   border: 1px solid rgba(214,184,92,.35);
-  border-radius: 18px;
-  padding: 22px 14px;
+  border-radius: 20px;
+  padding: 27px 20px;
   text-align: center;
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+
+.game-card:hover {
+  transform: translateY(-6px);
+  border-color: #f3d47a;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35);
 }
 
 .game-icon {
-  font-size: 42px;
-  margin-bottom: 12px;
+  width: 82px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  border-radius: 24px;
+  background: rgba(255,255,255,.07);
+  font-size: 43px;
 }
 
 .game-card h3 {
   color: #f3d47a;
-  margin-bottom: 9px;
+  font-size: 19px;
+  margin-bottom: 12px;
 }
 
 .game-card p {
   color: #d1c8e5;
   font-size: 13px;
-  line-height: 1.6;
-  min-height: 42px;
+  line-height: 1.7;
+  min-height: 45px;
 }
 
-.game-status {
+.game-type {
   display: inline-block;
-  margin-top: 15px;
-  padding: 7px 14px;
-  border-radius: 20px;
-  background: #45375d;
-  color: #e6d8ff;
-  font-size: 12px;
+  margin-top: 13px;
+  color: #bcb0d3;
+  font-size: 11px;
+  letter-spacing: 1px;
 }
 
-.open-world {
+.play-button {
+  display: block;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 30px;
+  background: linear-gradient(135deg,#e9cf83,#b38a3e);
+  color: #17112d;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.game-card:hover .play-button {
+  background: #ffe7a1;
+}
+
+.game-card.featured {
   grid-column: 1 / -1;
-  background: linear-gradient(145deg,#302044,#493052);
-  border-color: #b99b55;
+  background:
+    radial-gradient(circle at top right,rgba(150,95,210,.2),transparent 50%),
+    linear-gradient(145deg,#302044,#493052);
+  border-color: #c6a75e;
+}
+
+.game-card.featured .game-icon {
+  width: 95px;
+  height: 95px;
+  font-size: 52px;
+}
+
+.game-card.featured h3 {
+  font-size: 22px;
 }
 
 .games-footer {
   text-align: center;
   padding: 30px 15px;
-  color: #a99bbf;
+  color: #8f829f;
   font-size: 11px;
   letter-spacing: 2px;
+  border-top: 1px solid rgba(255,255,255,.07);
 }
 
-@media(max-width:480px) {
-  .games-grid {
-    grid-template-columns: 1fr;
+@media(max-width:600px) {
+  .games-header h1 {
+    font-size: 29px;
   }
 
-  .open-world {
+  .games-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .game-card.featured {
     grid-column: auto;
+  }
+
+  .games-container {
+    margin: 25px auto;
   }
 }
 </style>
@@ -129,51 +212,59 @@ body {
 <body>
 
 <header class="games-header">
+  <div class="logo">THREE IDIOTS HOMETOWN</div>
   <h1>🎮 GAMES ZONE</h1>
-  <p>THREE IDIOTS HOMETOWN</p>
-  <a href="index.html" class="back-home">← Back to Home</a>
+  <p>চারটি গেম, চার রকম অভিযান!<br>
+  আপনার পছন্দের গেমটি বেছে নিন।</p>
+  <a href="index.html" class="back-home">← BACK TO HOME</a>
 </header>
 
 <main class="games-container">
 
   <h2 class="games-title">CHOOSE YOUR GAME</h2>
+  <p class="games-subtitle">YOUR ADVENTURE STARTS HERE</p>
 
   <div class="games-grid">
 
-    <div class="game-card">
+    <a href="dada-game.html" class="game-card">
       <div class="game-icon">👑</div>
       <h3>DADA'S WORLD</h3>
-      <p>পার্থো দাদার নিজস্ব 2D Adventure Game!</p>
-      <span class="game-status">Coming Soon</span>
-    </div>
+      <p>পার্থো দাদার নিজস্ব 2D ল্যান্ডস্কেপ অ্যাডভেঞ্চার। শুরু হোক নতুন অভিযান!</p>
+      <span class="game-type">2D ADVENTURE</span>
+      <span class="play-button">▶ PLAY NOW</span>
+    </a>
 
-    <div class="game-card">
+    <a href="kedu-game.html" class="game-card">
       <div class="game-icon">🤡</div>
-      <h3>KEDU'S CHALLENGE</h3>
-      <p>কেদুর মজার 2D Survival Adventure!</p>
-      <span class="game-status">Coming Soon</span>
-    </div>
+      <h3>KEDU'S CRAZY ESCAPE</h3>
+      <p>কেদুর পাগলাটে পালানোর অভিযান। বুদ্ধি খাটিয়ে পার করুন ১০টি লেভেল!</p>
+      <span class="game-type">2D PUZZLE ESCAPE</span>
+      <span class="play-button">▶ PLAY NOW</span>
+    </a>
 
-    <div class="game-card">
+    <a href="guru-game.html" class="game-card">
       <div class="game-icon">🔥</div>
-      <h3>HABIB'S MISSION</h3>
-      <p>হাবিবের নিজস্ব 2D Action Adventure!</p>
-      <span class="game-status">Coming Soon</span>
-    </div>
+      <h3>GURU – SKY HERO</h3>
+      <p>আকাশে উড়ে শত্রুদের মোকাবিলা করুন। অপেক্ষা করছে ১০টি চ্যালেঞ্জ!</p>
+      <span class="game-type">2D SKY ACTION</span>
+      <span class="play-button">▶ PLAY NOW</span>
+    </a>
 
-    <div class="game-card open-world">
+    <a href="three-idiots-3d.html" class="game-card featured">
       <div class="game-icon">🌆</div>
-      <h3>THREE IDIOTS: OPEN WORLD</h3>
-      <p>তিনজনের এক শহর, অসংখ্য মিশন এবং মজার সব অভিযান।</p>
-      <span class="game-status">Coming Soon</span>
-    </div>
+      <h3>THREE IDIOTS: 3D ADVENTURE</h3>
+      <p>তিন বন্ধু, বিশাল 3D দুনিয়া, ১০টি আলাদা লেভেল এবং শেষের মহাযুদ্ধ।</p>
+      <span class="game-type">3D OPEN WORLD ADVENTURE</span>
+      <span class="play-button">▶ ENTER THE 3D WORLD</span>
+    </a>
 
   </div>
 </main>
 
 <footer class="games-footer">
   THREE IDIOTS HOMETOWN © 2026
+  <p style="margin-top:9px;letter-spacing:1px;">MADE FOR THE THREE IDIOTS</p>
 </footer>
 
 </body>
-  </html>
+</html>
