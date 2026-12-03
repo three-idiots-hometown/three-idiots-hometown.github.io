@@ -400,27 +400,74 @@ function applyPromo(){
   renderCart();
 }
 
-function checkout(){
-  if(cart.length===0){
-    alert("আপনার Cart খালি!");
+
+function checkout() {
+  const oldModal = document.getElementById("paymentModal");
+  if (oldModal) oldModal.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "paymentModal";
+  modal.style.cssText = `
+    position:fixed;inset:0;background:#000b;z-index:99999;
+    display:flex;align-items:center;justify-content:center;
+    padding:15px;overflow:auto;
+  `;
+
+  modal.innerHTML = `
+    <div style="background:white;color:#222;padding:22px;border-radius:15px;width:100%;max-width:400px;">
+      <h2>💳 Payment</h2>
+      <p>অর্ডার কনফার্ম করতে ৩০০ টাকা অগ্রিম পেমেন্ট করুন।</p>
+      <p><b>পেমেন্ট নম্বর: 01975480033</b></p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="choosePayment('bKash')" style="padding:12px;background:#d81b60;color:white;border:0;border-radius:8px;">bKash</button>
+        <button onclick="choosePayment('Nagad')" style="padding:12px;background:#f58220;color:white;border:0;border-radius:8px;">Nagad</button>
+        <button onclick="choosePayment('Rocket')" style="padding:12px;background:#7b1fa2;color:white;border:0;border-radius:8px;">Rocket</button>
+      </div>
+
+      <div id="paymentDetails" style="margin-top:18px;">
+        <p>প্রথমে আপনার পেমেন্ট মাধ্যম নির্বাচন করুন।</p>
+      </div>
+
+      <button onclick="document.getElementById('paymentModal').remove()" style="margin-top:15px;padding:10px;">বন্ধ করুন</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+}
+
+function choosePayment(method) {
+  const details = document.getElementById("paymentDetails");
+  details.innerHTML = `
+    <h3>${method} নির্বাচিত হয়েছে</h3>
+    <p>উপরের নম্বরে ৩০০ টাকা অগ্রিম পেমেন্ট করুন।</p>
+    <label>Transaction ID লিখুন:</label>
+    <input id="transactionId" type="text" placeholder="Transaction ID"
+      style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">
+    <button onclick="confirmOrder('${method}')"
+      style="width:100%;padding:13px;background:#198754;color:white;border:0;border-radius:8px;">
+      Confirm Order
+    </button>
+  `;
+}
+
+function confirmOrder(method) {
+  const transactionId = document.getElementById("transactionId").value.trim();
+
+  if (!transactionId) {
+    alert("সঠিক Transaction ID লিখুন।");
     return;
   }
 
-  const subtotal=cart.reduce((sum,item)=>sum+products[item.id].price*item.qty,0);
-  const total=promoApplied?0:subtotal;
-
-  const summary=cart.map(item=>
-    products[item.id].name+" | Size "+item.size+" | Qty "+item.qty
-  ).join("\n");
-
   alert(
-    "DEMO CHECKOUT\n\n"+
-    summary+
-    "\n\nSubtotal: ৳"+subtotal+
-    "\nTotal: ৳"+total+
-    "\n\nএটি শুধু Demo Order। কোনো টাকা পাঠাবেন না।"
+    "আপনার অর্ডারের তথ্য নেওয়া হয়েছে।\\n" +
+    "Payment Method: " + method + "\\n" +
+    "Transaction ID: " + transactionId
   );
+
+  document.getElementById("paymentModal").remove();
 }
+
 
 /* GOPAL AI SYSTEM */
 (function(){
