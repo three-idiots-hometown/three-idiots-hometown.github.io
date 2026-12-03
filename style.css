@@ -287,3 +287,123 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== BIRTHDAY CORNER ===== */
+
+.birthday-corner {
+  text-align: center;
+  padding: 25px 15px;
+}
+
+.birthday-open-btn {
+  padding: 13px 28px;
+  border: 1px solid #d8b56d;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #35234f, #171329);
+  color: #f8dfaa;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 22px #d8b56d33;
+  transition: .3s;
+}
+
+.birthday-open-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px #d8b56d55;
+}
+
+.birthday-popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #05030ddd;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.birthday-popup.active {
+  display: flex;
+}
+
+.birthday-box {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  padding: 35px 22px 25px;
+  text-align: center;
+  border: 1px solid #d8b56d88;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #251b3b, #0d1020);
+  box-shadow: 0 15px 50px #0009;
+  animation: birthdayPop .35s ease;
+}
+
+@keyframes birthdayPop {
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.birthday-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.birthday-icon {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.birthday-box h2 {
+  color: #f5d58e;
+  font-size: 27px;
+  margin: 5px 0;
+}
+
+.birthday-subtitle {
+  color: #c9b8e5;
+  margin-bottom: 25px;
+}
+
+.birthday-person {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  margin: 12px 0;
+  border: 1px solid #b99be455;
+  border-radius: 13px;
+  background: #ffffff0b;
+  color: #fff;
+}
+
+.birthday-person strong {
+  color: #f3d99f;
+}
+
+.birthday-person span {
+  color: #e0d4f5;
+  font-size: 14px;
+}
+
+.birthday-footer {
+  color: #c9b8e5;
+  font-size: 13px;
+  margin-top: 23px;
+}
+
+@media (max-width: 480px) {
+  .birthday-person {
+    padding: 13px 10px;
+    font-size: 14px;
+  }
+}
