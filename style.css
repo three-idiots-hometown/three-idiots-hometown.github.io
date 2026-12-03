@@ -407,3 +407,129 @@ body {
     font-size: 14px;
   }
 }
+
+
+/* GOPAL AI */
+.gopal-chat-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 9999;
+  background: linear-gradient(135deg, #7028e8, #b8860b);
+  color: white;
+  border: none;
+  border-radius: 40px;
+  padding: 13px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 20px #0008;
+}
+
+.gopal-chat-box {
+  display: none;
+  position: fixed;
+  right: 15px;
+  bottom: 85px;
+  width: 340px;
+  max-width: calc(100% - 30px);
+  height: 450px;
+  max-height: 70vh;
+  background: #171323;
+  border: 1px solid #9565d8;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 9998;
+  box-shadow: 0 8px 30px #0009;
+  color: white;
+}
+
+.gopal-chat-box.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.gopal-chat-header {
+  background: linear-gradient(135deg, #5420a0, #8c641b);
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gopal-chat-header small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+  opacity: .8;
+}
+
+.gopal-chat-header button {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.gopal-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 13px;
+}
+
+.gopal-message {
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 88%;
+  white-space: pre-wrap;
+}
+
+.gopal-message.bot {
+  background: #302344;
+  margin-right: auto;
+}
+
+.gopal-message.user {
+  background: #6336a1;
+  margin-left: auto;
+}
+
+.gopal-chat-input {
+  display: flex;
+  gap: 7px;
+  padding: 10px;
+  background: #241c32;
+}
+
+.gopal-chat-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #76549a;
+  border-radius: 20px;
+  outline: none;
+  background: #120e1b;
+  color: white;
+}
+
+.gopal-chat-input button {
+  width: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #8c55d8;
+  color: white;
+  font-size: 19px;
+}
+
+@media (max-width: 480px) {
+  .gopal-chat-box {
+    width: calc(100% - 24px);
+    right: 12px;
+    bottom: 78px;
+    height: 65vh;
+  }
+}
