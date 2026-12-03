@@ -238,7 +238,18 @@
 <footer>© 2026 <span>Three Idiots Hometown</span><br>Made with friendship, creativity &amp; memories.</footer>
    <script src="./script.js"></script>
 
-    
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("gopalChatBtn");
+  const box = document.getElementById("gopalChatBox");
+
+  if (btn && box) {
+    btn.addEventListener("click", function () {
+      box.classList.toggle("active");
+    });
+  }
+});
+  </script>  
 <!-- GOPAL AI CHAT BUTTON -->
 <button id="gopalChatBtn" class="gopal-chat-btn">
   🤖
