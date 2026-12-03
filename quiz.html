@@ -1,1 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz | Three Idiots Hometown</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
+    body {
+      margin: 0;
+      padding: 25px 16px;
+      font-family: Arial, sans-serif;
+      background: #101522;
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 45px auto;
+    }
+
+    h1 {
+      color: #f5c542;
+    }
+
+    .subtitle {
+      color: #b9c1d0;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 20px 0;
+      border: 1px solid #555;
+      border-radius: 10px;
+      background: #202a3b;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 13px 24px;
+      border: none;
+      border-radius: 9px;
+      background: #f5c542;
+      color: #151515;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .topics {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .topic {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      padding: 18px;
+      border-radius: 12px;
+      background: #202a3b;
+      color: white;
+      border: 1px solid #39465d;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .topic:hover {
+      background: #303e55;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>THREE IDIOTS QUIZ</h1>
+    <p class="subtitle">Welcome to our Quiz Challenge!</p>
+
+    <div id="nameSection">
+      <h2>আপনার নাম কী?</h2>
+      <input id="playerName" type="text"
+        placeholder="আপনার নাম লিখুন">
+      <button onclick="enterQuiz()">Enter Quiz</button>
+    </div>
+
+    <div class="topics" id="topics">
+      <h2 id="welcome"></h2>
+      <p>আপনার পছন্দের কুইজ নির্বাচন করুন</p>
+
+      <button class="topic">১. কেদুকে নিয়ে কুইজ</button>
+      <button class="topic">২. সাদীকে নিয়ে কুইজ</button>
+      <button class="topic">৩. দাদাকে নিয়ে কুইজ</button>
+      <button class="topic">৪. Three Idiots Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    function enterQuiz() {
+      const name = document.getElementById("playerName").value.trim();
+
+      if (!name) {
+        alert("দয়া করে আপনার নাম লিখুন!");
+        return;
+      }
+
+      document.getElementById("nameSection").style.display = "none";
+      document.getElementById("topics").style.display = "block";
+      document.getElementById("welcome").textContent =
+        "স্বাগতম, " + name + "!";
+    }
+  </script>
+</body>
+    </html>
