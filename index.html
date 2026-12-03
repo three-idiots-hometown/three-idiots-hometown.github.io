@@ -403,3 +403,31 @@ setInterval(updateBangladeshTime, 1000);
   margin-top: 18px;
 }
     </style>
+
+    <script>
+function updateBangladeshTime() {
+  const now = new Date();
+
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  }).format(now);
+
+  const date = new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(now);
+
+  document.getElementById("bdTime").textContent = time;
+  document.getElementById("bdDate").textContent = date;
+}
+
+updateBangladeshTime();
+setInterval(updateBangladeshTime, 1000);
+</script>
