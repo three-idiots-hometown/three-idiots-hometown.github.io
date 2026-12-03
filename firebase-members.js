@@ -34,12 +34,11 @@ async function loadFirebaseMembers() {
       const data = memberDoc.data();
 
       // পুরোনো Profile-এ নেই এমন ID বাদ
-      if (typeof people === "undefined" || !people[id]) return;
-
+      if (!window.people || !window.people[id]) return;
       // নিষ্ক্রিয় সদস্য বাদ
       if (data.active === false) return;
 
-      const person = people[id];
+      const person = window.people[id];
 
       person.name = data.fullName || data.name || person.name;
       person.nickname = data.name || person.nickname;
