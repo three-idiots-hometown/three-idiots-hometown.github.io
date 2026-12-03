@@ -339,3 +339,23 @@
   updateButton();
 })();
                              </script>
+
+    
+<script>
+function updateBangladeshTime() {
+  const now = new Date();
+
+  const time = now.toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Dhaka",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  });
+
+  document.getElementById("bdTime").textContent = time;
+}
+
+updateBangladeshTime();
+setInterval(updateBangladeshTime, 1000);
+</script>
