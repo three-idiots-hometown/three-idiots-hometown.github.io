@@ -186,3 +186,89 @@ birthdayPopup.addEventListener("click", (event) => {
   }
 });
 
+
+// ===== GOPAL AI CHAT SYSTEM =====
+
+const gopalChatBtn = document.getElementById("gopalChatBtn");
+const gopalChatBox = document.getElementById("gopalChatBox");
+const gopalCloseBtn = document.getElementById("gopalCloseBtn");
+const gopalInput = document.getElementById("gopalInput");
+const gopalSendBtn = document.getElementById("gopalSendBtn");
+const gopalMessages = document.getElementById("gopalMessages");
+
+gopalChatBtn.addEventListener("click", () => {
+  gopalChatBox.classList.add("active");
+});
+
+gopalCloseBtn.addEventListener("click", () => {
+  gopalChatBox.classList.remove("active");
+});
+
+function gopalReply(question) {
+  const q = question.toLowerCase().trim();
+
+  if (q.includes("তোমার নাম") || q.includes("তুমি কে") || q.includes("your name")) {
+    return "আমার নাম GOPAL AI! আমি Three Idiots Hometown-এর নিজস্ব AI Assistant। 🤖";
+  }
+
+  if (q.includes("হাবিব") || q.includes("habib")) {
+    return "হাবিবুর রহমান হাবিব আমাদের গ্রুপের প্রতিষ্ঠাতা। তাঁর ডাকনাম Habib এবং গ্রুপে তাঁর পরিচিতি The Guru।";
+  }
+
+  if (q.includes("কেদু") || q.includes("kedu")) {
+    return "কেদু আমাদের Three Idiots Hometown পরিবারের একজন সদস্য। তাঁর জন্মদিন ২৬ মে।";
+  }
+
+  if (q.includes("পার্থ") || q.includes("partho")) {
+    return "পার্থো দাদা আমাদের গ্রুপের একজন গুরুত্বপূর্ণ সদস্য। তাঁর জন্মদিন ৪ জুন।";
+  }
+
+  if (q.includes("জন্মদিন") || q.includes("birthday")) {
+    return "আমাদের জন্মদিনগুলো হলো:\n🎂 Habib — ১ জানুয়ারি\n🎂 Kedu — ২৬ মে\n🎂 Partho Dada — ৪ জুন";
+  }
+
+  if (q.includes("গ্রুপ") || q.includes("group")) {
+    return "Three Idiots Hometown আমাদের বন্ধুত্ব, স্মৃতি, আনন্দ ও একসঙ্গে কাজ করার একটি ছোট্ট পরিবার। ❤️";
+  }
+
+  if (q.includes("সালাম") || q.includes("আসসালামু")) {
+    return "ওয়ালাইকুম আসসালাম! কেমন আছেন? 🙂";
+  }
+
+  if (q.includes("ধন্যবাদ") || q.includes("thanks")) {
+    return "আপনাকেও ধন্যবাদ! Three Idiots Hometown-এর পাশে থাকুন। ❤️";
+  }
+
+  return "দুঃখিত! এই প্রশ্নের উত্তর এখনো আমার তথ্যভান্ডারে যোগ করা হয়নি। আপনি গ্রুপ সম্পর্কে অন্য কিছু জিজ্ঞেস করতে পারেন। 🙂";
+}
+
+function gopalSendMessage() {
+  const question = gopalInput.value.trim();
+
+  if (!question) return;
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "gopal-message user";
+  userMessage.textContent = question;
+  gopalMessages.appendChild(userMessage);
+
+  const answer = gopalReply(question);
+
+  const botMessage = document.createElement("div");
+  botMessage.className = "gopal-message bot";
+  botMessage.textContent = answer;
+  gopalMessages.appendChild(botMessage);
+
+  gopalInput.value = "";
+  gopalMessages.scrollTop = gopalMessages.scrollHeight;
+}
+
+gopalSendBtn.addEventListener("click", gopalSendMessage);
+
+gopalInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    gopalSendMessage();
+  }
+});
+
+
