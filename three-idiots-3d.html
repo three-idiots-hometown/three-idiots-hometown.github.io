@@ -3,28 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101827">
 <title>THREE IDIOTS — 3D ADVENTURE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
 #rotate{display:none;position:fixed;inset:0;z-index:30;background:#101827;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:20px}
 @media(orientation:portrait){#rotate{display:flex}}
 #hud{position:fixed;z-index:4;top:9px;left:10px;right:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px}
 #hud strong{color:#ffdc65;font-size:14px}#hud .right{text-align:right}
 #message{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);background:#101a32d9;border:1px solid #ffffff30;border-radius:14px;padding:8px 13px;font-size:12px;text-align:center;max-width:90%;width:max-content;pointer-events:none}
 #controls{position:fixed;z-index:5;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-#controls button{pointer-events:auto;border:1px solid #ffffff35;border-radius:13px;background:#213c60eF;color:#fff;font-size:17px;font-weight:bold;min-width:45px;min-height:43px;box-shadow:0 3px 0 #101827;touch-action:none}
+#controls button{pointer-events:auto;border:1px solid #ffffff35;border-radius:13px;background:#213c60ef;color:#fff;font-size:17px;font-weight:bold;min-width:45px;min-height:43px;box-shadow:0 3px 0 #101827;touch-action:none;user-select:none;-webkit-user-select:none}
 #controls button:active{background:#e6ad42;color:#172536}
 .pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px}.pad span{min-width:45px}
 #actions{display:flex;gap:5px;align-items:end;justify-content:end;flex-wrap:wrap;max-width:65%}
 #actions button{font-size:10px;padding:7px 9px;min-height:40px}
 #jump{background:#b54e58!important}#switch{background:#8054b8!important}#use{background:#168a78!important}
-#overlay{position:fixed;z-index:20;inset:0;background:#061126df;display:flex;align-items:center;justify-content:center;padding:16px}
-.panel{width:min(450px,94vw);max-height:90vh;overflow:auto;padding:22px;border:2px solid #f4c65d;border-radius:20px;background:linear-gradient(145deg,#304b72,#111a35);text-align:center;box-shadow:0 15px 60px #0009}
+#overlay{position:fixed;z-index:20;inset:0;background:#061126df;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto}
+.panel{width:min(450px,94vw);max-height:90vh;overflow:auto;padding:22px;border:2px solid #f4c65d;border-radius:20px;background:linear-gradient(145deg,#304b72,#111a35);text-align:center;box-shadow:0 15px 60px #0009;position:relative;z-index:21}
 .panel h1{color:#ffda69;font-size:24px;margin:4px}.panel p{line-height:1.55;color:#e2eafa;font-size:13px}
-.panel button{border:0;border-radius:12px;background:#e6ad42;color:#172536;padding:12px 22px;font-weight:bold;font-size:14px}
+.panel button{position:relative;z-index:22;pointer-events:auto;cursor:pointer;border:0;border-radius:12px;background:#e6ad42;color:#172536;padding:12px 22px;font-weight:bold;font-size:14px;min-width:145px;min-height:46px;touch-action:manipulation}
 #hint{position:fixed;z-index:3;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:#e6e9ef;pointer-events:none;text-shadow:0 1px 4px #000}
 #progress{height:6px;background:#ffffff2b;border-radius:9px;overflow:hidden;margin:8px 0}#bar{height:100%;width:0;background:#ffd34d;transition:width .2s}
+@media(max-height:420px){.panel{padding:12px;max-height:94vh}.panel h1{font-size:20px}.panel p{font-size:11px;margin:7px 0}.panel button{padding:9px 18px;min-height:40px}#message{top:52px}}
 </style>
 </head>
 <body>
@@ -36,7 +40,7 @@
 </div>
 <div id="message">তিন বন্ধুর অভিযান শুরু করুন!</div>
 <div id="controls">
- <div class="pad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+ <div class="pad"><span></span><button data-move="forward" aria-label="সামনে">▲</button><span></span><button data-move="left" aria-label="বামে">◀</button><button data-move="back" aria-label="পেছনে">▼</button><button data-move="right" aria-label="ডানে">▶</button></div>
  <div id="actions"><button id="switch">SWITCH</button><button id="use">ACTION</button><button id="jump">JUMP</button></div>
 </div>
 <div id="hint">MOVE · JUMP · SWITCH HERO · ACTION</div>
@@ -44,24 +48,64 @@
  <h1 id="title">🌍 THREE IDIOTS 3D</h1>
  <p id="description">তিন বন্ধু, দশটি আলাদা অভিযান!<br>প্রতিটি অধ্যায়ে নতুন কাজ, ধাঁধা ও চ্যালেঞ্জ।</p>
  <div id="progress"><div id="bar"></div></div>
- <button id="play">PLAY GAME</button>
+ <button id="play" type="button">PLAY GAME</button>
 </div></div>
+
+<script>
+/* বাটনের ক্লিক হ্যান্ডলার Three.js লোডের আগেই সেট করা হচ্ছে,
+   তাই 3D লাইব্রেরি দেরি করলেও বাটনটি নিষ্ক্রিয় হবে না। */
+(function(){
+ const byId=id=>document.getElementById(id);
+ const playButton=byId("play");
+ let gameStart=null;
+ playButton.addEventListener("click",function(event){
+   event.preventDefault();
+   if(typeof gameStart==="function"){gameStart();return;}
+   if(!window.THREE){
+     byId("title").textContent="3D লোড হচ্ছে না";
+     byId("description").textContent="ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি Reload করুন।";
+     playButton.textContent="RELOAD";
+     playButton.onclick=function(){location.reload();};
+     return;
+   }
+   byId("description").textContent="গেম প্রস্তুত হচ্ছে, একটু অপেক্ষা করুন...";
+ });
+ window.__setThreeGameStart=function(fn){gameStart=fn;};
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
+"use strict";
 const $=id=>document.getElementById(id),root=$("game");
-if(!window.THREE){$("title").textContent="3D লোড হয়নি";$("description").textContent="ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।";return}
+const overlay=$("overlay"),playButton=$("play");
+function showError(message){
+ $("title").textContent="গেম চালু করা যাচ্ছে না";
+ $("description").textContent=message;
+ playButton.textContent="RELOAD";
+ playButton.onclick=()=>location.reload();
+ overlay.style.display="flex";
+}
+if(!window.THREE){showError("Three.js লাইব্রেরি লোড হয়নি। ইন্টারনেট চালু করে Reload করুন।");return;}
+try{
 const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+root.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xd8efff,0x4c5940,2.1));
-const sun=new T.DirectionalLight(0xfff2d2,2.2);sun.position.set(-12,22,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const sun=new T.DirectionalLight(0xfff2d2,2.2);
+sun.position.set(-12,22,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.86,e=0)=>new T.MeshStandardMaterial({color:c,roughness:r,emissive:e});
 const M={grass:mat(0x6da85e),stone:mat(0x78818b),wood:mat(0x80512f),gold:mat(0xffce3c,.3,0x654000),water:mat(0x239bd0,.25,0x063d68),glow:mat(0x5eeaff,.25,0x087b9b),white:mat(0xffffff),dark:mat(0x202638)};
-const ground=new T.Mesh(new T.PlaneGeometry(120,120),M.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);
+const ground=new T.Mesh(new T.PlaneGeometry(120,120),M.grass);
+ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);
 let world=new T.Group();scene.add(world);
 const names=["গুরু","দাদা","কেদু"],shirt=[0x2865ce,0x28a66a,0xd46b38],hair=[0x241e29,0x35251c,0x24202a];
 let heroes=[],player,active=0,level=1,score=0,playing=false,finished=false,keys={},move={forward:false,back:false,left:false,right:false};
-let crystals=[],hazards=[],enemies=[],switches=[],bridges=[],goalObject=null,vertical=0,grounded=true,objectiveDone=false,actionCooldown=0,checkpoint=new T.Vector3(0,0,10),levelClock=0;
+let crystals=[],hazards=[],enemies=[],switches=[],bridges=[],goalObject=null,vertical=0,grounded=true,objectiveDone=false,actionCooldown=0,checkpoint=new T.Vector3(0,0,10);
 const chapter=[
 ["হারানো গ্রামের রহস্য","তিনটি সূত্র খুঁজে গ্রামের প্রাচীন দরজা খুলুন","clue",3],
 ["বিপজ্জনক জঙ্গল","তিনটি টোটেম সঠিক ক্রমে সক্রিয় করুন","totem",3],
@@ -69,15 +113,15 @@ const chapter=[
 ["রহস্যময় গুহা","চারটি আলো-স্তম্ভ জ্বালিয়ে গোপন পথ খুলুন","torch",4],
 ["বরফের পাহাড়","বরফের ঢাল পেরিয়ে তিনটি পতাকা স্পর্শ করুন","flag",3],
 ["প্রাচীন মন্দির","তিনটি চাপা সুইচ সক্রিয় করে মন্দির খুলুন","plate",3],
-["শহরের অভিযান","সময় শেষ হওয়ার আগে চারটি প্যাকেজ সংগ্রহ করুন","package",4],
+["শহরের অভিযান","চারটি প্যাকেজ সংগ্রহ করুন","package",4],
 ["আকাশের দ্বীপ","ভাসমান দ্বীপের তিনটি চেকপয়েন্ট পার হন","sky",3],
 ["আগ্নেয়গিরির দুর্গ","তিনটি কুলিং ভালভ চালু করে গেট খুলুন","valve",3],
 ["চূড়ান্ত দুর্গ","তিন বন্ধুর ক্ষমতা মিলিয়ে বসকে পরাজিত করুন","boss",3]
 ];
-function mesh(geo,material,x,y,z,parent=world){let m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function box(w,h,d,c,x,y,z,p=world){return mesh(new T.BoxGeometry(w,h,d),typeof c==="number"?mat(c):c,x,y,z,p)}
-function ball(r,c,x,y,z,p=world){return mesh(new T.SphereGeometry(r,14,12),typeof c==="number"?mat(c):c,x,y,z,p)}
-function cylinder(rt,rb,h,c,x,y,z,p=world){return mesh(new T.CylinderGeometry(rt,rb,h,10),typeof c==="number"?mat(c):c,x,y,z,p)}
+function mesh(geo,material,x,y,z,parent=world){let m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function box(w,h,d,c,x,y,z,p=world){return mesh(new T.BoxGeometry(w,h,d),typeof c==="number"?mat(c):c,x,y,z,p);}
+function ball(r,c,x,y,z,p=world){return mesh(new T.SphereGeometry(r,14,12),typeof c==="number"?mat(c):c,x,y,z,p);}
+function cylinder(rt,rb,h,c,x,y,z,p=world){return mesh(new T.CylinderGeometry(rt,rb,h,10),typeof c==="number"?mat(c):c,x,y,z,p);}
 function hero(i){
  let g=new T.Group(),skin=mat(0xe5ad82),shirtMat=mat(shirt[i]),pants=mat(0x28364b),dark=mat(hair[i]);
  box(.65,.82,.4,shirtMat,0,1,0,g);box(.48,.55,.43,pants,0,.28,0,g);
@@ -86,84 +130,99 @@ function hero(i){
  ball(.045,M.dark,-.12,1.7,.31,g);ball(.045,M.dark,.12,1.7,.31,g);
  box(.16,.035,.04,0x803d34,0,1.49,.32,g);
  box(.23,.16,.38,0x171d2b,-.17,.04,.04,g);box(.23,.16,.38,0x171d2b,.17,.04,.04,g);
- // ছোট রঙিন ব্যাজ—চরিত্র আলাদা বোঝার জন্য
  ball(.1,[0xffd34d,0x65e2a2,0xff9b62][i],.18,1.12,.22,g);
  g.visible=i===0;scene.add(g);heroes.push(g);return g;
 }
 for(let i=0;i<3;i++)hero(i);player=heroes[0];
-function tree(x,z,scale=1){let g=new T.Group();cylinder(.18,.25,1.25,0x76502f,0,.62,0,g);let crown=ball(.85,0x2e844d,0,1.65,0,g);crown.scale.set(1,1.25,1);ball(.55,0x3a9a57,.35,2.05,.1,g);g.position.set(x,0,z);g.scale.setScalar(scale);world.add(g)}
-function rock(x,z,s=1){let r=mesh(new T.DodecahedronGeometry(.65*s,0),mat(0x697782),x,.45*s,z);r.rotation.set(.2,.4,.1)}
-function house(x,z,c){let g=new T.Group();box(2.7,2,2.4,c,0,1,0,g);let roof=mesh(new T.ConeGeometry(2.05,1.25,4),mat(0x9b4938),0,2.62,0,g);roof.rotation.y=Math.PI/4;box(.65,1.1,.08,0x50352d,0,.55,1.22,g);for(let x1 of [-.8,.8])box(.42,.45,.06,0xffe7a3,x1,1.35,1.23,g);g.position.set(x,0,z);world.add(g)}
-function arch(x,z,c=0xd8bb70){let g=new T.Group();box(.35,3,.4,c,-1,1.5,0,g);box(.35,3,.4,c,1,1.5,0,g);box(2.35,.35,.4,c,0,3,0,g);g.position.set(x,0,z);world.add(g);return g}
-function path(points,width=2,color=0xc5ad83){for(let i=0;i<points.length-1;i++){let a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),m=box(width,.08,len,color,(a[0]+b[0])/2,.02,(a[1]+b[1])/2);m.rotation.y=Math.atan2(dx,dz)}}
-function water(z){let w=box(34,.08,5,M.water,0,-.04,z);w.material.side=T.DoubleSide;for(let i=0;i<8;i++){let ripple=mesh(new T.TorusGeometry(.45,.025,5,16),mat(0x8deaff,.3,0x155577),-13+i*3,.05,z+Math.sin(i)*1.5);ripple.rotation.x=Math.PI/2}}
-function crystal(x,z){let g=new T.Group();let gem=mesh(new T.OctahedronGeometry(.42),M.glow,0,1,0,g);let ring=mesh(new T.TorusGeometry(.58,.035,7,20),M.gold,0,1,0,g);ring.rotation.x=Math.PI/2;g.position.set(x,0,z);world.add(g);crystals.push({g,kind:"bonus",used:false})}
-function marker(x,z,type,label){let g=new T.Group();cylinder(.22,.3,.45,0x514b43,0,.22,0,g);let c=type==="danger"?0xf35b4e:0xffd34d;let orb=ball(.38,c,0,.72,0,g);orb.userData.marker=true;g.position.set(x,0,z);world.add(g);switches.push({g,type,label,used:false,orb})}
-function obstacle(x,z,w=1.3,h=1,d=1.3,c=0x697987){let o=box(w,h,d,c,x,h/2,z);hazards.push({x,z,w,d,mesh:o})}
-function enemy(x,z,boss=false){let g=new T.Group();ball(boss?1.15:.48,boss?0x8c2745:0x8744a5,0,boss?1.2:.58,0,g);ball(.13,0xffffff,-.18,boss?1.45:.78,.4,g);ball(.13,0xffffff,.18,boss?1.45:.78,.4,g);ball(.06,0x161616,-.18,boss?1.45:.78,.51,g);ball(.06,0x161616,.18,boss?1.45:.78,.51,g);g.position.set(x,0,z);world.add(g);enemies.push({g,x,z,phase:Math.random()*6,boss,hp:boss?3:1,hit:false})}
-function clear(){while(world.children.length)world.remove(world.children[0]);crystals=[];hazards=[];enemies=[];switches=[];bridges=[];goalObject=null}
+function tree(x,z,scale=1){let g=new T.Group();cylinder(.18,.25,1.25,0x76502f,0,.62,0,g);let crown=ball(.85,0x2e844d,0,1.65,0,g);crown.scale.set(1,1.25,1);ball(.55,0x3a9a57,.35,2.05,.1,g);g.position.set(x,0,z);g.scale.setScalar(scale);world.add(g);}
+function rock(x,z,s=1){let r=mesh(new T.DodecahedronGeometry(.65*s,0),mat(0x697782),x,.45*s,z);r.rotation.set(.2,.4,.1);}
+function house(x,z,c){let g=new T.Group();box(2.7,2,2.4,c,0,1,0,g);let roof=mesh(new T.ConeGeometry(2.05,1.25,4),mat(0x9b4938),0,2.62,0,g);roof.rotation.y=Math.PI/4;box(.65,1.1,.08,0x50352d,0,.55,1.22,g);for(let x1 of [-.8,.8])box(.42,.45,.06,0xffe7a3,x1,1.35,1.23,g);g.position.set(x,0,z);world.add(g);}
+function arch(x,z,c=0xd8bb70){let g=new T.Group();box(.35,3,.4,c,-1,1.5,0,g);box(.35,3,.4,c,1,1.5,0,g);box(2.35,.35,.4,c,0,3,0,g);g.position.set(x,0,z);world.add(g);return g;}
+function path(points,width=2,color=0xc5ad83){for(let i=0;i<points.length-1;i++){let a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),m=box(width,.08,len,color,(a[0]+b[0])/2,.02,(a[1]+b[1])/2);m.rotation.y=Math.atan2(dx,dz);}}
+function water(z){box(34,.08,5,M.water,0,-.04,z);for(let i=0;i<8;i++){let ripple=mesh(new T.TorusGeometry(.45,.025,5,16),mat(0x8deaff,.3,0x155577),-13+i*3,.05,z+Math.sin(i)*1.5);ripple.rotation.x=Math.PI/2;}}
+function crystal(x,z){let g=new T.Group();mesh(new T.OctahedronGeometry(.42),M.glow,0,1,0,g);let ring=mesh(new T.TorusGeometry(.58,.035,7,20),M.gold,0,1,0,g);ring.rotation.x=Math.PI/2;g.position.set(x,0,z);world.add(g);crystals.push({g,used:false});}
+function marker(x,z,type,label){let g=new T.Group();cylinder(.22,.3,.45,0x514b43,0,.22,0,g);let c=type==="danger"?0xf35b4e:0xffd34d;let orb=ball(.38,c,0,.72,0,g);g.position.set(x,0,z);world.add(g);switches.push({g,type,label,used:false,orb});}
+function obstacle(x,z,w=1.3,h=1,d=1.3,c=0x697987){box(w,h,d,c,x,h/2,z);hazards.push({x,z,w,d});}
+function enemy(x,z,boss=false){let g=new T.Group();ball(boss?1.15:.48,boss?0x8c2745:0x8744a5,0,boss?1.2:.58,0,g);ball(.13,0xffffff,-.18,boss?1.45:.78,.4,g);ball(.13,0xffffff,.18,boss?1.45:.78,.4,g);ball(.06,0x161616,-.18,boss?1.45:.78,.51,g);ball(.06,0x161616,.18,boss?1.45:.78,.51,g);g.position.set(x,0,z);world.add(g);enemies.push({g,x,z,phase:Math.random()*6,boss,hp:boss?3:1});}
+function clear(){while(world.children.length)world.remove(world.children[0]);crystals=[];hazards=[];enemies=[];switches=[];bridges=[];goalObject=null;}
 function buildWorld(){
- clear();let idx=level-1;scene.background.setHex([0x9bd7f4,0x9acb91,0x8bcce4,0x394a68,0x9ebbd5,0x9b9aa5,0x8bc6e8,0x6c83bd,0x5a5870,0x493d70][idx]);scene.fog=new T.Fog(scene.background,30,85);
+ clear();let idx=level-1;
+ scene.background=new T.Color([0x9bd7f4,0x9acb91,0x8bcce4,0x394a68,0x9ebbd5,0x9b9aa5,0x8bc6e8,0x6c83bd,0x5a5870,0x493d70][idx]);
+ scene.fog=new T.Fog(scene.background,30,85);
  ground.material=mat([0x83b96a,0x56864a,0x9a9b62,0x4b5262,0xc9e6f4,0x827d70,0x747d85,0x657fbd,0x635b4f,0x51466b][idx]);
- // edge scenery and distant backdrop
- for(let x=-18;x<=18;x+=4){if(level===5){rock(x,-23,1.4)}else if(level===9){let cone=mesh(new T.ConeGeometry(2.5,5,7),mat(0x4a4650),x,2.4,-25);cone.rotation.z=.08}else tree(x,-25,1.3)}
- if(level===1){for(let i=0;i<7;i++){house(-13+i*4,-15-(i%2)*3,[0xd99d67,0xb5c5d2,0xd9c77e][i%3])}path([[0,12],[0,0],[0,-15]],2.4);for(let i=0;i<13;i++)tree(-16+i*2.6,8-(i%3)*7,.8)}
- if(level===2){for(let i=0;i<28;i++)tree(-16+(i%8)*4,-22+Math.floor(i/8)*9,.9+Math.random()*.45);for(let i=0;i<7;i++)rock(-12+i*4,-5-(i%2)*8,.8)}
- if(level===3){water(-3);path([[-16,10],[-8,7],[-3,0],[4,-7],[15,-14]],2,0x9a7951);for(let i=0;i<5;i++){let p=box(2,.3,1.2,0x8b5b35,-4+i*2,.25,-3);bridges.push(p)}}
- if(level===4){for(let i=0;i<12;i++){rock(-14+(i%4)*9,-20+Math.floor(i/4)*9,1.4);let stal=mesh(new T.ConeGeometry(.5,2.6,7),mat(0x75818d),-12+(i%4)*8,1.2,-15+Math.floor(i/4)*8);stal.rotation.x=Math.PI}}
- if(level===5){for(let i=0;i<14;i++)rock(-16+(i%7)*5,-20+Math.floor(i/7)*13,1.2);path([[0,12],[-4,4],[3,-5],[0,-18]],2,0xdce8f2)}
- if(level===6){for(let x=-12;x<=12;x+=6){let p=box(4,.35,4,0x9a8d76,x,.2,-8);p.userData.temple=true}for(let i=0;i<8;i++)cylinder(.28,.38,3,0x9b927e,-15+i*4,1.5,-20)}
- if(level===7){for(let i=0;i<9;i++){let x=-16+(i%3)*16,z=-16+Math.floor(i/3)*10;house(x,z,[0x698da8,0xd1a36c,0x9a8ab5][i%3])}for(let i=0;i<7;i++)box(1.8,.18,1.8,0x6d7481,-12+i*4,2+(i%2),-4-(i%3)*4)}
- if(level===8){for(let i=0;i<7;i++){let x=-13+(i%3)*13,z=-4-Math.floor(i/3)*8;let island=mesh(new T.CylinderGeometry(2.7,1.5,.7,7),mat(0x9a8d75),x,-1,z);island.rotation.y=.2;let top=mesh(new T.CylinderGeometry(2.7,2.7,.15,7),mat(0x6caa69),x,-.55,z);top.userData.island=true;bridges.push(top)}}
- if(level===9){for(let i=0;i<8;i++){let lava=box(4,.12,2,0xe84d23,-14+(i%4)*9,.01,-4-Math.floor(i/4)*11);lava.material.emissive.setHex(0x8b1b00)}for(let i=0;i<12;i++)rock(-17+i*3,-22,1.3)}
- if(level===10){let castle= new T.Group();for(let x of [-8,8]){cylinder(1.3,1.5,7,0x6b6384,x,3,-18);mesh(new T.ConeGeometry(1.6,2.5,6),mat(0x9c527b),x,7.6,-18,castle)}box(18,5,2,0x665b7b,0,2.5,-20);arch(0,-17,0xe0b95f);world.add(castle);for(let i=0;i<6;i++)cylinder(.35,.5,2.4,0x7b6c91,-14+i*5,1.2,-23)}
- // decorative lanterns, bushes, rocks
- for(let i=0;i<10;i++){let x=-15+(i%5)*7.5,z=3-Math.floor(i/5)*16;let post=cylinder(.07,.1,2,0x59412b,x,1,z);ball(.18,0xffd77a,x,2.05,z)}
- // player path blockers vary by level
- if([1,2,4,6,7,9].includes(level)){for(let i=0;i<5;i++)obstacle(-10+i*5,-2-(i%2)*7,1.2,1.2,1.2,level===9?0x6e5149:0x687a69)}
- // level objectives: different task objects, not a gem quota
- const type=chapter[idx][2],count=chapter[idx][3];
- const positions=[[-10,-7],[-3,-13],[9,-7],[0,-19]];
- for(let i=0;i<count;i++){let [x,z]=positions[i];marker(x,z,type,"লক্ষ্য "+(i+1))}
- if(level===10)enemy(0,-13,true);else if([2,4,7,9].includes(level)){enemy(-7,-12);enemy(8,-17)}
- // bonus gems only optional score, never required to finish
+ for(let x=-18;x<=18;x+=4){if(level===5)rock(x,-23,1.4);else if(level===9){let cone=mesh(new T.ConeGeometry(2.5,5,7),mat(0x4a4650),x,2.4,-25);cone.rotation.z=.08;}else tree(x,-25,1.3);}
+ if(level===1){for(let i=0;i<7;i++)house(-13+i*4,-15-(i%2)*3,[0xd99d67,0xb5c5d2,0xd9c77e][i%3]);path([[0,12],[0,0],[0,-15]],2.4);for(let i=0;i<13;i++)tree(-16+i*2.6,8-(i%3)*7,.8);}
+ if(level===2){for(let i=0;i<28;i++)tree(-16+(i%8)*4,-22+Math.floor(i/8)*9,.9+Math.random()*.45);for(let i=0;i<7;i++)rock(-12+i*4,-5-(i%2)*8,.8);}
+ if(level===3){water(-3);path([[-16,10],[-8,7],[-3,0],[4,-7],[15,-14]],2,0x9a7951);for(let i=0;i<5;i++)bridges.push(box(2,.3,1.2,0x8b5b35,-4+i*2,.25,-3));}
+ if(level===4){for(let i=0;i<12;i++){rock(-14+(i%4)*9,-20+Math.floor(i/4)*9,1.4);let stal=mesh(new T.ConeGeometry(.5,2.6,7),mat(0x75818d),-12+(i%4)*8,1.2,-15+Math.floor(i/4)*8);stal.rotation.x=Math.PI;}}
+ if(level===5){for(let i=0;i<14;i++)rock(-16+(i%7)*5,-20+Math.floor(i/7)*13,1.2);path([[0,12],[-4,4],[3,-5],[0,-18]],2,0xdce8f2);}
+ if(level===6){for(let x=-12;x<=12;x+=6)box(4,.35,4,0x9a8d76,x,.2,-8);for(let i=0;i<8;i++)cylinder(.28,.38,3,0x9b927e,-15+i*4,1.5,-20);}
+ if(level===7){for(let i=0;i<9;i++){let x=-16+(i%3)*16,z=-16+Math.floor(i/3)*10;house(x,z,[0x698da8,0xd1a36c,0x9a8ab5][i%3]);}for(let i=0;i<7;i++)box(1.8,.18,1.8,0x6d7481,-12+i*4,2+(i%2),-4-(i%3)*4);}
+ if(level===8){for(let i=0;i<7;i++){let x=-13+(i%3)*13,z=-4-Math.floor(i/3)*8;let island=mesh(new T.CylinderGeometry(2.7,1.5,.7,7),mat(0x9a8d75),x,-1,z);island.rotation.y=.2;let top=mesh(new T.CylinderGeometry(2.7,2.7,.15,7),mat(0x6caa69),x,-.55,z);top.userData.island=true;bridges.push(top);}}
+ if(level===9){for(let i=0;i<8;i++){let lava=box(4,.12,2,0xe84d23,-14+(i%4)*9,.01,-4-Math.floor(i/4)*11);lava.material.emissive.setHex(0x8b1b00);}for(let i=0;i<12;i++)rock(-17+i*3,-22,1.3);}
+ if(level===10){let castle=new T.Group();for(let x of [-8,8]){cylinder(1.3,1.5,7,0x6b6384,x,3,-18,castle);mesh(new T.ConeGeometry(1.6,2.5,6),mat(0x9c527b),x,7.6,-18,castle);}box(18,5,2,0x665b7b,0,2.5,-20,castle);world.add(castle);arch(0,-17,0xe0b95f);for(let i=0;i<6;i++)cylinder(.35,.5,2.4,0x7b6c91,-14+i*5,1.2,-23);}
+ for(let i=0;i<10;i++){let x=-15+(i%5)*7.5,z=3-Math.floor(i/5)*16;cylinder(.07,.1,2,0x59412b,x,1,z);ball(.18,0xffd77a,x,2.05,z);}
+ if([1,2,4,6,7,9].includes(level)){for(let i=0;i<5;i++)obstacle(-10+i*5,-2-(i%2)*7,1.2,1.2,1.2,level===9?0x6e5149:0x687a69);}
+ const type=chapter[idx][2],count=chapter[idx][3],positions=[[-10,-7],[-3,-13],[9,-7],[0,-19]];
+ for(let i=0;i<count;i++){let [x,z]=positions[i];marker(x,z,type,"লক্ষ্য "+(i+1));}
+ if(level===10)enemy(0,-13,true);else if([2,4,7,9].includes(level)){enemy(-7,-12);enemy(8,-17);}
  for(let i=0;i<4;i++)crystal(-12+i*8,-23+(i%2)*3);
- // finish gate
  let gate=arch(0,-28,0xe3bd55);let portal=mesh(new T.CircleGeometry(1.1,28),new T.MeshBasicMaterial({color:0x42d9f5,transparent:true,opacity:.55,side:T.DoubleSide}),0,1.55,-27.72);goalObject={x:0,z:-28,gate,portal};
- checkpoint.set(0,0,11);levelClock=0;objectiveDone=false;updateHud();
+ checkpoint.set(0,0,11);objectiveDone=false;updateHud();
 }
-function updateHud(){ $("level").textContent=level;$("chapter").textContent=chapter[level-1][0];$("score").textContent=score;$("heroName").textContent=names[active];$("objective").textContent=chapter[level-1][1];$("bar").style.width=(switches.filter(s=>s.used).length/chapter[level-1][3]*100)+"%"}
-function say(s){$("message").textContent=s}
-function switchHero(){if(!playing||finished)return;let pos=player.position.clone();heroes[active].visible=false;active=(active+1)%3;player=heroes[active];player.position.copy(pos);player.visible=true;updateHud();say(names[active]+" দায়িত্ব নিল!")}
-function collides(x,z){for(let o of hazards){if(Math.abs(x-o.x)<o.w*.55+.35&&Math.abs(z-o.z)<o.d*.55+.35)return true}return false}
-function movePlayer(){let dx=0,dz=0;if(move.forward||keys.ArrowUp||keys.KeyW)dz--;if(move.back||keys.ArrowDown||keys.KeyS)dz++;if(move.left||keys.ArrowLeft||keys.KeyA)dx--;if(move.right||keys.ArrowRight||keys.KeyD)dx++;if(dx||dz){let l=Math.hypot(dx,dz);dx/=l;dz/=l;let speed=level===5?.13:.17;let nx=T.MathUtils.clamp(player.position.x+dx*speed,-17,17),nz=T.MathUtils.clamp(player.position.z+dz*speed,-30,14);if(!collides(nx,nz)){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(dx,dz)}}
-function jump(){if(!playing||!grounded)return;vertical=.2;grounded=false}
-function action(){if(!playing||actionCooldown>0)return;actionCooldown=25;
+function updateHud(){$("level").textContent=level;$("chapter").textContent=chapter[level-1][0];$("score").textContent=score;$("heroName").textContent=names[active];$("objective").textContent=chapter[level-1][1];$("bar").style.width=(switches.filter(s=>s.used).length/chapter[level-1][3]*100)+"%";}
+function say(s){$("message").textContent=s;}
+function switchHero(){if(!playing||finished)return;let pos=player.position.clone();heroes[active].visible=false;active=(active+1)%3;player=heroes[active];player.position.copy(pos);player.visible=true;updateHud();say(names[active]+" দায়িত্ব নিল!");}
+function collides(x,z){for(let o of hazards){if(Math.abs(x-o.x)<o.w*.55+.35&&Math.abs(z-o.z)<o.d*.55+.35)return true;}return false;}
+function movePlayer(){let dx=0,dz=0;if(move.forward||keys.ArrowUp||keys.KeyW)dz--;if(move.back||keys.ArrowDown||keys.KeyS)dz++;if(move.left||keys.ArrowLeft||keys.KeyA)dx--;if(move.right||keys.ArrowRight||keys.KeyD)dx++;if(dx||dz){let l=Math.hypot(dx,dz);dx/=l;dz/=l;let speed=level===5?.13:.17;let nx=T.MathUtils.clamp(player.position.x+dx*speed,-17,17),nz=T.MathUtils.clamp(player.position.z+dz*speed,-30,14);if(!collides(nx,nz)){player.position.x=nx;player.position.z=nz;}player.rotation.y=Math.atan2(dx,dz);}}
+function jump(){if(!playing||!grounded)return;vertical=.2;grounded=false;}
+function action(){
+ if(!playing||actionCooldown>0)return;actionCooldown=25;
  let near=switches.find(s=>!s.used&&player.position.distanceTo(s.g.position)<2.1);
- if(!near){say("কাছাকাছি কোনো মিশন-চিহ্ন নেই।");return}
- const kind=near.type,ok=(kind==="clue"&&active===2)||(kind==="totem"&&active===0)||(kind==="bridge"&&active===1)||(kind==="torch"&&active===2)||(kind==="flag"&&active===0)||(kind==="plate"&&active===1)||(kind==="package"&&active===2)||(kind==="sky"&&active===0)||(kind==="valve"&&active===1)||(kind==="boss"&&active===active);
- if(!ok){say("এই কাজের জন্য অন্য বন্ধুর বিশেষ দক্ষতা লাগবে! SWITCH করুন।");return}
- near.used=true;near.g.visible=false;score+=50;
- if(kind==="boss"){let b=enemies.find(e=>e.boss);if(b){b.hp--;say("বস দুর্বল হচ্ছে! আরও "+b.hp+" বার বিশেষ আঘাত করুন।");if(b.hp<=0){b.g.visible=false;objectiveDone=true}}}
- else say("চমৎকার! মিশনের একটি ধাপ সম্পন্ন।");
- if(switches.every(s=>s.used)|| (kind==="boss"&&objectiveDone)){objectiveDone=true;say("মিশন সম্পন্ন! এখন দুর্গের গেটের দিকে যান।")}
+ if(!near){say("কাছাকাছি কোনো মিশন-চিহ্ন নেই।");return;}
+ const kind=near.type,ok=(kind==="clue"&&active===2)||(kind==="totem"&&active===0)||(kind==="bridge"&&active===1)||(kind==="torch"&&active===2)||(kind==="flag"&&active===0)||(kind==="plate"&&active===1)||(kind==="package"&&active===2)||(kind==="sky"&&active===0)||(kind==="valve"&&active===1)||(kind==="boss");
+ if(!ok){say("এই কাজের জন্য অন্য বন্ধুর বিশেষ দক্ষতা লাগবে! SWITCH করুন।");return;}
+ score+=50;
+ if(kind==="boss"){
+   let b=enemies.find(e=>e.boss&&e.g.visible);
+   if(!b){say("বসকে পরাজিত করা হয়েছে!");return;}
+   b.hp--;
+   say("বস দুর্বল হচ্ছে! আরও "+b.hp+" বার বিশেষ আঘাত করুন।");
+   if(b.hp<=0){b.g.visible=false;near.used=true;near.g.visible=false;objectiveDone=true;say("বস পরাজিত! গেটের দিকে যান।");}
+ }else{
+   near.used=true;near.g.visible=false;say("চমৎকার! মিশনের একটি ধাপ সম্পন্ন।");
+   if(switches.every(s=>s.used)){objectiveDone=true;say("মিশন সম্পন্ন! এখন গেটের দিকে যান।");}
+ }
  updateHud();
 }
 function levelCheck(){
  for(let c of crystals){if(!c.used&&player.position.distanceTo(c.g.position.clone().setY(0))<1.1){c.used=true;c.g.visible=false;score+=10;$("score").textContent=score;say("ঐচ্ছিক বোনাস ক্রিস্টাল +১০");}}
- for(let e of enemies){if(!e.g.visible)continue;let d=player.position.distanceTo(e.g.position);if(d<1.25&&player.position.y<.65){player.position.copy(checkpoint);say("আহা! বাধা লেগেছে—চেকপয়েন্ট থেকে আবার শুরু।")}else if(d<1.4&&player.position.y>.7&&!e.boss){e.g.visible=false;score+=20}}
- if(goalObject&&player.position.distanceTo(new T.Vector3(goalObject.x,0,goalObject.z))<2.3){if(objectiveDone)nextLevel();else say("আগে এই অধ্যায়ের মূল মিশনটি শেষ করুন!")}
+ for(let e of enemies){if(!e.g.visible)continue;let d=player.position.distanceTo(e.g.position);if(d<1.25&&player.position.y<.65){player.position.copy(checkpoint);say("আহা! বাধা লেগেছে—চেকপয়েন্ট থেকে আবার শুরু।");}else if(d<1.4&&player.position.y>.7&&!e.boss){e.g.visible=false;score+=20;}}
+ if(goalObject&&player.position.distanceTo(new T.Vector3(goalObject.x,0,goalObject.z))<2.3){if(objectiveDone)nextLevel();else say("আগে এই অধ্যায়ের মূল মিশনটি শেষ করুন!");}
 }
-function nextLevel(){if(level===10){finished=true;playing=false;$("title").textContent="🏆 THREE IDIOTS CHAMPIONS!";$("description").textContent="তিন বন্ধু মিলে দশটি আলাদা অভিযান সম্পন্ন করেছেন! মোট স্কোর: "+score;$("play").textContent="আবার খেলুন";$("overlay").style.display="flex";return}level++;buildWorld();heroes.forEach((h,i)=>{h.position.set(0,0,11);h.visible=i===active});player=heroes[active];say("অধ্যায় "+level+": "+chapter[level-1][0])}
-function cameraFollow(){let target=new T.Vector3(player.position.x,player.position.y+1.5,player.position.z);let dest=new T.Vector3(player.position.x,7.5,player.position.z+10);camera.position.lerp(dest,.09);camera.lookAt(target)}
-function animate(){requestAnimationFrame(animate);let t=performance.now()*.001;if(playing){levelClock+=.016;movePlayer();if(!grounded){player.position.y+=vertical;vertical-=.009;if(player.position.y<=0){player.position.y=0;vertical=0;grounded=true}}crystals.forEach(c=>{if(!c.used){c.g.rotation.y+=.025;c.g.position.y=1+Math.sin(t*2+c.g.position.x)*.12}});switches.forEach(s=>{if(!s.used){s.orb.position.y=.72+Math.sin(t*3)*.12;s.orb.rotation.y+=.025}});enemies.forEach(e=>{if(e.g.visible)e.g.position.x=e.x+Math.sin(t*1.3+e.phase)*(e.boss?.45:1.3)});if(goalObject)goalObject.gate.rotation.y=Math.sin(t)*.025;levelCheck();cameraFollow();if(actionCooldown>0)actionCooldown--}renderer.render(scene,camera)}
-function start(){level=1;score=0;active=0;finished=false;playing=true;heroes.forEach((h,i)=>{h.visible=i===0;h.position.set(0,0,11)});player=heroes[0];buildWorld();$("overlay").style.display="none";say("প্রথম মিশন: গ্রামের তিনটি সূত্র খুঁজুন।")}
-document.querySelectorAll("[data-move]").forEach(b=>{let d=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();move[d]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>move[d]=false))});
-$("jump").addEventListener("pointerdown",e=>{e.preventDefault();jump()});$("use").addEventListener("pointerdown",e=>{e.preventDefault();action()});$("switch").addEventListener("click",switchHero);
-document.addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="Space"){e.preventDefault();jump()}if(e.code==="KeyC")switchHero();if(e.code==="KeyE")action()});document.addEventListener("keyup",e=>keys[e.code]=false);
-$("play").addEventListener("click",start);
-addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function nextLevel(){if(level===10){finished=true;playing=false;$("title").textContent="🏆 THREE IDIOTS CHAMPIONS!";$("description").textContent="তিন বন্ধু মিলে দশটি আলাদা অভিযান সম্পন্ন করেছেন! মোট স্কোর: "+score;$("play").textContent="আবার খেলুন";overlay.style.display="flex";return;}level++;buildWorld();heroes.forEach((h,i)=>{h.position.set(0,0,11);h.visible=i===active;});player=heroes[active];say("অধ্যায় "+level+": "+chapter[level-1][0]);}
+function cameraFollow(){let target=new T.Vector3(player.position.x,player.position.y+1.5,player.position.z);let dest=new T.Vector3(player.position.x,7.5,player.position.z+10);camera.position.lerp(dest,.09);camera.lookAt(target);}
+function animate(){requestAnimationFrame(animate);let t=performance.now()*.001;if(playing){movePlayer();if(!grounded){player.position.y+=vertical;vertical-=.009;if(player.position.y<=0){player.position.y=0;vertical=0;grounded=true;}}crystals.forEach(c=>{if(!c.used){c.g.rotation.y+=.025;c.g.position.y=1+Math.sin(t*2+c.g.position.x)*.12;}});switches.forEach(s=>{if(!s.used){s.orb.position.y=.72+Math.sin(t*3)*.12;s.orb.rotation.y+=.025;}});enemies.forEach(e=>{if(e.g.visible)e.g.position.x=e.x+Math.sin(t*1.3+e.phase)*(e.boss?.45:1.3);});if(goalObject)goalObject.gate.rotation.y=Math.sin(t)*.025;levelCheck();cameraFollow();if(actionCooldown>0)actionCooldown--;}renderer.render(scene,camera);}
+function start(){
+ if(!window.THREE){showError("Three.js লোড হয়নি। ইন্টারনেট চালু করে Reload করুন।");return;}
+ if(playing)return;
+ try{
+   level=1;score=0;active=0;finished=false;playing=true;
+   heroes.forEach((h,i)=>{h.visible=i===0;h.position.set(0,0,11);});
+   player=heroes[0];buildWorld();overlay.style.display="none";say("প্রথম মিশন: গ্রামের তিনটি সূত্র খুঁজুন।");
+ }catch(err){playing=false;showError("গেম শুরু করতে সমস্যা হয়েছে। পেজটি Reload করে আবার চেষ্টা করুন।");console.error(err);}
+}
+window.__setThreeGameStart(start);
+document.querySelectorAll("[data-move]").forEach(b=>{let d=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();move[d]=true;});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>move[d]=false));});
+$("jump").addEventListener("pointerdown",e=>{e.preventDefault();jump();});
+$("use").addEventListener("pointerdown",e=>{e.preventDefault();action();});
+$("switch").addEventListener("click",switchHero);
+document.addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="Space"){e.preventDefault();jump();}if(e.code==="KeyC")switchHero();if(e.code==="KeyE")action();});
+document.addEventListener("keyup",e=>keys[e.code]=false);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 camera.position.set(0,8,20);buildWorld();heroes.forEach((h,i)=>h.visible=i===0);animate();
+}catch(err){console.error(err);showError("গেমের 3D অংশে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে Reload করুন।");}
 })();
 </script>
-</body></html>
+</body>
+</html>
