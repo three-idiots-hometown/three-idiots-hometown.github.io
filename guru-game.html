@@ -1,159 +1,117 @@
-
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GURU - SKY HERO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10172d;color:white;font-family:Arial;overflow:hidden;touch-action:none}
-#game{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#111c3c,#273b61)}
-#rotate{display:none;position:fixed;inset:0;z-index:20;background:#10172d;align-items:center;justify-content:center;text-align:center;font-size:22px}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#10172d;color:white;font-family:Arial,sans-serif;touch-action:none}
+#game{
+ position:fixed;inset:0;width:100vw;height:100dvh;
+ display:flex;flex-direction:column;align-items:stretch;
+ padding:5px 10px;gap:3px;overflow:hidden;
+ background:linear-gradient(#111c3c,#273b61)
+}
+#rotate{display:none;position:fixed;inset:0;z-index:50;background:#10172d;
+ align-items:center;justify-content:center;text-align:center;font-size:22px;padding:20px}
 @media(orientation:portrait){#rotate{display:flex}}
-header{width:96%;display:flex;justify-content:space-between;align-items:center;padding:6px}
-h2{font-size:17px;color:#ffd166;margin:0}
-#stats{text-align:right;font-size:12px;line-height:1.7}
-canvas{width:min(95vw,850px);height:auto;max-height:64dvh;border:3px solid #ffd166;border-radius:12px;background:#73c7e8}
-#message{height:26px;text-align:center;color:#ffe29a;font-size:13px;padding:5px}
-.controls{width:min(95vw,850px);display:flex;justify-content:space-between;align-items:center;padding:5px}
-.pad{display:grid;grid-template-columns:repeat(3,45px);gap:4px}
-button{min-width:45px;min-height:42px;border:0;border-radius:11px;background:#344b63;color:white;font-size:19px;font-weight:bold;touch-action:none}
-button:active{background:#e5aa42;color:#172536}
-#power{background:#9b48d0;font-size:12px;padding:9px}
-#start{background:#e5aa42;color:#172536;padding:10px 15px;font-size:13px}
-#overlay{position:fixed;inset:0;z-index:15;background:rgba(5,12,30,.92);display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
-.panel{background:linear-gradient(145deg,#253b62,#121b37);border:2px solid #ffd166;border-radius:20px;padding:25px;max-width:420px;width:90%}
-.panel h1{color:#ffd166;font-size:28px}
-.panel p{line-height:1.7;color:#e1eaf8}
-.panel button{background:#e5aa42;color:#172536;padding:12px 24px;font-size:15px}
-.small{font-size:10px;color:#cbd5e1}
+header{flex:0 0 36px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 5px;gap:8px}
+h2{font-size:clamp(13px,2.5vw,17px);color:#ffd166;margin:0;white-space:nowrap}
+#stats{text-align:right;font-size:clamp(10px,1.7vw,12px);line-height:1.45;white-space:nowrap}
+#playArea{flex:1 1 auto;min-height:0;min-width:0;width:100%;display:flex;align-items:stretch;gap:8px}
+#stage{flex:1 1 auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;
+ border:3px solid #ffd166;border-radius:12px;background:#73c7e8}
+#sidePanel{flex:0 0 clamp(125px,19vw,170px);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:3px}
+#message{flex:0 0 auto;min-height:24px;max-height:36px;display:flex;align-items:center;justify-content:center;
+ text-align:center;color:#ffe29a;font-size:clamp(10px,1.7vw,13px);padding:2px 5px;overflow:hidden}
+.controls{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,clamp(32px,5.5vw,45px));gap:4px}
+button{min-width:0;min-height:clamp(34px,7.5vh,43px);border:0;border-radius:11px;background:#344b63;color:white;
+ font-size:clamp(16px,2.5vw,19px);font-weight:bold;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;user-select:none;box-shadow:0 3px 0 #172536}
+button:active{background:#e5aa42;color:#172536;transform:translateY(1px)}
+#menu{display:flex;flex-direction:column;gap:7px;width:min(100%,125px)}
+#power{background:#9b48d0;font-size:12px;padding:8px;width:100%}
+#start{background:#e5aa42;color:#172536;padding:8px 12px;font-size:13px;width:100%}
+.small{flex:0 0 15px;font-size:10px;color:#cbd5e1;text-align:center;white-space:nowrap;overflow:hidden}
+#overlay{position:fixed;inset:0;z-index:40;background:rgba(5,12,30,.92);display:none;align-items:center;justify-content:center;text-align:center;padding:15px}
+.panel{background:linear-gradient(145deg,#253b62,#121b37);border:2px solid #ffd166;border-radius:20px;padding:20px;max-width:420px;width:min(90%,420px)}
+.panel h1{color:#ffd166;font-size:clamp(20px,4vw,28px)}
+.panel p{line-height:1.6;color:#e1eaf8;font-size:14px}
+.panel button{background:#e5aa42;color:#172536;padding:10px 22px;font-size:15px}
+@media(max-height:330px) and (orientation:landscape){
+ #game{padding:2px 7px;gap:1px}
+ header{flex-basis:29px}
+ #message{min-height:18px;font-size:10px}
+ .small{flex-basis:11px;font-size:9px}
+ #sidePanel{gap:5px}
+ .controls{gap:5px}
+ button{min-height:30px}
+ .pad{grid-template-columns:repeat(3,32px);gap:3px}
+ #menu{gap:4px}
+}
 </style>
 </head>
 <body>
 <div id="rotate">📱<br><br>গেমটি খেলতে ফোনটি Landscape করুন</div>
 <div id="game">
-<header>
-<h2>🦸 GURU: SKY HERO</h2>
-<div id="stats">
-লেভেল: <b id="level">1</b>/10<br>
-⭐ <b id="score">0</b> | ❤️ <b id="lives">3</b>
+ <header>
+  <h2>🦸 GURU: SKY HERO</h2>
+  <div id="stats">লেভেল: <b id="level">1</b>/10<br>⭐ <b id="score">0</b> | ❤️ <b id="lives">3</b></div>
+ </header>
+ <main id="playArea">
+  <div id="stage"><canvas id="canvas" width="750" height="450"></canvas></div>
+  <aside id="sidePanel">
+   <div class="controls">
+    <div class="pad">
+     <span></span><button data-d="up" aria-label="উপরে">▲</button><span></span>
+     <button data-d="left" aria-label="বামে">◀</button>
+     <button data-d="down" aria-label="নিচে">▼</button>
+     <button data-d="right" aria-label="ডানে">▶</button>
+    </div>
+    <div id="menu"><button id="power">⚡ POWER</button><button id="start">START</button></div>
+   </div>
+  </aside>
+ </main>
+ <div id="message">START চাপুন এবং অভিযান শুরু করুন!</div>
+ <div class="small">উড়ুন • স্টার সংগ্রহ করুন • শত্রু এড়িয়ে যান • শহর রক্ষা করুন</div>
 </div>
-</header>
-<canvas id="canvas" width="750" height="450"></canvas>
-<div id="message">START চাপুন এবং অভিযান শুরু করুন!</div>
-<div class="controls">
-<div class="pad">
-<span></span><button data-d="up">▲</button><span></span>
-<button data-d="left">◀</button>
-<button data-d="down">▼</button>
-<button data-d="right">▶</button>
-</div>
-<div>
-<button id="power">⚡ POWER</button>
-<button id="start">START</button>
-</div>
-</div>
-<div class="small">উড়ুন • স্টার সংগ্রহ করুন • শত্রু এড়িয়ে যান • শহর রক্ষা করুন</div>
-</div>
-
-<div id="overlay">
- <div class="panel">
-  <h1 id="resultTitle">🏆 VICTORY!</h1>
-  <p id="resultText">আপনি সব মিশন শেষ করেছেন!</p>
-  <button id="again">আবার খেলুন</button>
- </div>
-</div>
-
+<div id="overlay"><div class="panel">
+ <h1 id="resultTitle">🏆 VICTORY!</h1><p id="resultText">আপনি সব মিশন শেষ করেছেন!</p>
+ <button id="again">আবার খেলুন</button>
+</div></div>
 <script>
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
-const W=750,H=450;
-const $=id=>document.getElementById(id);
-
-let hero={x:100,y:220};
-let enemies=[],stars=[],boss=null;
-let level=1,score=0,lives=3;
-let started=false,ended=false;
-let power=0,frame=0,goal=0,got=0;
-let invincible=0;
+const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
+const W=750,H=450,$=id=>document.getElementById(id);
+let hero={x:100,y:220},enemies=[],stars=[],boss=null;
+let level=1,score=0,lives=3,started=false,ended=false,power=0,frame=0,goal=0,got=0,invincible=0;
 let message=$("message");
-
-const levelNames=[
-"আকাশের শুরু","মেঘের শহর","বিপদের রাস্তা","ঝড়ের রাজ্য",
-"শত্রুর ঘাঁটি","আকাশের দুর্গ","বিদ্যুতের ঝড়","অন্ধকার শহর",
-"শেষ অভিযান","মহা বস যুদ্ধ"
-];
-
 function say(t){message.textContent=t}
-function hud(){
- $("level").textContent=level;
- $("score").textContent=score;
- $("lives").textContent=lives;
-}
-
+function hud(){$("level").textContent=level;$("score").textContent=score;$("lives").textContent=lives}
+const levelNames=["আকাশের শুরু","মেঘের শহর","বিপদের রাস্তা","ঝড়ের রাজ্য","শত্রুর ঘাঁটি","আকাশের দুর্গ","বিদ্যুতের ঝড়","অন্ধকার শহর","শেষ অভিযান","মহা বস যুদ্ধ"];
 function newLevel(){
- hero={x:90,y:220};
- power=0;invincible=70;got=0;
- stars=[];enemies=[];boss=null;
- goal=level===10?0:4+level;
-
+ hero={x:90,y:220};power=0;invincible=70;got=0;stars=[];enemies=[];boss=null;goal=level===10?5:4+level;
  if(level<10){
-  for(let i=0;i<goal;i++){
-   stars.push({x:300+i*100,y:65+Math.random()*310,got:false});
-  }
-  for(let i=0;i<Math.min(2+level,7);i++){
-   enemies.push({x:420+Math.random()*350,y:65+Math.random()*310,
-   speed:1.2+level*.17,dir:Math.random()<.5?1:-1});
-  }
+  for(let i=0;i<goal;i++)stars.push({x:300+i*100,y:65+Math.random()*310,got:false});
+  for(let i=0;i<Math.min(2+level,7);i++)enemies.push({x:420+Math.random()*350,y:65+Math.random()*310,speed:1.2+level*.17,dir:Math.random()<.5?1:-1});
  }else{
   boss={x:570,y:220,hp:12,max:12,dir:1};
-  for(let i=0;i<5;i++){
-   stars.push({x:280+i*85,y:75+Math.random()*290,got:false});
-  }
-  goal=5;
+  for(let i=0;i<5;i++)stars.push({x:280+i*85,y:75+Math.random()*290,got:false});
  }
- hud();
- say("লেভেল "+level+": "+levelNames[level-1]);
- draw();
+ hud();say("লেভেল "+level+": "+levelNames[level-1]);draw();
 }
-
 function background(){
- let g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#46b5e6");g.addColorStop(1,"#d8f2ff");
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-
- ctx.fillStyle="#ffe78a";
- ctx.beginPath();ctx.arc(660,65,35,0,Math.PI*2);ctx.fill();
-
- for(let i=0;i<6;i++){
-  let x=(i*175-frame*.25)%900;
-  if(x< -80)x+=900;
-  ctx.fillStyle="rgba(255,255,255,.85)";
-  ctx.beginPath();
-  ctx.arc(x,95+i%2*65,20,0,Math.PI*2);
-  ctx.arc(x+23,85+i%2*65,25,0,Math.PI*2);
-  ctx.arc(x+47,99+i%2*65,18,0,Math.PI*2);
-  ctx.fill();
- }
- for(let i=0;i<12;i++){
-  let x=(i*75-frame*.6)%900;
-  if(x< -75)x+=900;
-  let bh=100+(i*37)%140;
-  ctx.fillStyle=["#536d9b","#647eaa","#405779"][i%3];
-  ctx.fillRect(x,H-bh,65,bh);
-  ctx.fillStyle="#ffe69a";
-  for(let yy=H-bh+15;yy<H-10;yy+=24)
-   for(let xx=x+10;xx<x+58;xx+=20)ctx.fillRect(xx,yy,8,10);
- }
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#46b5e6");g.addColorStop(1,"#d8f2ff");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#ffe78a";ctx.beginPath();ctx.arc(660,65,35,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<6;i++){let x=(i*175-frame*.25)%900;if(x< -80)x+=900;ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(x,95+i%2*65,20,0,Math.PI*2);ctx.arc(x+23,85+i%2*65,25,0,Math.PI*2);ctx.arc(x+47,99+i%2*65,18,0,Math.PI*2);ctx.fill()}
+ for(let i=0;i<12;i++){let x=(i*75-frame*.6)%900;if(x< -75)x+=900;let bh=100+(i*37)%140;ctx.fillStyle=["#536d9b","#647eaa","#405779"][i%3];ctx.fillRect(x,H-bh,65,bh);ctx.fillStyle="#ffe69a";for(let yy=H-bh+15;yy<H-10;yy+=24)for(let xx=x+10;xx<x+58;xx+=20)ctx.fillRect(xx,yy,8,10)}
 }
-
 function drawHero(){
- let x=hero.x,y=hero.y;
- if(invincible>0&&Math.floor(frame/5)%2===0)return;
- ctx.fillStyle=power>0?"#ffe45b":"#e34b55";
- ctx.beginPath();ctx.moveTo(x-8,y+3);ctx.lineTo(x-36,y+35);ctx.lineTo(x+6,y+24);ctx.fill();
+ let x=hero.x,y=hero.y;if(invincible>0&&Math.floor(frame/5)%2===0)return;
+ ctx.fillStyle=power>0?"#ffe45b":"#e34b55";ctx.beginPath();ctx.moveTo(x-8,y+3);ctx.lineTo(x-36,y+35);ctx.lineTo(x+6,y+24);ctx.fill();
  ctx.fillStyle="#174da7";ctx.beginPath();ctx.roundRect(x-15,y+5,30,37,8);ctx.fill();
  ctx.fillStyle="#ffd84c";ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x+9,y+21);ctx.lineTo(x,y+30);ctx.lineTo(x-9,y+21);ctx.fill();
  ctx.fillStyle="#e9aa78";ctx.beginPath();ctx.arc(x,y-9,17,0,Math.PI*2);ctx.fill();
@@ -162,157 +120,45 @@ function drawHero(){
  ctx.strokeStyle="#743b36";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-4,6,.2,Math.PI-.2);ctx.stroke();
  ctx.fillStyle="#242a3a";ctx.fillRect(x-14,y+39,12,8);ctx.fillRect(x+3,y+39,12,8);
 }
-
 function draw(){
  background();
- stars.forEach(s=>{
-  if(!s.got){
-   ctx.fillStyle="#ffd83d";ctx.beginPath();ctx.arc(s.x,s.y,12,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle="#fff4a1";ctx.lineWidth=3;ctx.stroke();
-   ctx.fillStyle="#a76b00";ctx.font="12px Arial";ctx.fillText("★",s.x-5,s.y+4);
-  }
- });
- enemies.forEach(e=>{
-  ctx.font="37px Arial";ctx.fillText("👾",e.x-18,e.y+13);
- });
- if(boss){
-  ctx.font="75px Arial";ctx.fillText("👹",boss.x-38,boss.y+25);
-  ctx.fillStyle="#222";ctx.fillRect(490,35,210,14);
-  ctx.fillStyle="#ef4444";ctx.fillRect(490,35,210*boss.hp/boss.max,14);
-  ctx.fillStyle="white";ctx.font="12px Arial";ctx.fillText("BOSS HP",490,27);
- }
- if(power>0){
-  ctx.strokeStyle="#fff06a";ctx.lineWidth=5;
-  ctx.beginPath();ctx.arc(hero.x,hero.y,37,0,Math.PI*2);ctx.stroke();
- }
- drawHero();
- ctx.fillStyle="rgba(10,25,50,.7)";ctx.fillRect(12,12,240,29);
- ctx.fillStyle="white";ctx.font="14px Arial";
- ctx.fillText(level===10?"FINAL BOSS: POWER ATTACK":"TARGET: "+goal+" STARS",22,32);
+ stars.forEach(s=>{if(!s.got){ctx.fillStyle="#ffd83d";ctx.beginPath();ctx.arc(s.x,s.y,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff4a1";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#a76b00";ctx.font="12px Arial";ctx.fillText("★",s.x-5,s.y+4)}});
+ enemies.forEach(e=>{ctx.font="37px Arial";ctx.fillText("👾",e.x-18,e.y+13)});
+ if(boss){ctx.font="75px Arial";ctx.fillText("👹",boss.x-38,boss.y+25);ctx.fillStyle="#222";ctx.fillRect(490,35,210,14);ctx.fillStyle="#ef4444";ctx.fillRect(490,35,210*boss.hp/boss.max,14);ctx.fillStyle="white";ctx.font="12px Arial";ctx.fillText("BOSS HP",490,27)}
+ if(power>0){ctx.strokeStyle="#fff06a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(hero.x,hero.y,37,0,Math.PI*2);ctx.stroke()}
+ drawHero();ctx.fillStyle="rgba(10,25,50,.7)";ctx.fillRect(12,12,240,29);ctx.fillStyle="white";ctx.font="14px Arial";ctx.fillText(level===10?"FINAL BOSS: POWER ATTACK":"TARGET: "+goal+" STARS",22,32);
 }
-
 function finishLevel(){
- if(level===10){
-  ended=true;started=false;
-  $("resultTitle").textContent="🏆 GURU SKY HERO!";
-  $("resultText").textContent="অসাধারণ! আপনি ১০টি লেভেল সম্পন্ন করেছেন এবং শেষ বসকেও হারিয়েছেন। মোট স্কোর: "+score;
-  $("overlay").style.display="flex";
-  say("🎉 GAME COMPLETED!");
- }else{
-  level++;
-  newLevel();
-  say("🎉 লেভেল সম্পন্ন! "+levelNames[level-1]+" শুরু!");
- }
+ if(ended)return;
+ if(level===10){ended=true;started=false;$("resultTitle").textContent="🏆 GURU SKY HERO!";$("resultText").textContent="অসাধারণ! আপনি ১০টি লেভেল সম্পন্ন করেছেন এবং শেষ বসকেও হারিয়েছেন। মোট স্কোর: "+score;$("overlay").style.display="flex";say("🎉 GAME COMPLETED!")}
+ else{level++;newLevel();say("🎉 লেভেল সম্পন্ন! "+levelNames[level-1]+" শুরু!")}
 }
-
 function loseLife(){
- if(invincible>0)return;
- lives--;invincible=100;
- hero={x:90,y:220};
- hud();
- if(lives<=0){
-  ended=true;started=false;
-  $("resultTitle").textContent="GAME OVER";
-  $("resultText").textContent="আপনার অভিযান শেষ হয়েছে। স্কোর: "+score;
-  $("overlay").style.display="flex";
-  say("গেম শেষ!");
- }else say("সাবধান! একটি জীবন কমেছে।");
+ if(invincible>0||ended)return;lives--;invincible=100;hero={x:90,y:220};hud();
+ if(lives<=0){ended=true;started=false;$("resultTitle").textContent="GAME OVER";$("resultText").textContent="আপনার অভিযান শেষ হয়েছে। স্কোর: "+score;$("overlay").style.display="flex";say("গেম শেষ!")}
+ else say("সাবধান! একটি জীবন কমেছে।");
 }
-
 function checkHits(){
- stars.forEach(s=>{
-  if(!s.got&&Math.hypot(hero.x-s.x,hero.y-s.y)<31){
-   s.got=true;got++;score+=10;hud();
-   say("গুরু: স্টার সংগ্রহ করেছি!");
-  }
- });
- enemies.forEach(e=>{
-  if(e.x>-40&&Math.hypot(hero.x-e.x,hero.y-e.y)<34){
-   if(power>0){e.x=-100;score+=20;hud();say("⚡ শত্রু পরাজিত!");}
-   else loseLife();
-  }
- });
- if(boss&&Math.hypot(hero.x-boss.x,hero.y-boss.y)<65){
-  if(power>0){
-   boss.hp--;boss.x+=45;score+=5;
-   power=0;hud();say("⚡ বসের উপর পাওয়ার আঘাত!");
-   if(boss.hp<=0){boss=null;finishLevel();}
-  }else loseLife();
- }
- if(got>=goal&&!boss)finishLevel();
-}
-
-function move(dx,dy){
  if(!started||ended)return;
- hero.x=Math.max(25,Math.min(W-25,hero.x+dx));
- hero.y=Math.max(55,Math.min(H-65,hero.y+dy));
- checkHits();draw();
+ stars.forEach(s=>{if(!s.got&&Math.hypot(hero.x-s.x,hero.y-s.y)<31){s.got=true;got++;score+=10;hud();say("গুরু: স্টার সংগ্রহ করেছি!")}});
+ enemies.forEach(e=>{if(e.x>-40&&Math.hypot(hero.x-e.x,hero.y-e.y)<34){if(power>0){e.x=-100;score+=20;hud();say("⚡ শত্রু পরাজিত!")}else loseLife()}});
+ if(boss&&Math.hypot(hero.x-boss.x,hero.y-boss.y)<65){if(power>0){boss.hp--;boss.x+=45;score+=5;power=0;hud();say("⚡ বসের উপর পাওয়ার আঘাত!");if(boss.hp<=0){boss=null;finishLevel()}}else loseLife()}
+ if(level<10&&got>=goal)finishLevel();
 }
-
+function move(dx,dy){if(!started||ended)return;hero.x=Math.max(25,Math.min(W-25,hero.x+dx));hero.y=Math.max(55,Math.min(H-65,hero.y+dy));checkHits();draw()}
 function update(){
- if(started&&!ended){
-  frame++;
-  if(power>0)power--;
-  if(invincible>0)invincible--;
-  enemies.forEach(e=>{
-   e.x-=e.speed;
-   e.y+=e.dir*.7;
-   if(e.y<60||e.y>380)e.dir*=-1;
-   if(e.x< -35){e.x=W+Math.random()*300;e.y=65+Math.random()*310;}
-  });
-  if(boss){
-   boss.x+=boss.dir*1.7;
-   if(boss.x>660||boss.x<500)boss.dir*=-1;
-  }
-  checkHits();draw();
- }
+ if(started&&!ended){frame++;if(power>0)power--;if(invincible>0)invincible--;
+ enemies.forEach(e=>{e.x-=e.speed;e.y+=e.dir*.7;if(e.y<60||e.y>380)e.dir*=-1;if(e.x< -35){e.x=W+Math.random()*300;e.y=65+Math.random()*310}});
+ if(boss){boss.x+=boss.dir*1.7;if(boss.x>660||boss.x<500)boss.dir*=-1}
+ checkHits();draw()}
  requestAnimationFrame(update);
 }
-
-document.querySelectorAll("[data-d]").forEach(b=>{
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  let d=b.dataset.d;
-  if(d==="up")move(0,-25);
-  if(d==="down")move(0,25);
-  if(d==="left")move(-25,0);
-  if(d==="right")move(25,0);
- });
-});
-
-$("power").addEventListener("click",()=>{
- if(!started||ended)return;
- power=120;
- say("⚡ GURU POWER ACTIVATED!");
- if(boss&&Math.hypot(hero.x-boss.x,hero.y-boss.y)<125){
-  boss.hp-=2;score+=20;hud();
-  if(boss.hp<=0){boss=null;finishLevel();}
-  else say("বসের শক্তি কমেছে!");
- }
- draw();
-});
-
-function startGame(){
- level=1;score=0;lives=3;ended=false;started=true;
- $("overlay").style.display="none";
- newLevel();
- say("GURU: শহরকে বাঁচাতে হবে!");
-}
-$("start").addEventListener("click",startGame);
-$("again").addEventListener("click",startGame);
-
-document.addEventListener("keydown",e=>{
- if(e.key==="ArrowUp")move(0,-25);
- if(e.key==="ArrowDown")move(0,25);
- if(e.key==="ArrowLeft")move(-25,0);
- if(e.key==="ArrowRight")move(25,0);
- if(e.code==="Space"&&started){power=120;say("⚡ POWER ACTIVATED!");}
-});
-
-newLevel();
-draw();
-update();
+document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();let d=b.dataset.d;if(d==="up")move(0,-25);if(d==="down")move(0,25);if(d==="left")move(-25,0);if(d==="right")move(25,0)}));
+$("power").addEventListener("click",()=>{if(!started||ended)return;power=120;say("⚡ GURU POWER ACTIVATED!");if(boss&&Math.hypot(hero.x-boss.x,hero.y-boss.y)<125){boss.hp-=2;score+=20;hud();if(boss.hp<=0){boss=null;finishLevel()}else say("বসের শক্তি কমেছে!")}draw()});
+function startGame(){level=1;score=0;lives=3;ended=false;started=true;$("overlay").style.display="none";newLevel();say("GURU: শহরকে বাঁচাতে হবে!")}
+$("start").addEventListener("click",startGame);$("again").addEventListener("click",startGame);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowUp")move(0,-25);if(e.key==="ArrowDown")move(0,25);if(e.key==="ArrowLeft")move(-25,0);if(e.key==="ArrowRight")move(25,0);if(e.code==="Space"&&started){power=120;say("⚡ POWER ACTIVATED!")}});
+newLevel();draw();update();
 </script>
 </body>
 </html>
- 
