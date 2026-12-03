@@ -268,27 +268,32 @@
 </div>
 <script src="./script.js"></script>
  <script type="module" src="./firebase-members.js"></script>
+
+    
 <style>
-  #anthemToggle {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    z-index: 99999;
-    background: #171717;
-    color: white;
-    border: 1px solid #777;
-    border-radius: 25px;
-    padding: 10px 15px;
-    font-size: 13px;
-    cursor: pointer;
-    box-shadow: 0 3px 12px #0005;
-  }
+#anthemToggle {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 99999;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #777;
+  background: #171717;
+  color: white;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
 </style>
 
 <audio id="groupAnthem" src="anthem.mp3" loop preload="auto"></audio>
 
-<button id="anthemToggle" type="button">
-  🔊 Anthem ON
+<button id="anthemToggle" type="button" aria-label="Turn anthem off">
+  🔊
 </button>
 
 <script>
@@ -297,31 +302,29 @@
   const button = document.getElementById("anthemToggle");
   let isOn = true;
 
-  async function startAnthem() {
-    if (!isOn) return;
-
-    try {
-      await audio.play();
-      button.textContent = "🔊 Anthem ON";
-    } catch (error) {
-      button.textContent = "▶ Tap to start";
-    }
+  function updateButton() {
+    button.textContent = isOn ? "🔊" : "🔇";
+    button.setAttribute(
+      "aria-label",
+      isOn ? "Turn anthem off" : "Turn anthem on"
+    );
   }
 
   button.addEventListener("click", async () => {
+    isOn = !isOn;
+
     if (isOn) {
-      isOn = false;
-      audio.pause();
-      button.textContent = "🔇 Anthem OFF";
+      try {
+        await audio.play();
+      } catch (e) {}
     } else {
-      isOn = true;
-      await startAnthem();
+      audio.pause();
     }
+
+    updateButton();
   });
 
-  startAnthem();
+  audio.play().catch(() => {});
+  updateButton();
 })();
-  </script>
-  </body>
-  
-</html>
+</script>
