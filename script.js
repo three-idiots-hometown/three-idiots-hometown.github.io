@@ -255,9 +255,56 @@ if (q.includes("গোপাল") || q.includes("gopal")) {
 
   if (q.includes("ধন্যবাদ") || q.includes("thanks")) {
     return "আপনাকেও ধন্যবাদ! Three Idiots Hometown-এর পাশে থাকুন। ❤️";
-  }
 
-  return "দুঃখিত! এই প্রশ্নের উত্তর এখনো আমার তথ্যভান্ডারে যোগ করা হয়নি। আপনি গ্রুপ সম্পর্কে অন্য কিছু জিজ্ঞেস করতে পারেন। 🙂";
+} 
+// FRIENDLY MODE
+if (
+  q.includes("কেমন আছ") ||
+  q.includes("how are you")
+) {
+  return "আমি তো AI, আমার আবার মন খারাপ হয় নাকি! 😂 তবে আপনাদের সঙ্গে আড্ডা দিতে সবসময় প্রস্তুত!";
+}
+
+if (q.includes("জোক") || q.includes("joke")) {
+  return "এক ছাত্র AI-কে জিজ্ঞেস করল, পড়াশোনা না করে পাস করা যায়? AI বলল: যায়, তবে সেটা স্বপ্নে! 😂";
+}
+
+if (q.includes("পাগল") || q.includes("বোকা")) {
+  return "নিজের দিকে একবার তাকান, তারপর আমাকে বিচার করবেন! 🙂🔥";
+}
+
+// HARD QUESTION REACTION
+if (
+  q.includes("টেকনিক্যাল") ||
+  q.includes("technical") ||
+  q.includes("অ্যালগরিদম") ||
+  q.includes("algorithm") ||
+  q.includes("কোয়ান্টাম") ||
+  q.includes("quantum")
+) {
+  return "ওহহ! 😭 প্রশ্নটা দেখে আমার প্রসেসরও একটু পানি খুঁজছে! প্রশ্নটা বুঝিয়ে বলুন, দেখি কতদূর সাহায্য করতে পারি! 🤖";
+}
+
+// WEIRD QUESTION REACTION
+if (
+  q.includes("আজব") ||
+  q.includes("উল্টাপাল্টা") ||
+  q.includes("weird") ||
+  q.includes("অদ্ভুত")
+) {
+  return "ভাই, এই প্রশ্নটা কোথা থেকে আমদানি করলেন? NASA-ও মনে হয় উত্তর খুঁজতে বসবে! 😂🚀";
+}
+
+// SMART FUNNY FALLBACK
+const funnyReplies = [
+  "প্রশ্নটা শুনে আমার AI-ও দুই মিনিটের ছুটি চাচ্ছে! 😂 একটু অন্যভাবে বলুন!",
+  "এই প্রশ্নের জন্য আলাদা একটা মিটিং ডাকতে হবে মনে হচ্ছে! 🤣",
+  "ভাই, মাথা খাটানোর দায়িত্ব শুধু আমার না, আপনিও একটু সাহায্য করেন! 😎",
+  "প্রশ্নটা কঠিন না, আমার জ্ঞানটাই এখনো একটু ছোট! 😂",
+  "এটার উত্তর আমার বর্তমান তথ্যভান্ডারে নেই। তবে প্রশ্ন করার স্টাইলটা অসাধারণ! 🤣"
+];
+
+return funnyReplies[Math.floor(Math.random() * funnyReplies.length)];
 }
 
 function gopalSendMessage() {
