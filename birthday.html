@@ -1,1 +1,400 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Celebration | Three Idiots Hometown</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101323;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 15px;
+ text-align:center;
+ background:linear-gradient(135deg,#24143d,#40245d,#171d38);
+ border-bottom:1px solid #57416d;
+}
+header h1{color:#ffd66b;margin:8px 0;font-size:27px}
+header p{color:#d6c8e9;margin:5px}
+.clock{
+ position:fixed;
+ top:10px;
+ right:10px;
+ z-index:10;
+ background:#242039;
+ border:1px solid #8063a7;
+ border-radius:12px;
+ padding:9px 12px;
+ text-align:center;
+ box-shadow:0 4px 18px #0007;
+}
+.clock small{display:block;color:#e9c978;font-size:10px}
+.clock strong{font-size:16px;color:#fff}
+.container{max-width:950px;margin:30px auto;padding:15px}
+.hero{
+ text-align:center;
+ padding:30px 15px;
+ background:linear-gradient(135deg,#34204c,#1d2947);
+ border-radius:22px;
+ border:1px solid #67517d;
+}
+.hero .emoji{font-size:55px}
+.hero h2{color:#ffd66b;font-size:28px;margin:12px 0}
+.hero p{color:#d5d5e6}
+.section-title{
+ text-align:center;
+ color:#ffd66b;
+ margin:38px 0 20px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:17px;
+}
+.card{
+ background:#20243a;
+ border:1px solid #414765;
+ border-radius:18px;
+ padding:22px 15px;
+ text-align:center;
+}
+.avatar{font-size:42px}
+.card h3{font-size:21px;margin:10px}
+.card p{color:#c4c5d6}
+.date{color:#ffd66b;font-weight:bold}
+.timer{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:6px;
+ margin-top:20px;
+}
+.time-box{
+ background:#14182a;
+ padding:10px 3px;
+ border-radius:10px;
+}
+.time-box strong{
+ display:block;
+ color:#ffd66b;
+ font-size:22px;
+}
+.time-box small{font-size:11px;color:#c7c7d8}
+.status{margin-top:15px;color:#9fe6bd;font-size:13px}
+.gift-section{
+ margin-top:35px;
+ padding:25px 15px;
+ background:linear-gradient(135deg,#282044,#202a46);
+ border:1px solid #65517e;
+ border-radius:20px;
+ text-align:center;
+}
+.gift-icon{font-size:75px;margin:12px}
+button{
+ border:0;
+ border-radius:12px;
+ padding:13px 22px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.gold-btn{
+ background:linear-gradient(135deg,#ffe18a,#e9ae37);
+ color:#291b2b;
+}
+.gift-result{
+ display:none;
+ margin:20px auto;
+ padding:18px;
+ background:#171c30;
+ border-radius:15px;
+ max-width:420px;
+ border:1px solid #9b7bba;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#aaaac0;
+}
+.popup{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:30;
+ background:#080914eF;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+.popup-box{
+ width:100%;
+ max-width:430px;
+ background:linear-gradient(145deg,#39204d,#1e2947);
+ border:2px solid #d8b65e;
+ border-radius:22px;
+ padding:25px;
+ text-align:center;
+ animation:appear .5s ease;
+}
+.popup-box h2{color:#ffda79}
+.popup-box .big{font-size:65px}
+.close{
+ float:right;
+ background:transparent;
+ color:white;
+ font-size:26px;
+ padding:0 8px;
+}
+@keyframes appear{
+ from{transform:scale(.75);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+@media(max-width:450px){
+ .clock{position:relative;top:auto;right:auto;margin:10px auto;width:max-content}
+ header{padding-top:12px}
+ .hero h2{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="clock">
+  <small>🇧🇩 BANGLADESH TIME</small>
+  <strong id="liveClock">Loading...</strong>
+  <small id="liveDate"></small>
+ </div>
+ <h1>🎂 THREE IDIOTS HOMETOWN</h1>
+ <p>Birthday Celebration Zone</p>
+</header>
+
+<main class="container">
+
+ <section class="hero">
+  <div class="emoji">🎉🎂🎈</div>
+  <h2>Birthday Celebration</h2>
+  <p>Three Special People • Three Special Days</p>
+  <p>Let's celebrate our friendship!</p>
+ </section>
+
+ <h2 class="section-title">🎁 Upcoming Birthdays</h2>
+
+ <div class="grid">
+
+  <div class="card">
+   <div class="avatar">👑</div>
+   <h3>Habib</h3>
+   <p>Founder • The Guru</p>
+   <div class="date">🎂 01 January</div>
+   <div class="timer" id="timer-habib"></div>
+   <div class="status" id="status-habib"></div>
+  </div>
+
+  <div class="card">
+   <div class="avatar">🎀</div>
+   <h3>Kedu</h3>
+   <p>Comedy Queen</p>
+   <div class="date">🎂 26 May</div>
+   <div class="timer" id="timer-kedu"></div>
+   <div class="status" id="status-kedu"></div>
+  </div>
+
+  <div class="card">
+   <div class="avatar">😎</div>
+   <h3>Partho Dada</h3>
+   <p>Over Confidence Expert</p>
+   <div class="date">🎂 04 June</div>
+   <div class="timer" id="timer-partho"></div>
+   <div class="status" id="status-partho"></div>
+  </div>
+
+ </div>
+
+ <section class="gift-section">
+  <div style="font-size:42px">🎁✨</div>
+  <h2 style="color:#ffd66b">Mystery Birthday Gift</h2>
+  <p>প্রত্যেক জন্মদিনে থাকবে একটি বিশেষ সারপ্রাইজ!</p>
+  <div class="gift-icon" id="giftIcon">🎁</div>
+  <button class="gold-btn" onclick="openGift()">
+   🎁 Reveal Mystery Gift
+  </button>
+  <div class="gift-result" id="giftResult">
+   <h2 style="color:#ffd66b">🎉 Surprise!</h2>
+   <p id="giftMessage"></p>
+  </div>
+  <p style="font-size:12px;color:#c4c5d6">
+   জন্মদিনের সারপ্রাইজ সবাই দেখতে পারবে।
+  </p>
+  <p style="font-size:12px;color:#e9c978">
+   ব্যক্তিগত Gift Receive সুবিধা নিরাপদ যাচাই ব্যবস্থা যুক্ত হওয়ার পর চালু হবে।
+  </p>
+ </section>
+
+</main>
+
+<div class="popup" id="birthdayPopup">
+ <div class="popup-box">
+  <button class="close" onclick="closePopup()">×</button>
+  <div class="big">🎂🎉🎈</div>
+  <h2 id="popupTitle">HAPPY BIRTHDAY!</h2>
+  <p id="popupMessage"></p>
+  <div style="font-size:50px">🎁</div>
+  <p>Three Idiots Hometown পরিবারের পক্ষ থেকে অনেক ভালোবাসা! ❤️</p>
+  <button class="gold-btn" onclick="closePopup()">Celebrate! 🎊</button>
+ </div>
+</div>
+
+<footer>
+ Three Idiots Hometown ❤️<br>
+ Made with Friendship & Fun
+</footer>
+
+<script>
+const members=[
+ {id:"habib",name:"Habib",month:0,day:1},
+ {id:"kedu",name:"Kedu",month:4,day:26},
+ {id:"partho",name:"Partho Dada",month:5,day:4}
+];
+
+function dhakaParts(){
+ const parts=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Asia/Dhaka",
+  year:"numeric",month:"numeric",day:"numeric",
+  hour:"numeric",minute:"numeric",second:"numeric",
+  hourCycle:"h23"
+ }).formatToParts(new Date());
+ const result={};
+ parts.forEach(p=>{if(p.type!=="literal")result[p.type]=Number(p.value)});
+ return result;
+}
+
+function dhakaDate(year,month,day){
+ return new Date(Date.UTC(year,month,day)-6*60*60*1000);
+}
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("liveClock").textContent=
+  new Intl.DateTimeFormat("en-US",{
+   timeZone:"Asia/Dhaka",
+   hour:"2-digit",minute:"2-digit",second:"2-digit",
+   hour12:true
+  }).format(now);
+
+ document.getElementById("liveDate").textContent=
+  new Intl.DateTimeFormat("en-GB",{
+   timeZone:"Asia/Dhaka",
+   weekday:"short",day:"numeric",month:"short",year:"numeric"
+  }).format(now);
+}
+
+function nextBirthday(month,day){
+ const p=dhakaParts();
+ let target=dhakaDate(p.year,month,day);
+ if(target.getTime()<=Date.now()){
+  target=dhakaDate(p.year+1,month,day);
+ }
+ return target;
+}
+
+function updateCountdowns(){
+ const now=Date.now();
+ const p=dhakaParts();
+
+ members.forEach(person=>{
+  const target=nextBirthday(person.month,person.day);
+  const diff=Math.max(0,target.getTime()-now);
+
+  const days=Math.floor(diff/86400000);
+  const hours=Math.floor(diff%86400000/3600000);
+  const minutes=Math.floor(diff%3600000/60000);
+  const seconds=Math.floor(diff%60000/1000);
+
+  const timer=document.getElementById("timer-"+person.id);
+  const status=document.getElementById("status-"+person.id);
+
+  const isBirthday=
+   p.month===person.month+1 &&
+   p.day===person.day;
+
+  if(isBirthday){
+   timer.innerHTML='<div class="time-box" style="grid-column:span 4"><strong>🎉 TODAY!</strong><small>Happy Birthday</small></div>';
+   status.textContent="আজ আপনার বিশেষ দিন! ❤️";
+  }else{
+   timer.innerHTML=`
+    <div class="time-box"><strong>${days}</strong><small>দিন</small></div>
+    <div class="time-box"><strong>${hours}</strong><small>ঘণ্টা</small></div>
+    <div class="time-box"><strong>${minutes}</strong><small>মিনিট</small></div>
+    <div class="time-box"><strong>${seconds}</strong><small>সেকেন্ড</small></div>
+   `;
+   status.textContent="পরবর্তী জন্মদিনের অপেক্ষায় 🎂";
+  }
+ });
+}
+
+function checkBirthday(){
+ const p=dhakaParts();
+ const celebrant=members.find(person=>
+  p.month===person.month+1 && p.day===person.day
+ );
+
+ if(!celebrant)return;
+
+ const key="birthday-popup-"+p.year+"-"+celebrant.id;
+ if(sessionStorage.getItem(key))return;
+
+ document.getElementById("popupTitle").textContent=
+  "HAPPY BIRTHDAY "+celebrant.name.toUpperCase()+"!";
+
+ document.getElementById("popupMessage").textContent=
+  "আজ "+celebrant.name+"-এর জন্মদিন! সবাই মিলে উদযাপন করি!";
+
+ document.getElementById("birthdayPopup").style.display="flex";
+ sessionStorage.setItem(key,"shown");
+}
+
+function closePopup(){
+ document.getElementById("birthdayPopup").style.display="none";
+}
+
+function openGift(){
+ const p=dhakaParts();
+ const celebrant=members.find(person=>
+  p.month===person.month+1 && p.day===person.day
+ );
+
+ if(!celebrant){
+  alert("আজ কোনো সদস্যের জন্মদিন নয়। জন্মদিনের দিন Mystery Gift খুলবে! 🎁");
+  return;
+ }
+
+ const messages={
+  habib:"আজকের বিশেষ উপহার: The Founder of Hometown! 👑 আপনার জন্য রইল একটি Golden Legend Award! 🏆",
+  kedu:"আজকের বিশেষ উপহার: Comedy Queen Crown! 👑 হাসির রাজ্য আপনার দখলে! 😂",
+  partho:"আজকের বিশেষ উপহার: Over Confidence Champion Trophy! 🏆 আত্মবিশ্বাসের সম্রাটকে অভিনন্দন! 😎"
+ };
+
+ document.getElementById("giftIcon").textContent="✨🎉🎁";
+ document.getElementById("giftMessage").textContent=messages[celebrant.id];
+ document.getElementById("giftResult").style.display="block";
+}
+
+function updateEverything(){
+ updateClock();
+ updateCountdowns();
+ checkBirthday();
+}
+
+updateEverything();
+setInterval(updateEverything,1000);
+</script>
+
+</body>
+</html>
+
