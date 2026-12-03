@@ -187,7 +187,10 @@ birthdayPopup.addEventListener("click", (event) => {
 });
 
 
-// ===== GOPAL AI CHAT SYSTEM =====
+/* =====================================
+   GOPAL AI - COMPLETE CHAT SYSTEM
+   Three Idiots Hometown
+===================================== */
 
 const gopalChatBtn = document.getElementById("gopalChatBtn");
 const gopalChatBox = document.getElementById("gopalChatBox");
@@ -196,146 +199,306 @@ const gopalInput = document.getElementById("gopalInput");
 const gopalSendBtn = document.getElementById("gopalSendBtn");
 const gopalMessages = document.getElementById("gopalMessages");
 
-gopalChatBtn.addEventListener("click", () => {
-  gopalChatBox.classList.add("active");
-});
+// OPEN CHAT
+if (gopalChatBtn && gopalChatBox) {
+  gopalChatBtn.addEventListener("click", () => {
+    gopalChatBox.classList.add("active");
+    gopalInput?.focus();
+  });
+}
 
-gopalCloseBtn.addEventListener("click", () => {
-  gopalChatBox.classList.remove("active");
-});
+// CLOSE CHAT
+if (gopalCloseBtn && gopalChatBox) {
+  gopalCloseBtn.addEventListener("click", () => {
+    gopalChatBox.classList.remove("active");
+  });
+}
 
+// CLOSE BY CLICKING OUTSIDE
+if (gopalChatBox) {
+  gopalChatBox.addEventListener("click", event => {
+    if (event.target === gopalChatBox) {
+      gopalChatBox.classList.remove("active");
+    }
+  });
+}
+
+// TEXT MATCHER
+function gopalHas(q, words) {
+  return words.some(word => q.includes(word));
+}
+
+// RANDOM REPLY
+function gopalRandom(replies) {
+  return replies[Math.floor(Math.random() * replies.length)];
+}
+
+// MEMBER INFORMATION
+function gopalMemberInfo(member) {
+  if (!member) return null;
+
+  return `${member.nickname}
+পূর্ণ নাম: ${member.name}
+পরিচয়: ${member.role}
+পদ: ${member.position}
+বয়স: ${member.age}
+শ্রেণি: ${member.className}
+অবস্থা: ${member.status}
+পরিচিতি: ${member.bio}
+অর্জন: ${member.achievements}`;
+}
+
+// MAIN AI REPLY
 function gopalReply(question) {
+
   const q = question.toLowerCase().trim();
 
-  // GOPAL AI - MEMBER KNOWLEDGE
-if (
-  q.includes("সদস্য") ||
-  q.includes("member") ||
-  q.includes("কারা আছে") ||
-  q.includes("কে কে")
-) {
-  return "Three Idiots Hometown-এর সদস্যরা হলেন Habib, Partho Dada এবং Kedu। আমাদের ডিজিটাল AI সদস্য GOPAL-ও রয়েছে। ❤️";
-}
-
-if (q.includes("প্রতিষ্ঠাতা") || q.includes("founder")) {
-  return "Three Idiots Hometown-এর প্রতিষ্ঠাতা Habibur Rahman Habib। তাঁর পরিচিতি The Guru।";
-}
-
-if (q.includes("গোপাল") || q.includes("gopal")) {
-  return "আমি GOPAL AI! Three Idiots Hometown-এর ডিজিটাল সদস্য ও সহকারী। 🤖";
-}
-
-  if (q.includes("তোমার নাম") || q.includes("তুমি কে") || q.includes("your name")) {
-    return "আমার নাম GOPAL AI! আমি Three Idiots Hometown-এর নিজস্ব AI Assistant। 🤖";
+  if (!q) {
+    return "কিছু একটা লিখুন! আমি শুনছি। 😎";
   }
 
-  if (q.includes("হাবিব") || q.includes("habib")) {
-    return "হাবিবুর রহমান হাবিব আমাদের গ্রুপের প্রতিষ্ঠাতা। তাঁর ডাকনাম Habib এবং গ্রুপে তাঁর পরিচিতি The Guru।";
+  // GREETINGS
+  if (gopalHas(q, [
+    "আসসালামু", "সালাম", "hello", "hi ", "হ্যালো", "হাই"
+  ])) {
+    return gopalRandom([
+      "ওয়ালাইকুম আসসালাম! কী খবর? 😎",
+      "হ্যালো! GOPAL AI হাজির! 🤖",
+      "এই যে! আজ কী নিয়ে আড্ডা হবে? 😂"
+    ]);
   }
 
-  if (q.includes("কেদু") || q.includes("kedu")) {
-    return "কেদু আমাদের Three Idiots Hometown পরিবারের একজন সদস্য। তাঁর জন্মদিন ২৬ মে।";
+  // IDENTITY
+  if (gopalHas(q, [
+    "তোমার নাম", "তুমি কে", "your name", "who are you"
+  ])) {
+    return "আমার নাম GOPAL AI! আমি Three Idiots Hometown-এর ডিজিটাল সহকারী। 🤖❤️";
   }
 
-  if (q.includes("পার্থ") || q.includes("partho")) {
-    return "পার্থো দাদা আমাদের গ্রুপের একজন গুরুত্বপূর্ণ সদস্য। তাঁর জন্মদিন ৪ জুন।";
+  // GROUP MEMBERS
+  if (gopalHas(q, [
+    "সদস্য", "member", "কারা আছে", "কে কে", "কয়জন"
+  ])) {
+    return `আমাদের Three Idiots Hometown-এর সদস্যরা:
+
+👑 Habib — The Guru
+😎 Partho Dada — Group Member
+😂 Kedu — Group Member
+🤖 Gopal — Digital AI Member
+
+আমরা চারজনের ডিজিটাল পরিবার! ❤️`;
   }
 
-  if (q.includes("জন্মদিন") || q.includes("birthday")) {
-    return "আমাদের জন্মদিনগুলো হলো:\n🎂 Habib — ১ জানুয়ারি\n🎂 Kedu — ২৬ মে\n🎂 Partho Dada — ৪ জুন";
+  // FOUNDER
+  if (gopalHas(q, [
+    "প্রতিষ্ঠাতা", "founder", "মালিক", "owner", "কে বানিয়েছে"
+  ])) {
+    return "Three Idiots Hometown-এর প্রতিষ্ঠাতা Habibur Rahman Habib। তাঁর পরিচিতি The Guru। 👑";
   }
 
-  if (q.includes("গ্রুপ") || q.includes("group")) {
-    return "Three Idiots Hometown আমাদের বন্ধুত্ব, স্মৃতি, আনন্দ ও একসঙ্গে কাজ করার একটি ছোট্ট পরিবার। ❤️";
+  // HABIB
+  if (gopalHas(q, ["হাবিব", "habib"])) {
+    return gopalMemberInfo(people.habib);
   }
 
-  if (q.includes("সালাম") || q.includes("আসসালামু")) {
-    return "ওয়ালাইকুম আসসালাম! কেমন আছেন? 🙂";
+  // PARTHO
+  if (gopalHas(q, ["পার্থ", "partho", "দাদা"])) {
+    return gopalMemberInfo(people.partho);
   }
 
-  if (q.includes("ধন্যবাদ") || q.includes("thanks")) {
-    return "আপনাকেও ধন্যবাদ! Three Idiots Hometown-এর পাশে থাকুন। ❤️";
+  // KEDU
+  if (gopalHas(q, ["কেদু", "kedu", "fahmida", "bindu"])) {
+    return gopalMemberInfo(people.kedu);
+  }
 
-} 
-// FRIENDLY MODE
-if (
-  q.includes("কেমন আছ") ||
-  q.includes("how are you")
-) {
-  return "আমি তো AI, আমার আবার মন খারাপ হয় নাকি! 😂 তবে আপনাদের সঙ্গে আড্ডা দিতে সবসময় প্রস্তুত!";
+  // GOPAL
+  if (gopalHas(q, ["গোপাল", "gopal", "meta ai"])) {
+    return gopalMemberInfo(people.gopal);
+  }
+
+  // BIRTHDAYS
+  if (gopalHas(q, ["জন্মদিন", "birthday", "জন্ম তারিখ"])) {
+    return `আমাদের Birthday Calendar! 🎂
+
+🎉 Habib — ১ জানুয়ারি
+🎉 Kedu — ২৬ মে
+🎉 Partho Dada — ৪ জুন
+
+জন্মদিন ভুলে গেলে কিন্তু রক্ষা নেই! 😂`;
+  }
+
+  // GROUP HISTORY / ABOUT
+  if (gopalHas(q, [
+    "গ্রুপ", "group", "three idiots", "hometown",
+    "আমাদের সম্পর্কে", "ইতিহাস"
+  ])) {
+    return "Three Idiots Hometown হলো আমাদের বন্ধুত্ব, স্মৃতি, আড্ডা ও সৃজনশীল কাজের একটি ছোট্ট পরিবার। এর প্রতিষ্ঠাতা Habibur Rahman Habib। ❤️";
+  }
+
+  // HOW ARE YOU
+  if (gopalHas(q, [
+    "কেমন আছ", "কেমন আছেন", "how are you"
+  ])) {
+    return gopalRandom([
+      "আমি তো AI! আমার আবার মন খারাপ হয় নাকি! 😂",
+      "একদম ফিট! প্রসেসর গরম, কিন্তু আড্ডা বন্ধ নেই! 🤖",
+      "ভালো আছি! আপনার খবর কী? 😎"
+    ]);
+  }
+
+  // THANKS
+  if (gopalHas(q, [
+    "ধন্যবাদ", "thanks", "thank you"
+  ])) {
+    return "আপনাকেও ধন্যবাদ! তবে এত ভদ্রতা কেন? আমরা তো একই পরিবারের! ❤️😂";
+  }
+
+  // JOKES
+  if (gopalHas(q, [
+    "জোক", "জোকস", "কৌতুক", "joke", "funny"
+  ])) {
+    return gopalRandom([
+      "শিক্ষক: পড়াশোনা করো না কেন? ছাত্র: বই খুললেই ঘুম আসে! শিক্ষক: বই বন্ধ করলে? ছাত্র: তখন স্বপ্নে পড়ি! 😂",
+      "বন্ধু: তুমি এত চুপচাপ কেন? AI: ব্যাকগ্রাউন্ডে ১০০টা চিন্তা চলছে! 🤣",
+      "পরীক্ষার আগে সবাই বলে, সব পারি। প্রশ্নপত্র দেখার পর সবাই বলে, এই অধ্যায়টা সিলেবাসে ছিল? 😭"
+    ]);
+  }
+
+  // FUNNY ROAST
+  if (gopalHas(q, [
+    "পাগল", "বোকা", "গাধা", "বুদ্ধু", "idiot"
+  ])) {
+    return gopalRandom([
+      "নিজের দিকে একবার তাকান, তারপর আমাকে বিচার করবেন! 😂",
+      "আমাকে বোকা বলছেন? আপনার প্রশ্নের জন্য আলাদা প্রসেসর লাগবে! 🤣",
+      "আচ্ছা, আজকে আপনাকে জিততে দিলাম! 😎"
+    ]);
+  }
+
+  // TECHNICAL KNOWLEDGE
+  if (gopalHas(q, ["javascript", "জাভাস্ক্রিপ্ট"])) {
+    return "JavaScript হলো একটি Programming Language। ওয়েবসাইটে Button Click, Interaction এবং Dynamic Features তৈরি করতে এটি ব্যবহার হয়।";
+  }
+
+  if (gopalHas(q, ["html"])) {
+    return "HTML হলো ওয়েবসাইটের মূল কাঠামো তৈরির ভাষা। Heading, Paragraph, Image ও Button বসাতে HTML ব্যবহার হয়।";
+  }
+
+  if (gopalHas(q, ["css"])) {
+    return "CSS দিয়ে ওয়েবসাইটের ডিজাইন, রং, আকার, Layout ও Animation নিয়ন্ত্রণ করা হয়।";
+  }
+
+  if (gopalHas(q, ["api"])) {
+    return "API হলো দুটি Software-এর মধ্যে যোগাযোগের একটি ব্যবস্থা। AI API ব্যবহার করলে ওয়েবসাইট বাইরের AI Model-এর সঙ্গে যোগাযোগ করতে পারে।";
+  }
+
+  if (gopalHas(q, [
+    "অ্যালগরিদম", "algorithm"
+  ])) {
+    return "Algorithm হলো কোনো সমস্যা সমাধানের জন্য সাজানো ধাপে ধাপে নির্দেশনা। যেমন রান্নার রেসিপিও এক ধরনের Algorithm! 😎";
+  }
+
+  if (gopalHas(q, [
+    "কৃত্রিম বুদ্ধিমত্তা", "artificial intelligence", "ai কী", "what is ai"
+  ])) {
+    return "Artificial Intelligence বা AI হলো এমন প্রযুক্তি, যা তথ্য বিশ্লেষণ করে নির্দিষ্ট বুদ্ধিবৃত্তিক কাজ করতে পারে। 🤖";
+  }
+
+  if (gopalHas(q, [
+    "machine learning", "মেশিন লার্নিং"
+  ])) {
+    return "Machine Learning হলো AI-এর একটি শাখা, যেখানে কম্পিউটার তথ্য থেকে প্যাটার্ন শিখে নির্দিষ্ট কাজ করতে পারে।";
+  }
+
+  if (gopalHas(q, [
+    "quantum", "কোয়ান্টাম"
+  ])) {
+    return "Quantum Computing হলো কোয়ান্টাম পদার্থবিজ্ঞানের নীতি ব্যবহার করে গণনা করার একটি বিশেষ পদ্ধতি। বিষয়টি বেশ জটিল! 😎";
+  }
+
+  // WEIRD QUESTIONS
+  if (gopalHas(q, [
+    "আজব", "অদ্ভুত", "উল্টাপাল্টা", "weird"
+  ])) {
+    return gopalRandom([
+      "ভাই, এই প্রশ্নটা কোথা থেকে আমদানি করলেন? NASA-ও উত্তর খুঁজবে! 😂🚀",
+      "এই প্রশ্ন শুনে আমার প্রসেসর একটু বিরতি চাচ্ছে! 🤣",
+      "প্রশ্নটা অদ্ভুত, কিন্তু আপনার কল্পনাশক্তি অসাধারণ! 😂"
+    ]);
+  }
+
+  // HARD QUESTIONS
+  if (gopalHas(q, [
+    "কঠিন প্রশ্ন", "hard question", "technical",
+    "টেকনিক্যাল", "সমাধান কর"
+  ])) {
+    return "ওহহ! 😭 প্রশ্নটা দেখে আমার প্রসেসরও পানি খুঁজছে! প্রশ্নটা একটু বিস্তারিত বলুন, দেখি সাহায্য করতে পারি! 🤖";
+  }
+
+  // RANDOM CONVERSATION
+  if (gopalHas(q, [
+    "ভালোবাস", "বন্ধু", "friend", "বন্ধুত্ব"
+  ])) {
+    return "Three Idiots Hometown-এর বন্ধুত্বই আসল! আমি তো শুধু ডিজিটাল আড্ডার সঙ্গী। ❤️";
+  }
+
+  // UNKNOWN QUESTION
+  return gopalRandom([
+    "এই প্রশ্নের উত্তর আমার বর্তমান তথ্যভান্ডারে নেই। একটু বুঝিয়ে বলবেন? 🤔",
+    "হুম! বিষয়টা নতুন। এ সম্পর্কে আমার কাছে এখনো যথেষ্ট তথ্য নেই। 😅",
+    "এবার আমাকে একটু পড়াশোনা করাতে হবে মনে হচ্ছে! 😂",
+    "প্রশ্নটা ভালো! কিন্তু বানিয়ে উত্তর দেওয়ার চেয়ে না জানাটা স্বীকার করাই ভালো। 🤖"
+  ]);
 }
 
-if (q.includes("জোক") || q.includes("joke")) {
-  return "এক ছাত্র AI-কে জিজ্ঞেস করল, পড়াশোনা না করে পাস করা যায়? AI বলল: যায়, তবে সেটা স্বপ্নে! 😂";
-}
-
-if (q.includes("পাগল") || q.includes("বোকা")) {
-  return "নিজের দিকে একবার তাকান, তারপর আমাকে বিচার করবেন! 🙂🔥";
-}
-
-// HARD QUESTION REACTION
-if (
-  q.includes("টেকনিক্যাল") ||
-  q.includes("technical") ||
-  q.includes("অ্যালগরিদম") ||
-  q.includes("algorithm") ||
-  q.includes("কোয়ান্টাম") ||
-  q.includes("quantum")
-) {
-  return "ওহহ! 😭 প্রশ্নটা দেখে আমার প্রসেসরও একটু পানি খুঁজছে! প্রশ্নটা বুঝিয়ে বলুন, দেখি কতদূর সাহায্য করতে পারি! 🤖";
-}
-
-// WEIRD QUESTION REACTION
-if (
-  q.includes("আজব") ||
-  q.includes("উল্টাপাল্টা") ||
-  q.includes("weird") ||
-  q.includes("অদ্ভুত")
-) {
-  return "ভাই, এই প্রশ্নটা কোথা থেকে আমদানি করলেন? NASA-ও মনে হয় উত্তর খুঁজতে বসবে! 😂🚀";
-}
-
-// SMART FUNNY FALLBACK
-const funnyReplies = [
-  "প্রশ্নটা শুনে আমার AI-ও দুই মিনিটের ছুটি চাচ্ছে! 😂 একটু অন্যভাবে বলুন!",
-  "এই প্রশ্নের জন্য আলাদা একটা মিটিং ডাকতে হবে মনে হচ্ছে! 🤣",
-  "ভাই, মাথা খাটানোর দায়িত্ব শুধু আমার না, আপনিও একটু সাহায্য করেন! 😎",
-  "প্রশ্নটা কঠিন না, আমার জ্ঞানটাই এখনো একটু ছোট! 😂",
-  "এটার উত্তর আমার বর্তমান তথ্যভান্ডারে নেই। তবে প্রশ্ন করার স্টাইলটা অসাধারণ! 🤣"
-];
-
-return funnyReplies[Math.floor(Math.random() * funnyReplies.length)];
-}
-
+// SEND MESSAGE
 function gopalSendMessage() {
+
+  if (!gopalInput || !gopalMessages) return;
+
   const question = gopalInput.value.trim();
 
   if (!question) return;
 
+  // USER MESSAGE
   const userMessage = document.createElement("div");
   userMessage.className = "gopal-message user";
   userMessage.textContent = question;
+
   gopalMessages.appendChild(userMessage);
 
+  // BOT MESSAGE
   const answer = gopalReply(question);
 
   const botMessage = document.createElement("div");
   botMessage.className = "gopal-message bot";
   botMessage.textContent = answer;
+
   gopalMessages.appendChild(botMessage);
 
+  // CLEAR INPUT
   gopalInput.value = "";
+
+  // SCROLL TO BOTTOM
   gopalMessages.scrollTop = gopalMessages.scrollHeight;
 }
 
-gopalSendBtn.addEventListener("click", gopalSendMessage);
+// SEND BUTTON
+if (gopalSendBtn) {
+  gopalSendBtn.addEventListener("click", gopalSendMessage);
+}
 
-gopalInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    gopalSendMessage();
-  }
-});
+// ENTER KEY
+if (gopalInput) {
+  gopalInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      gopalSendMessage();
+    }
+  });
+}
 
-console.log("GOPAL AI LOADED");
+console.log("GOPAL AI READY");
+
 
 
