@@ -1,119 +1,368 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz | Three Idiots Hometown</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Idiots Quiz</title>
 
-    body {
-      margin: 0;
-      padding: 25px 16px;
-      font-family: Arial, sans-serif;
-      background: #101522;
-      color: white;
-      text-align: center;
-    }
-
-    .container {
-      max-width: 650px;
-      margin: 45px auto;
-    }
-
-    h1 {
-      color: #f5c542;
-    }
-
-    .subtitle {
-      color: #b9c1d0;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      margin: 20px 0;
-      border: 1px solid #555;
-      border-radius: 10px;
-      background: #202a3b;
-      color: white;
-      font-size: 16px;
-    }
-
-    button {
-      padding: 13px 24px;
-      border: none;
-      border-radius: 9px;
-      background: #f5c542;
-      color: #151515;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .topics {
-      display: none;
-      margin-top: 30px;
-    }
-
-    .topic {
-      display: block;
-      width: 100%;
-      margin: 12px 0;
-      padding: 18px;
-      border-radius: 12px;
-      background: #202a3b;
-      color: white;
-      border: 1px solid #39465d;
-      font-size: 17px;
-      cursor: pointer;
-    }
-
-    .topic:hover {
-      background: #303e55;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:#fff;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:760px;margin:25px auto}
+header{text-align:center;margin-bottom:28px}
+header h1{color:#f5c542;font-size:30px}
+header p{color:#b8c1d1}
+.panel{
+ background:#1c2638;border:1px solid #34435c;
+ border-radius:18px;padding:22px;margin-bottom:20px;
+}
+h2{text-align:center}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #52617b;background:#101522;
+ color:white;font-size:16px;margin:15px 0;
+}
+button{
+ border:0;border-radius:10px;padding:13px 18px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+.primary{background:#f5c542;color:#171717;width:100%}
+.category{
+ width:100%;display:flex;align-items:center;
+ gap:15px;text-align:left;background:#26334a;
+ color:white;margin:12px 0;padding:16px;
+ border:1px solid #43516a;
+}
+.category:hover{background:#354662}
+.art{
+ width:75px;height:75px;flex-shrink:0;
+ background:#f5c542;border-radius:16px;
+ display:grid;place-items:center;font-size:43px;
+}
+.category small{display:block;color:#b8c1d1;margin-top:7px}
+.hidden{display:none!important}
+#question{font-size:20px;line-height:1.6;margin:22px 0}
+.option{
+ display:block;width:100%;text-align:left;
+ margin:10px 0;padding:15px;
+ background:#26334a;color:white;
+ border:1px solid #465773;border-radius:10px;
+}
+.option:disabled{opacity:1}
+.option.correct{background:#176b48;border-color:#39d99a}
+.option.wrong{background:#843b43;border-color:#ff7777}
+#feedback{
+ padding:13px;border-radius:10px;
+ background:#303d54;margin:15px 0;line-height:1.5;
+}
+.topline{display:flex;justify-content:space-between;color:#f5c542}
+#leaderboard table{width:100%;border-collapse:collapse}
+#leaderboard td,#leaderboard th{
+ padding:12px 6px;border-bottom:1px solid #43516a;
+ text-align:center;
+}
+#leaderboard th{color:#f5c542}
+.muted{color:#aeb9ca;text-align:center;font-size:13px}
+.back{
+ background:#35435b;color:white;width:100%;margin-top:12px
+}
+#categoryArt{
+ text-align:center;font-size:65px;margin:10px;
+}
+</style>
 </head>
 
 <body>
-  <div class="container">
-    <h1>THREE IDIOTS QUIZ</h1>
-    <p class="subtitle">Welcome to our Quiz Challenge!</p>
+<div class="container">
 
-    <div id="nameSection">
-      <h2>আপনার নাম কী?</h2>
-      <input id="playerName" type="text"
-        placeholder="আপনার নাম লিখুন">
-      <button onclick="enterQuiz()">Enter Quiz</button>
-    </div>
+<header>
+<h1>THREE IDIOTS QUIZ</h1>
+<p>মাথা খাটান, উত্তর দিন, আর হাসতে থাকুন!</p>
+</header>
 
-    <div class="topics" id="topics">
-      <h2 id="welcome"></h2>
-      <p>আপনার পছন্দের কুইজ নির্বাচন করুন</p>
+<section class="panel" id="nameSection">
+<h2>আপনার নাম কী?</h2>
+<p class="muted">কুইজে অংশ নিতে নিজের নাম লিখুন</p>
+<input id="playerName" maxlength="30" placeholder="আপনার নাম লিখুন">
+<button class="primary" onclick="enterQuiz()">কুইজে প্রবেশ করুন</button>
+</section>
 
-      <button class="topic">১. কেদুকে নিয়ে কুইজ</button>
-      <button class="topic">২. সাদীকে নিয়ে কুইজ</button>
-      <button class="topic">৩. দাদাকে নিয়ে কুইজ</button>
-      <button class="topic">৪. Three Idiots Quiz</button>
-    </div>
-  </div>
+<section class="panel hidden" id="categorySection">
+<h2 id="welcome"></h2>
+<p class="muted">আপনার পছন্দের কুইজ বেছে নিন</p>
 
-  <script>
-    function enterQuiz() {
-      const name = document.getElementById("playerName").value.trim();
+<button class="category" onclick="startQuiz('kedu')">
+<span class="art">👧🏻</span>
+<span><b>কেদুকে নিয়ে কুইজ</b><small>হাসি, ধাঁধা আর অদ্ভুত কাণ্ড!</small></span>
+</button>
 
-      if (!name) {
-        alert("দয়া করে আপনার নাম লিখুন!");
-        return;
-      }
+<button class="category" onclick="startQuiz('sadi')">
+<span class="art">🧑🏻‍🎓</span>
+<span><b>সাদীকে নিয়ে কুইজ</b><small>বুদ্ধি, মজা আর উল্টাপাল্টা প্রশ্ন!</small></span>
+</button>
 
-      document.getElementById("nameSection").style.display = "none";
-      document.getElementById("topics").style.display = "block";
-      document.getElementById("welcome").textContent =
-        "স্বাগতম, " + name + "!";
-    }
-  </script>
+<button class="category" onclick="startQuiz('dada')">
+<span class="art">🧔🏻</span>
+<span><b>দাদাকে নিয়ে কুইজ</b><small>দাদার কাণ্ডকারখানা!</small></span>
+</button>
+
+<button class="category" onclick="startQuiz('three')">
+<span class="art">👨‍👩‍👧</span>
+<span><b>Three Idiots Quiz</b><small>তিনজনের আজব দুনিয়া!</small></span>
+</button>
+</section>
+
+<section class="panel hidden" id="quizSection">
+<div id="categoryArt"></div>
+<div class="topline">
+<span id="categoryName"></span>
+<span id="progress"></span>
+</div>
+<h2 id="question"></h2>
+<div id="options"></div>
+<div id="feedback" class="hidden"></div>
+<button class="primary" id="nextButton" onclick="nextQuestion()" disabled>পরের প্রশ্ন</button>
+</section>
+
+<section class="panel hidden" id="resultSection">
+<h2>কুইজ শেষ!</h2>
+<h1 id="finalScore" style="color:#f5c542;text-align:center"></h1>
+<p id="resultMessage" style="text-align:center"></p>
+<button class="primary" onclick="showCategories()">অন্য কুইজ খেলুন</button>
+</section>
+
+<section class="panel" id="leaderboard">
+<h2>🏆 Leaderboard</h2>
+<table>
+<thead><tr><th>স্থান</th><th>নাম</th><th>স্কোর</th></tr></thead>
+<tbody id="leaderRows"></tbody>
+</table>
+<p class="muted">এই ব্রাউজারে সংরক্ষিত স্কোর</p>
+</section>
+
+</div>
+
+<script>
+const questions = {
+
+kedu: [
+["একদিন কেদু চাঁদে গেল। গিয়ে দেখল সেখানে Wi-Fi নেই। সে প্রথমে কী করবে?",["চাঁদে রাউটার বসাবে","চাঁদকে হটস্পট বানাবে","পৃথিবীতে ফিরে আসবে","চাঁদকে কল করবে"],1,"চাঁদও এখন নেটওয়ার্কের চিন্তায় অস্থির!"],
+["কেদু পরীক্ষার হলে গিয়ে কলম খুঁজে পেল না। তখন কী লিখবে?",["মুখে উত্তর বলবে","হাওয়ায় লিখবে","প্রশ্নপত্রকে কলম বানাবে","পরীক্ষককে কলম ধার দেবে"],3,"কলম না থাকলেও ধার নেওয়ার বুদ্ধি আছে!"],
+["কেদু যদি আয়নার সামনে দাঁড়িয়ে নিজের সঙ্গে ঝগড়া করে, কে জিতবে?",["কেদু","আয়না","দুজনেই","আয়না পালিয়ে যাবে"],2,"দুই পক্ষই একই মানুষ, তাই শান্তিচুক্তি!"],
+["কেদু এক কেজি তুলা আর এক কেজি লোহা তুলল। কোনটা ভারী?",["তুলা","লোহা","দুটো সমান","কেদুর অজুহাত"],2,"ওজন সমান, কিন্তু তুলা দেখতে বেশি!"],
+["কেদু যদি ঘুমানোর আগে অ্যালার্ম দেয়, অ্যালার্ম সকালে কী করবে?",["কেদুকে ডাকবে","নিজেই ঘুমাবে","ছুটি চাইবে","কেদুর অনুমতি নেবে"],2,"অ্যালার্মও বুঝেছে, আজ আর লাভ নেই!"],
+["কেদু একদিন মাছকে জিজ্ঞেস করল, তুমি পানিতে থাকো কেন? মাছ কী বলবে?",["বাসা ভাড়া কম","পানি ছাড়া Wi-Fi চলে না","সাঁতার শেখার জন্য","কেদুর প্রশ্ন এড়াতে"],3,"মাছও প্রশ্নের হাত থেকে বাঁচতে চায়!"],
+["কেদু যদি ফ্রিজ খুলে ঠান্ডা খুঁজে না পায়, কী করবে?",["ফ্রিজকে কম্বল দেবে","ঠান্ডাকে ফোন করবে","ফ্রিজের সঙ্গে ঝগড়া করবে","বরফকে জিজ্ঞেস করবে"],3,"বরফই ঠান্ডার আসল বিশেষজ্ঞ!"],
+["কেদু একদিন বই খুলে দেখল সব পৃষ্ঠা সাদা। কেন?",["বই ছুটি নিয়েছে","লেখাগুলো লুকিয়েছে","কেদু উল্টো দিক থেকে পড়ছে","প্রিন্টার ঘুমিয়েছে"],0,"বইয়েরও বিশ্রাম দরকার!"],
+["কেদু যদি নিজের ছায়াকে হারিয়ে ফেলে, কোথায় খুঁজবে?",["আলমারিতে","আয়নায়","রোদে","বালিশের নিচে"],2,"রোদ ছাড়া ছায়ার চাকরি চলে না!"],
+["কেদু একটি গোল রুটি বানাতে গিয়ে চৌকো বানাল। এখন কী করবে?",["কম্পাস দিয়ে গোল করবে","রুটিকে ঘুরাবে","চৌকো পৃথিবী ঘোষণা করবে","রুটিকে বৃত্তের নাম দেবে"],3,"নাম পাল্টালেই সব সমস্যার সমাধান!"],
+["কেদু যদি মশাকে বলে আমাকে কামড়িও না, মশা কী উত্তর দেবে?",["আমি চাকরি করি","আপনার রক্তে অফার আছে","আমি ভুল নম্বরে এসেছি","আমি শুধু দেখতে এসেছি"],1,"মশারও নাকি বিশেষ অফার চলছে!"],
+["কেদু একদিন ঘড়িকে জিজ্ঞেস করল সময় কত। ঘড়ি চুপ কেন?",["ব্যাটারি শেষ","সময় গোপন","কেদু নিজেই ঘড়ি","ঘড়ি লজ্জা পেয়েছে"],0,"ব্যাটারি ছাড়া সময়ও আটকে যায়!"],
+["কেদু যদি বৃষ্টির দিনে ছাতা নিয়ে বের হয়, কিন্তু ছাতার নিচে পানি পড়ে, কী সমস্যা?",["ছাতা ছিদ্রযুক্ত","মেঘ নিচে নেমেছে","ছাতা কাঁদছে","বৃষ্টি ছাতা চেনে না"],0,"ছাতারও সার্ভিসিং দরকার!"],
+["কেদু একদিন নিজের নাম ভুলে গেল। তখন কী করবে?",["নিজেকে পরিচয় দেবে","জাতীয় পরিচয়পত্র দেখবে","বন্ধুকে জিজ্ঞেস করবে","নতুন নাম রাখবে"],2,"বন্ধুরা না থাকলে পরিচয়ই বিপদে!"],
+["কেদু যদি পাখিকে বলে উড়তে শেখাও, পাখি কী বলবে?",["আগে ডানা কিনুন","আপনি আগে চেষ্টা করুন","ফ্লাইট বুক করুন","আমি শিক্ষক নই"],1,"শিক্ষকেরও সীমা আছে!"]
+],
+
+sadi: [
+["সাদী ওয়েবসাইট বানিয়ে দেখল ওয়েবসাইট তাকে সালাম দিচ্ছে। কী হয়েছে?",["কোডে ভদ্রতা ঢুকেছে","কম্পিউটার বিয়ে করেছে","মাউস কথা শিখেছে","ইন্টারনেট ছুটি নিয়েছে"],0,"এখন ওয়েবসাইটও ভদ্রলোক!"],
+["সাদী যদি নিজের জন্য রোবট বানায়, রোবট প্রথমে কী চাইবে?",["বেতন","চার্জার","ছুটি","আরেকটা রোবট"],1,"চার্জ ছাড়া কোনো বিপ্লব হয় না!"],
+["সাদী একদিন Google-কে জিজ্ঞেস করল, আমি কে? Google কী বলবে?",["আপনি সাদী","সার্চ করে দেখুন","আমি জানি না","আপনার পাসওয়ার্ড দিন"],1,"নিজেকে জানতেও এখন সার্চ লাগে!"],
+["সাদী যদি এক মিনিটে ১০০টি কাজ করার পরিকল্পনা করে, প্রথম কাজ কী হবে?",["পরিকল্পনা করা","ঘড়ি বন্ধ করা","চা খাওয়া","কাজগুলোকে ছুটি দেওয়া"],0,"পরিকল্পনাই সবচেয়ে বড় কাজ!"],
+["সাদী কম্পিউটারকে বলল দ্রুত হও। কম্পিউটার কী বলল?",["আগে RAM দাও","আমি দৌড়াতে পারি না","আমাকে পানি দাও","আমি মানুষ নই"],0,"কম্পিউটারেরও নিজের দাবি আছে!"],
+["সাদী যদি নিজের ছবি দেখে বলে এই লোকটা কে, তখন কী হবে?",["আয়না উত্তর দেবে","ক্যামেরা ক্ষমা চাইবে","ছবি হাসবে","ফোন রিস্টার্ট হবে"],0,"আয়নার সামনে পরিচয় যাচাই!"],
+["সাদী একদিন ইন্টারনেট ছাড়া ওয়েবসাইট খুলল। কী দেখবে?",["নিজের ধৈর্য","সমুদ্র","টেলিভিশন","চাঁদ"],0,"ইন্টারনেট না থাকলে ধৈর্যের পরীক্ষা!"],
+["সাদী যদি ক্যালকুলেটরকে ২+২ জিজ্ঞেস করে আর উত্তর আসে ৫, কী করবে?",["ক্যালকুলেটরকে ছুটি দেবে","৫ মেনে নেবে","গণিত বদলাবে","আরেকটি ক্যালকুলেটর আনবে"],3,"দ্বিতীয় মতামত নেওয়া জরুরি!"],
+["সাদী যদি নিজের ছুটির জন্য আবেদন করে, অনুমোদন কে দেবে?",["নিজেই","কেদু","দাদা","কম্পিউটার"],0,"নিজের বস নিজেই!"],
+["সাদী যদি ঘুমের মধ্যে স্বপ্নে কাজ করে, সকালে কী বলবে?",["আজ কাজ শেষ","ওভারটাইম চাই","স্বপ্নটা সেভ করো","আরেকটু ঘুমাই"],0,"স্বপ্নের অফিসে কাজ শেষ!"],
+["সাদী যদি মাউস হারিয়ে ফেলে, কম্পিউটার কী করবে?",["বিড়াল ডাকবে","কিবোর্ড দিয়ে খুঁজবে","মন খারাপ করবে","নিজেই হাঁটবে"],0,"মাউস হারালে বিড়ালই সন্দেহভাজন!"],
+["সাদী একদিন নিজের ওয়েবসাইটে ঢুকে নিজেকেই খুঁজে পেল না। কারণ কী?",["লগইন ভুল","সাইট তাকে চিনেনি","নাম ভুলে গেছে","ওয়েবসাইট লুকোচুরি খেলছে"],3,"ওয়েবসাইটও খেলায় মেতে উঠেছে!"],
+["সাদী যদি এক কাপ চায়ে চিনি না দিয়ে মিষ্টি আশা করে, কী হবে?",["চা মিষ্টি হবে","চা প্রতিবাদ করবে","চিনি নিজে আসবে","কাপ বদলাবে"],1,"চায়েরও অধিকার আছে!"],
+["সাদী যদি রোবটকে বলে আমাকে বস বলে ডাকো, রোবট কী বলবে?",["জি বস","আগে পরিচয় দিন","আপনি কে","বসের বেতন কত"],0,"রোবটও নিয়ম মেনে চলে!"],
+["সাদী যদি একদিন পৃথিবীর সব কাজ শেষ করে ফেলে, তারপর কী করবে?",["নতুন কাজ বানাবে","ঘুমাবে","কেদুকে ডাকবে","কাজের তালিকা হারাবে"],0,"কাজ শেষ? এবার নতুন কাজ বানাও!"]
+],
+
+dada: [
+["দাদা যদি চশমা খুঁজতে গিয়ে চশমা চোখে দেখতে পান, তখন কী হবে?",["চশমা লজ্জা পাবে","দাদা জিতে যাবেন","চশমা ছুটি নেবে","সবাই হাততালি দেবে"],1,"খোঁজার অভিযান সফল!"],
+["দাদা যদি এক কাপ চা বানিয়ে চামচ দিয়ে চা খেতে চান, কী সমস্যা?",["চামচ ছোট","চা পালিয়েছে","কাপ নেই","চামচ ছুটি নিয়েছে"],0,"চামচ দিয়ে চা খাওয়া কঠিন!"],
+["দাদা যদি মোবাইলকে বালিশ ভেবে মাথার নিচে রাখেন, কী হবে?",["মোবাইল ঘুমাবে","অ্যালার্ম মাথায় বাজবে","ফোন স্বপ্ন দেখবে","চার্জ বাড়বে"],1,"অ্যালার্মের নতুন ঠিকানা!"],
+["দাদা যদি মাছ ধরতে গিয়ে জালেই আটকে যান, মাছ কী করবে?",["উদ্ধার করবে","হাসবে","জাল কাটবে","পুলিশ ডাকবে"],1,"মাছের কাছে আজ দাদা বিনোদন!"],
+["দাদা যদি একদিন নিজের সঙ্গে দাবা খেলেন, কে জিতবে?",["দাদা","দাদার অন্য পক্ষ","দাবার বোর্ড","ঘুঁটি"],2,"বোর্ডের ওপরই সব নির্ভর!"],
+["দাদা যদি রান্না করতে গিয়ে লবণের বদলে চিনি দেন, খাবারের নাম কী হবে?",["মিষ্টি বিরিয়ানি","লবণ চা","চিনির তরকারি","নতুন আবিষ্কার"],3,"রান্নার জগতে নতুন অধ্যায়!"],
+["দাদা যদি ঘড়ির কাঁটা থামিয়ে বলেন সময় থেমে গেছে, কী উত্তর দেবেন?",["ঘড়ি ঠিক আছে","সময় ছুটি নিয়েছে","কাঁটা ক্লান্ত","সবাই অপেক্ষা করছে"],0,"ঘড়ির ব্যাটারি দেখুন আগে!"],
+["দাদা যদি দরজায় নক করে নিজেই ভেতর থেকে উত্তর দেন, কী হয়েছে?",["দুই দাদা","দরজা কথা বলে","দাদা নিজের সঙ্গে কথা বলেন","বাড়িতে মিটিং"],2,"নিজের সঙ্গেই বৈঠক!"],
+["দাদা যদি বালিশকে জিজ্ঞেস করেন আজ ঘুম কেমন হলো, বালিশ কী বলবে?",["আপনিই বলুন","আমি তো জেগে ছিলাম","স্বপ্ন ভালো ছিল","আমারও ছুটি চাই"],1,"বালিশের ঘুম নেই!"],
+["দাদা যদি জুতা পরে ঘরের ভেতর হাঁটেন আর বাইরে যেতে ভুলে যান, কী হবে?",["জুতা রাগ করবে","বাইরের রাস্তা মিস করবে","ঘরটাই ভ্রমণ হবে","কোনোটিই নয়"],2,"ঘরেই বিশ্বভ্রমণ!"],
+["দাদা যদি একদিন নিজের নাম Google-এ সার্চ করেন, কী পাবেন?",["নিজের নাম","চায়ের দোকান","চাঁদের ছবি","কেদুর রিপোর্ট"],0,"নাম সার্চে নামই আসার কথা!"],
+["দাদা যদি ছাতা নিয়ে রোদে দাঁড়ান, কী বলবেন?",["বৃষ্টি আসুক","রোদকে ভয় পাই","ছাতা পরীক্ষা করছি","মেঘ কোথায়"],2,"ছাতার ফিটনেস টেস্ট!"],
+["দাদা যদি টিভির রিমোট ফ্রিজে রেখে দেন, কোথায় খুঁজবেন?",["ফ্রিজে","টিভির নিচে","বালিশে","চাঁদে"],0,"ঠান্ডা মাথায় খুঁজলেই পাওয়া যায়!"],
+["দাদা যদি ক্যালেন্ডারের পাতা ছিঁড়ে বলেন সময় কমিয়ে দিলাম, কী হবে?",["সময় কমবে","ক্যালেন্ডার পাতলা হবে","দিন বাড়বে","মাস পালাবে"],1,"সময় নয়, কাগজ কমল!"],
+["দাদা যদি নিজের ছায়াকে বলেন আমার পেছনে এসো না, ছায়া কী করবে?",["আলো বন্ধ হলে হারাবে","সামনে চলে যাবে","দৌড়াবে","উত্তর দেবে"],0,"আলো বন্ধ হলেই ছায়ার ছুটি!"]
+],
+
+three: [
+["তিন বন্ধু একসঙ্গে রেস্টুরেন্টে গিয়ে একটি প্লেট খাবার অর্ডার করল। কে আগে খাবে?",["যে আগে বসেছে","যে বিল দেবে","যে দ্রুত হাত চালাবে","প্লেট"],2,"বন্ধুত্ব থাক, খাবারের সময় প্রতিযোগিতা!"],
+["তিনজন মিলে লুকোচুরি খেলছে। একজন লুকানোর বদলে নিজের নাম বলে দিল। কে?",["কেদু","সাদী","দাদা","তিনজনই"],3,"লুকোচুরি না, পরিচয় পর্ব!"],
+["তিনজনের কাছে একটি ছাতা। বৃষ্টি শুরু হলে কী হবে?",["একজন ছাতা ধরবে","তিনজন একসঙ্গে ঢুকবে","ছাতা পদত্যাগ করবে","বৃষ্টি থামবে"],2,"ছাতার ওপর অতিরিক্ত চাপ!"],
+["তিন বন্ধু একসঙ্গে ছবি তুলতে গেল। ক্যামেরা কার ছবি তুলবে?",["যে সামনে","যে হাসবে","তিনজনের","ক্যামেরাম্যানের"],2,"গ্রুপ ছবি, গ্রুপেরই হবে!"],
+["তিনজন একসঙ্গে সিদ্ধান্ত নিল আজ কেউ কথা বলবে না। প্রথমে কে কথা বলবে?",["কেদু","সাদী","দাদা","যে সিদ্ধান্ত ঘোষণা করেছে"],3,"সিদ্ধান্ত জানাতেও তো কথা লাগে!"],
+["তিনজনের কাছে দুইটি চেয়ার। চতুর্থ চেয়ার কোথা থেকে আসবে?",["আলমারি","কল্পনা","পাশের বাড়ি","কেউ দাঁড়িয়ে থাকবে"],3,"একজনের জন্য দাঁড়ানোর অভিজ্ঞতা!"],
+["তিন বন্ধু একটি ঘড়ির দিকে তাকিয়ে আছে। ঘড়ি বন্ধ। সময় কত?",["বারোটা","একটা","যে সময় থেমেছে","জানা যাবে না"],2,"ঘড়ি থামলে সময়ের খবরও থামে!"],
+["তিনজন মিলে পিৎজা অর্ডার করল। পিৎজা এলো না। এখন কী করবে?",["আবার অর্ডার","পিৎজাকে খুঁজবে","রেস্টুরেন্টে ফোন","তিনজন মিলে ক্ষুধার্ত থাকবে"],2,"ফোন করাই সবচেয়ে বাস্তবসম্মত!"],
+["তিন বন্ধু নদীর ধারে দাঁড়িয়ে। একজন বলল পানি শুকিয়ে গেছে। কীভাবে বুঝবে?",["নদীতে নামবে","মাছকে জিজ্ঞেস করবে","পানি দেখবে","ছবি তুলবে"],2,"চোখের সামনে পানি, তবু পরীক্ষা!"],
+["তিনজন একটি গাড়িতে উঠল, কিন্তু গাড়ির চাকা নেই। গাড়িটি কী?",["খেলনা গাড়ি","বাস","ট্রেন","বিমান"],0,"চাকা নেই, খেলনা হতে পারে!"],
+["তিন বন্ধু একই স্বপ্ন দেখল। সকালে কে আগে গল্প বলবে?",["যে আগে উঠবে","যে বেশি মনে রাখবে","যে জোরে বলবে","তিনজন একসঙ্গে"],1,"স্বপ্ন মনে রাখাই আসল ব্যাপার!"],
+["তিনজন মিলে একটি গোপন কথা রাখল। চতুর্থজন কীভাবে জানল?",["দেয়াল বলেছে","কেউ বলে দিয়েছে","বাতাস শুনেছে","কোনোটিই নয়"],1,"গোপন কথা ফাঁসের পুরোনো নিয়ম!"],
+["তিন বন্ধু একসঙ্গে পরীক্ষা দিতে গেল। একজন প্রশ্নপত্র উল্টো করে ধরেছে। কী করবে?",["সোজা করবে","উল্টোই লিখবে","পরীক্ষককে ডাকবে","ছবি তুলবে"],0,"প্রথমে প্রশ্নপত্র সোজা করুন!"],
+["তিনজন একসঙ্গে চাঁদ দেখতে গেল। একজন বলল চাঁদ হারিয়ে গেছে। কী সমস্যা?",["মেঘে ঢাকা","দিনের আলো","চাঁদ ছুটি নিয়েছে","চোখ বন্ধ"],0,"মেঘের আড়ালে চাঁদ লুকিয়েছে!"],
+["তিন বন্ধু মিলে পৃথিবী ঘুরতে বের হলো। প্রথমে কোথায় যাবে?",["চাঁদে","নিজেদের বাড়ির বাইরে","মঙ্গল গ্রহে","সমুদ্রের নিচে"],1,"বিশ্বভ্রমণের প্রথম ধাপ দরজা পার হওয়া!"]
+]
+
+};
+
+const categoryInfo={
+kedu:{name:"কেদুকে নিয়ে কুইজ",art:"👧🏻"},
+sadi:{name:"সাদীকে নিয়ে কুইজ",art:"🧑🏻‍🎓"},
+dada:{name:"দাদাকে নিয়ে কুইজ",art:"🧔🏻"},
+three:{name:"Three Idiots Quiz",art:"👨‍👩‍👧"}
+};
+
+let player="";
+let activeQuestions=[];
+let current=0;
+let score=0;
+let answered=false;
+let activeCategory="";
+
+function show(id){
+document.querySelectorAll("#nameSection,#categorySection,#quizSection,#resultSection")
+.forEach(el=>el.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+
+function enterQuiz(){
+const name=document.getElementById("playerName").value.trim();
+if(!name){alert("আগে আপনার নাম লিখুন!");return;}
+player=name;
+document.getElementById("welcome").textContent="স্বাগতম, "+player+"!";
+show("categorySection");
+}
+
+function startQuiz(category){
+activeCategory=category;
+activeQuestions=[...questions[category]]
+.sort(()=>Math.random()-0.5).slice(0,5);
+current=0;
+score=0;
+document.getElementById("categoryName").textContent=categoryInfo[category].name;
+document.getElementById("categoryArt").textContent=categoryInfo[category].art;
+show("quizSection");
+showQuestion();
+}
+
+function showQuestion(){
+answered=false;
+const q=activeQuestions[current];
+document.getElementById("progress").textContent="প্রশ্ন "+(current+1)+" / 5";
+document.getElementById("question").textContent=q[0];
+document.getElementById("feedback").classList.add("hidden");
+document.getElementById("nextButton").disabled=true;
+document.getElementById("nextButton").textContent=
+current===4?"ফলাফল দেখুন":"পরের প্রশ্ন";
+
+const box=document.getElementById("options");
+box.innerHTML="";
+q[1].forEach((answer,i)=>{
+const b=document.createElement("button");
+b.className="option";
+b.textContent=String.fromCharCode(65+i)+". "+answer;
+b.onclick=()=>chooseAnswer(i,b);
+box.appendChild(b);
+});
+}
+
+function chooseAnswer(index,button){
+if(answered)return;
+answered=true;
+const q=activeQuestions[current];
+const correct=q[2];
+const buttons=document.querySelectorAll(".option");
+buttons.forEach((b,i)=>{
+b.disabled=true;
+if(i===correct)b.classList.add("correct");
+});
+if(index===correct){
+score++;
+}else{
+button.classList.add("wrong");
+}
+const feedback=document.getElementById("feedback");
+feedback.textContent=(index===correct?"✅ সঠিক উত্তর! ":"❌ ভুল উত্তর! ")+q[3];
+feedback.classList.remove("hidden");
+document.getElementById("nextButton").disabled=false;
+}
+
+function nextQuestion(){
+if(!answered)return;
+if(current<4){
+current++;
+showQuestion();
+}else{
+finishQuiz();
+}
+}
+
+function finishQuiz(){
+show("resultSection");
+document.getElementById("finalScore").textContent=score+" / 5";
+let msg=score===5?"অসাধারণ! আপনি কুইজ মাস্টার! 🏆":
+score>=3?"বেশ ভালো! আপনার বুদ্ধি কাজ করছে! 😎":
+"আরেকবার চেষ্টা করুন! হাসতে হাসতে শিখুন! 😂";
+document.getElementById("resultMessage").textContent=msg;
+saveScore();
+}
+
+function saveScore(){
+let board=JSON.parse(localStorage.getItem("threeIdiotsLeaderboard")||"[]");
+board.push({
+name:player,
+score:score,
+category:categoryInfo[activeCategory].name,
+date:Date.now()
+});
+board.sort((a,b)=>b.score-a.score||a.date-b.date);
+board=board.slice(0,50);
+localStorage.setItem("threeIdiotsLeaderboard",JSON.stringify(board));
+renderLeaderboard();
+}
+
+function renderLeaderboard(){
+let board=JSON.parse(localStorage.getItem("threeIdiotsLeaderboard")||"[]");
+const tbody=document.getElementById("leaderRows");
+tbody.innerHTML="";
+if(board.length===0){
+tbody.innerHTML='<tr><td colspan="3">এখনো কেউ কুইজ খেলেনি</td></tr>';
+return;
+}
+board.forEach((item,i)=>{
+const tr=document.createElement("tr");
+[i+1,item.name,item.score+"/5"].forEach(value=>{
+const td=document.createElement("td");
+td.textContent=value;
+tr.appendChild(td);
+});
+tbody.appendChild(tr);
+});
+}
+
+function showCategories(){
+document.getElementById("welcome").textContent="আবার স্বাগতম, "+player+"!";
+show("categorySection");
+}
+
+renderLeaderboard();
+</script>
 </body>
-    </html>
+  </html>
