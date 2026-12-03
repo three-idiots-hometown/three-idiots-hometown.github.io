@@ -1,10 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
 import {
   getFirestore,
   collection,
-  getDocs,
   query,
-  orderBy
+  orderBy,
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -20,45 +21,117 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig, "mainSite");
 const db = getFirestore(app);
 
-async function loadFirebaseMembers() {
-  try {
-    const membersQuery = query(
-      collection(db, "members"),
-      orderBy("order")
-    );
+const membersQuery = query(
+  collection(db, "members"),
+  orderBy("order")
+);
 
-    const snapshot = await getDocs(membersQuery);
+const memberData = {};
 
-    snapshot.forEach((memberDoc) => {
-      const id = memberDoc.id;
-      const data = memberDoc.data();
+function updateMemberCard(id, data) {
+  const button = document.querySelector(
+    `.profile-button[data-profile="${id}"]`
+  );
 
-      // পুরোনো Profile-এ নেই এমন ID বাদ
-      if (!window.people || !window.people[id]) return;
-      // নিষ্ক্রিয় সদস্য বাদ
-      if (data.active === false) return;
+  if (!button) return;
 
-      const person = window.people[id];
+  const card = button.closest(".member-card");
+  if (!card) return;
 
-      person.name = data.fullName || data.name || person.name;
-      person.nickname = data.name || person.nickname;
-      person.role = data.role || person.role;
-      person.bio = data.bio || person.bio;
-      person.image = data.photo || data.Photo || person.image;
-      person.position = data.tagline || person.position;
+  const heading = card.querySelector("h3");
+  const role = card.querySelector(".member-role");
+  const avatar = card.querySelector(".avatar img");
 
-      if (Array.isArray(data.skills)) {
-        person.achievements = data.skills.join(" • ");
-      }
+  if (heading && data.name) {
+    heading.textContent = data.name;
+  }
 
-      person.status = data.active === false ? "Inactive" : "Active";
-    });
+  if (role && data.role) {
+    role.textContent = data.role;
+  }
 
-    console.log("Firebase member profiles loaded successfully.");
+  const photo = data.photo || data.Photo;
 
-  } catch (error) {
-    console.error("Firebase member loading error:", error);
+  if (avatar && photo) {
+    avatar.src = photo;
   }
 }
 
-loadFirebaseMembers();
+function updateProfile(id) {
+  const data = memberData[id];
+  if (!data) return;
+
+  const fullName = data.fullName || data.name || "";
+  const nickname = data.name || fullName;
+  const photo = data.photo || data.Photo;
+
+  const nameElement = document.getElementById("profileName");
+  const roleElement = document.getElementById("profileRole");
+  const bioElement = document.getElementById("profileBio");
+  const avatarElement = document.getElementById("profileAvatar");
+
+  if (nameElement) nameElement.textContent = nickname;
+  if (roleElement) roleElement.textContent = data.role || "";
+  if (bioElement) bioElement.textContent = data.bio || "";
+
+  if (avatarElement && photo) {
+    avatarElement.innerHTML = "";
+
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = nickname;
+
+    avatarElement.appendChild(img);
+  }
+
+  const info = document.getElementById("profileInfo");
+
+  if (info) {
+    const rows = info.children;
+
+    if (rows[0]) {
+      rows[0].textContent = "Full Name: " + fullName;
+    }
+
+    if (rows[3] && data.tagline) {
+      rows[3].textContent = "Position: " + data.tagline;
+    }
+
+    if (rows[4] && Array.isArray(data.skills)) {
+      rows[4].textContent =
+        "Achievements: " + data.skills.join(" • ");
+    }
+  }
+}
+
+// Profile button-এর আগের handler-এর পরে Firebase তথ্য দেখাবে
+document.querySelectorAll(".profile-button").forEach(button => {
+  button.addEventListener("click", () => {
+    updateProfile(button.dataset.profile);
+  });
+});
+
+// Firebase-এর লাইভ পরিবর্তন শোনা
+onSnapshot(
+  membersQuery,
+  snapshot => {
+    snapshot.forEach(memberDoc => {
+      const id = memberDoc.id;
+      const data = memberDoc.data();
+
+      if (data.active === false) {
+        delete memberData[id];
+        return;
+      }
+
+      memberData[id] = data;
+
+      updateMemberCard(id, data);
+    });
+
+    console.log("Firebase live synchronization active.");
+  },
+  error => {
+    console.error("Firebase live sync error:", error);
+  }
+);
