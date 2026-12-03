@@ -2,350 +2,230 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Kedu's Crazy Escape</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101827;color:white;
- font-family:Arial,sans-serif;overflow:hidden;
- touch-action:none;
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#101827;color:white;font-family:Arial,sans-serif;touch-action:none}
 #game{
- width:100vw;height:100dvh;
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
+ position:fixed;inset:0;width:100vw;height:100dvh;
+ display:flex;flex-direction:column;align-items:stretch;
  background:radial-gradient(#263b52,#101827);
+ padding:5px 10px;gap:3px;overflow:hidden
 }
 #rotate{
- display:none;position:fixed;inset:0;z-index:20;
- background:#101827;color:white;
- align-items:center;justify-content:center;
- text-align:center;font-size:22px;padding:25px;
+ display:none;position:fixed;inset:0;z-index:50;
+ background:#101827;color:white;align-items:center;justify-content:center;
+ text-align:center;font-size:22px;padding:25px
 }
-@media(orientation:portrait){
- #rotate{display:flex}
-}
+@media(orientation:portrait){#rotate{display:flex}}
 header{
- width:100%;display:flex;justify-content:space-between;
- align-items:center;padding:7px 14px;gap:8px;
+ flex:0 0 38px;width:100%;display:flex;justify-content:space-between;
+ align-items:center;padding:0 5px;gap:8px;min-width:0
 }
-h2{font-size:19px;margin:0;color:#ffd166}
-#stats{font-size:13px;text-align:right;line-height:1.7}
+h2{font-size:clamp(13px,2.5vw,19px);margin:0;color:#ffd166;white-space:nowrap}
+#stats{font-size:clamp(10px,1.7vw,13px);text-align:right;line-height:1.45;white-space:nowrap}
+#playArea{
+ flex:1 1 auto;min-height:0;min-width:0;width:100%;
+ display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:8px
+}
 #stage{
- width:min(94vw,850px);
- display:flex;justify-content:center;
+ flex:1 1 auto;min-width:0;min-height:0;
+ display:flex;justify-content:center;align-items:center;overflow:hidden
 }
 canvas{
- width:100%;height:auto;max-height:65dvh;
- background:#182b38;border:3px solid #ffd166;
- border-radius:10px;image-rendering:pixelated;
+ display:block;width:auto;height:auto;
+ max-width:100%;max-height:100%;
+ aspect-ratio:5/3;background:#182b38;border:3px solid #ffd166;
+ border-radius:10px;image-rendering:pixelated
+}
+#sidePanel{
+ flex:0 0 clamp(132px,20vw,178px);min-width:0;
+ display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+ gap:8px;padding:4px 2px
 }
 #message{
- min-height:26px;text-align:center;
- font-size:14px;color:#ffe29a;padding:5px;
+ flex:0 0 auto;min-height:25px;max-height:38px;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;font-size:clamp(10px,1.7vw,14px);
+ color:#ffe29a;padding:2px 5px;overflow:hidden
 }
-.controls{
- display:flex;justify-content:space-between;
- align-items:center;width:min(94vw,850px);
- padding:5px 8px;gap:12px;
-}
-.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+.controls{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,clamp(32px,5.6vw,46px));gap:4px}
 button{
- border:0;border-radius:12px;background:#344b63;
- color:white;font-size:22px;font-weight:bold;
- min-width:48px;min-height:43px;
- box-shadow:0 3px 0 #172536;
- touch-action:none;
+ border:0;border-radius:10px;background:#344b63;color:white;
+ font-size:clamp(16px,2.7vw,22px);font-weight:bold;
+ min-width:0;min-height:clamp(34px,7.5vh,44px);
+ box-shadow:0 3px 0 #172536;touch-action: manipulation;
+ -webkit-tap-highlight-color:transparent;user-select:none
 }
-button:active{background:#e6a83d;color:#172536}
-#action{background:#b64c55;padding:10px;font-size:14px}
-#start{
- background:#e5aa42;color:#172536;
- padding:10px 20px;font-size:15px;
+button:active{background:#e6a83d;color:#172536;transform:translateY(1px)}
+#action{background:#b64c55;padding:8px 10px;font-size:13px;width:100%}
+#start{background:#e5aa42;color:#172536;padding:8px 10px;font-size:14px;width:100%}
+#menu{display:flex;flex-direction:column;gap:7px;width:min(100%,125px)}
+.small{flex:0 0 16px;font-size:10px;color:#c6d4e0;text-align:center;white-space:nowrap;overflow:hidden}
+@media(max-height:320px) and (orientation:landscape){
+ #game{padding:2px 7px;gap:1px}
+ header{flex-basis:30px}
+ #message{min-height:19px;font-size:10px}
+ .small{flex-basis:12px;font-size:9px}
+ #sidePanel{gap:4px}
+ .controls{gap:4px}
+ button{min-height:30px}
+ .pad{grid-template-columns:repeat(3,32px);gap:3px}
+ #menu{gap:4px}
 }
-#menu{display:flex;gap:8px;align-items:center}
-.small{font-size:12px;color:#c6d4e0;text-align:center}
 </style>
 </head>
 <body>
 <div id="rotate">📱<br><br>গেমটি খেলতে ফোনটি Landscape করুন</div>
-
 <div id="game">
-<header>
- <h2>🌀 KEDU'S CRAZY ESCAPE</h2>
- <div id="stats">
-  লেভেল: <b id="level">1</b> |
-  কয়েন: <b id="coins">0</b><br>
-  চাবি: <b id="key">নেই</b> |
-  ❤️ <b id="lives">3</b>
- </div>
-</header>
+ <header>
+  <h2>🌀 KEDU'S CRAZY ESCAPE</h2>
+  <div id="stats">
+   লেভেল: <b id="level">1</b> |
+   কয়েন: <b id="coins">0</b><br>
+   চাবি: <b id="key">নেই</b> |
+   ❤️ <b id="lives">3</b>
+  </div>
+ </header>
 
-<div id="stage">
- <canvas id="canvas" width="750" height="450"></canvas>
-</div>
+ <main id="playArea">
+  <div id="stage"><canvas id="canvas" width="750" height="450"></canvas></div>
+  <aside id="sidePanel">
+   <div class="controls">
+    <div class="pad">
+     <span></span><button data-dir="up" aria-label="উপরে">▲</button><span></span>
+     <button data-dir="left" aria-label="বামে">◀</button>
+     <button data-dir="down" aria-label="নিচে">▼</button>
+     <button data-dir="right" aria-label="ডানে">▶</button>
+    </div>
+    <div id="menu">
+     <button id="action">ACTION</button>
+     <button id="start">START</button>
+    </div>
+   </div>
+  </aside>
+ </main>
 
-<div id="message">কেদুকে বের হওয়ার দরজা পর্যন্ত পৌঁছে দিন!</div>
-
-<div class="controls">
- <div class="pad">
-  <span></span><button data-dir="up">▲</button><span></span>
-  <button data-dir="left">◀</button>
-  <button data-dir="down">▼</button>
-  <button data-dir="right">▶</button>
- </div>
- <div id="menu">
-  <button id="action">ACTION</button>
-  <button id="start">START</button>
- </div>
-</div>
-<div class="small">চাবি সংগ্রহ করুন • ফাঁদ এড়িয়ে চলুন • দরজা খুঁজে বের করুন</div>
+ <div id="message">কেদুকে বের হওয়ার দরজা পর্যন্ত পৌঁছে দিন!</div>
+ <div class="small">চাবি সংগ্রহ করুন • ফাঁদ এড়িয়ে চলুন • দরজা খুঁজে বের করুন</div>
 </div>
 
 <script>
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
-
-const TILE=50;
-const COLS=15, ROWS=9;
-
+const TILE=50, COLS=15, ROWS=9;
 const maps=[
-[
-"###############",
-"#P....#.......#",
-"#.##..#..###..#",
-"#....T...#K...#",
-"###.####.#.##.#",
-"#...#....#....#",
-"#.#...##...M..#",
-"#.............E",
-"###############"
-],
-[
-"###############",
-"#P....#.......#",
-"#.##..#..###..#",
-"#....#...#K...#",
-"###.##T..#.##.#",
-"#...#....#....#",
-"#.#...##...M..#",
-"#.............E",
-"###############"
-],
-[
-"###############",
-"#P....#.......#",
-"#.##..#..###..#",
-"#....T...#K...#",
-"###.####.#.##.#",
-"#...#....#....#",
-"#.#...##.M....#",
-"#.............E",
-"###############"
-],
-[
-"###############",
-"#P....#.......#",
-"#.##..#..###..#",
-"#....#...#K...#",
-"###.##T..#.##.#",
-"#...#....#....#",
-"#.#...##...M..#",
-"#.............E",
-"###############"
-],
-[
-"###############",
-"#P....#.......#",
-"#.##..#..###..#",
-"#....T...#K...#",
-"###.####.#.##.#",
-"#...#....#....#",
-"#.#...##...M..#",
-"#.............E",
-"###############"
-]
+ ["###############","#P....#.......#","#.##..#..###..#","#....T...#K...#","###.####.#.##.#","#...#....#....#","#.#...##...M..#","#.............E","###############"],
+ ["###############","#P....#.......#","#.##..#..###..#","#....#...#K...#","###.##T..#.##.#","#...#....#....#","#.#...##...M..#","#.............E","###############"],
+ ["###############","#P....#.......#","#.##..#..###..#","#....T...#K...#","###.####.#.##.#","#...#....#....#","#.#...##.M....#","#.............E","###############"],
+ ["###############","#P....#.......#","#.##..#..###..#","#....#...#K...#","###.##T..#.##.#","#...#....#....#","#.#...##...M..#","#.............E","###############"],
+ ["###############","#P....#.......#","#.##..#..###..#","#....T...#K...#","###.####.#.##.#","#...#....#....#","#.#...##...M..#","#.............E","###############"]
 ];
-
-let map,player,monster,keyFound=false;
-let coins=0,lives=3,level=1;
+let map,player,monster,keyFound=false,coins=0,lives=3,level=1;
 let started=false,gameOver=false;
-let message=document.getElementById("message");
-let monsterTimer=0;
-
-function loadLevel(){
- map=maps[(level-1)%maps.length].map(r=>r.split(""));
- keyFound=false;
- player={x:1,y:1};
- monster={x:12,y:6};
- map.forEach((row,y)=>row.forEach((v,x)=>{
-  if(v==="P"){player={x,y};map[y][x]="."}
-  if(v==="M"){monster={x,y};map[y][x]="."}
- }));
- updateHUD();
- draw();
-}
-
+const message=document.getElementById("message");
+function say(t){message.textContent=t}
 function updateHUD(){
  document.getElementById("level").textContent=level;
  document.getElementById("coins").textContent=coins;
  document.getElementById("key").textContent=keyFound?"আছে":"নেই";
  document.getElementById("lives").textContent=lives;
 }
-
-function say(t){message.textContent=t}
-
+function loadLevel(){
+ map=maps[(level-1)%maps.length].map(r=>r.split(""));
+ keyFound=false;player={x:1,y:1};monster={x:12,y:6};
+ map.forEach((row,y)=>row.forEach((v,x)=>{
+  if(v==="P"){player={x,y};map[y][x]="."}
+  if(v==="M"){monster={x,y};map[y][x]="."}
+ }));
+ updateHUD();draw();
+}
 function draw(){
  ctx.clearRect(0,0,750,450);
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   let v=map[y][x],px=x*TILE,py=y*TILE;
-   ctx.fillStyle=v==="#"?"#31475b":"#b5c99a";
-   ctx.fillRect(px,py,TILE,TILE);
-   ctx.strokeStyle="rgba(0,0,0,.12)";
-   ctx.strokeRect(px,py,TILE,TILE);
-
-   if(v==="#"){
-    ctx.fillStyle="#49647b";
-    ctx.fillRect(px+5,py+5,40,40);
-    ctx.fillStyle="#7890a2";
-    ctx.fillRect(px+9,py+9,32,5);
-   }
-   if(v==="T"){
-    ctx.fillStyle="#d9534f";
-    ctx.beginPath();
-    ctx.moveTo(px+8,py+40);
-    ctx.lineTo(px+25,py+8);
-    ctx.lineTo(px+42,py+40);
-    ctx.fill();
-   }
-   if(v==="K"){
-    ctx.font="28px Arial";
-    ctx.fillText("🔑",px+10,py+34);
-   }
-   if(v==="E"){
-    ctx.fillStyle=keyFound?"#22c55e":"#795548";
-    ctx.fillRect(px+12,py+5,27,42);
-    ctx.fillStyle="white";
-    ctx.font="10px Arial";
-    ctx.fillText("EXIT",px+12,py+28);
-   }
-   if(v==="C"){
-    ctx.font="27px Arial";
-    ctx.fillText("🪙",px+10,py+34);
-   }
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const v=map[y][x],px=x*TILE,py=y*TILE;
+  ctx.fillStyle=v==="#"?"#31475b":"#b5c99a";ctx.fillRect(px,py,TILE,TILE);
+  ctx.strokeStyle="rgba(0,0,0,.12)";ctx.strokeRect(px,py,TILE,TILE);
+  if(v==="#"){
+   ctx.fillStyle="#49647b";ctx.fillRect(px+5,py+5,40,40);
+   ctx.fillStyle="#7890a2";ctx.fillRect(px+9,py+9,32,5);
   }
+  if(v==="T"){
+   ctx.fillStyle="#d9534f";ctx.beginPath();ctx.moveTo(px+8,py+40);
+   ctx.lineTo(px+25,py+8);ctx.lineTo(px+42,py+40);ctx.fill();
+  }
+  if(v==="K"){ctx.font="28px Arial";ctx.fillText("🔑",px+10,py+34)}
+  if(v==="E"){
+   ctx.fillStyle=keyFound?"#22c55e":"#795548";ctx.fillRect(px+12,py+5,27,42);
+   ctx.fillStyle="white";ctx.font="10px Arial";ctx.fillText("EXIT",px+12,py+28);
+  }
+  if(v==="C"){ctx.font="27px Arial";ctx.fillText("🪙",px+10,py+34)}
  }
- // Monster
- ctx.font="36px Arial";
- ctx.fillText("👾",monster.x*TILE+7,monster.y*TILE+38);
-
- // Cartoon Kedu
- let x=player.x*TILE+25,y=player.y*TILE+25;
- ctx.fillStyle="#263b52";
- ctx.beginPath();ctx.ellipse(x,y+14,17,12,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#f5b87c";
- ctx.beginPath();ctx.arc(x,y-5,17,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#28232a";
- ctx.beginPath();ctx.arc(x-6,y-8,2.5,0,Math.PI*2);
- ctx.arc(x+6,y-8,2.5,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#733b32";ctx.lineWidth=2;
- ctx.beginPath();ctx.arc(x,y-2,6,0.2,Math.PI-0.2);ctx.stroke();
- ctx.fillStyle="#543b2c";
- ctx.beginPath();ctx.arc(x,y-18,15,Math.PI,Math.PI*2);ctx.fill();
- ctx.fillStyle="white";ctx.font="10px Arial";
- ctx.fillText("KEDU",x-13,y+31);
+ ctx.font="36px Arial";ctx.fillText("👾",monster.x*TILE+7,monster.y*TILE+38);
+ const x=player.x*TILE+25,y=player.y*TILE+25;
+ ctx.fillStyle="#263b52";ctx.beginPath();ctx.ellipse(x,y+14,17,12,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#f5b87c";ctx.beginPath();ctx.arc(x,y-5,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#28232a";ctx.beginPath();ctx.arc(x-6,y-8,2.5,0,Math.PI*2);ctx.arc(x+6,y-8,2.5,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#733b32";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-2,6,0.2,Math.PI-0.2);ctx.stroke();
+ ctx.fillStyle="#543b2c";ctx.beginPath();ctx.arc(x,y-18,15,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.font="10px Arial";ctx.fillText("KEDU",x-13,y+31);
 }
-
+function loseLife(t){
+ lives--;player={x:1,y:1};say(t);
+ if(lives<=0){gameOver=true;say("গেম শেষ! START চাপ দিয়ে আবার খেলুন।")}
+ updateHUD();
+}
 function move(dx,dy){
  if(!started||gameOver)return;
- let nx=player.x+dx,ny=player.y+dy;
+ const nx=player.x+dx,ny=player.y+dy;
  if(nx<0||ny<0||nx>=COLS||ny>=ROWS)return;
- let v=map[ny][nx];
+ const v=map[ny][nx];
  if(v==="#"){say("কেদু: আরে! সামনে দেয়াল!");return}
  if(v==="E"&&!keyFound){say("কেদু: আগে চাবি খুঁজে বের করতে হবে!");return}
  player.x=nx;player.y=ny;
-
- if(v==="K"){
-  keyFound=true;map[ny][nx]=".";
-  say("কেদু: চাবি পেয়ে গেছি!");
- }
- if(v==="C"){
-  coins++;map[ny][nx]=".";
-  say("কেদু: কয়েনও পেলাম!");
- }
- if(v==="T"){
-  loseLife("আহারে! ফাঁদে পড়ে গেলাম!");
- }
+ if(v==="K"){keyFound=true;map[ny][nx]=".";say("কেদু: চাবি পেয়ে গেছি!")}
+ if(v==="C"){coins++;map[ny][nx]=".";say("কেদু: কয়েনও পেলাম!")}
+ if(v==="T")loseLife("আহারে! ফাঁদে পড়ে গেলাম!");
  if(v==="E"&&keyFound){
   level++;
-  if(level>10){
-   gameOver=true;say("🏆 কেদু সব লেভেল জিতে গেছে!");
-  }else{
-   say("দারুণ! পরের লেভেল শুরু!");
-   loadLevel();
-  }
+  if(level>10){gameOver=true;say("🏆 কেদু সব লেভেল জিতে গেছে!")}
+  else{say("দারুণ! পরের লেভেল শুরু!");loadLevel()}
  }
- if(player.x===monster.x&&player.y===monster.y){
-  loseLife("ওরে! মনস্টার ধরে ফেলেছে!");
- }
+ if(player.x===monster.x&&player.y===monster.y)loseLife("ওরে! মনস্টার ধরে ফেলেছে!");
  updateHUD();draw();
 }
-
-function loseLife(t){
- lives--;
- player={x:1,y:1};
- say(t);
- if(lives<=0){
-  gameOver=true;
-  say("গেম শেষ! START চাপ দিয়ে আবার খেলুন।");
- }
- updateHUD();
-}
-
 function monsterMove(){
  if(!started||gameOver)return;
- let dirs=[[1,0],[-1,0],[0,1],[0,-1]];
- let d=dirs[Math.floor(Math.random()*4)];
- let nx=monster.x+d[0],ny=monster.y+d[1];
- if(nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&map[ny][nx]!=="#"){
-  monster.x=nx;monster.y=ny;
- }
- if(monster.x===player.x&&monster.y===player.y){
-  loseLife("মনস্টার কেদুকে ধরে ফেলেছে!");
- }
- draw();
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ const d=dirs[Math.floor(Math.random()*dirs.length)];
+ const nx=monster.x+d[0],ny=monster.y+d[1];
+ if(nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&map[ny][nx]!=="#"){monster.x=nx;monster.y=ny}
+ if(monster.x===player.x&&monster.y===player.y)loseLife("মনস্টার কেদুকে ধরে ফেলেছে!");
+ updateHUD();draw();
 }
-
 document.querySelectorAll("[data-dir]").forEach(btn=>{
  btn.addEventListener("click",()=>{
-  let d=btn.dataset.dir;
-  if(d==="up")move(0,-1);
-  if(d==="down")move(0,1);
-  if(d==="left")move(-1,0);
-  if(d==="right")move(1,0);
+  const d=btn.dataset.dir;
+  if(d==="up")move(0,-1);if(d==="down")move(0,1);
+  if(d==="left")move(-1,0);if(d==="right")move(1,0);
  });
 });
-
 document.getElementById("action").addEventListener("click",()=>{
- if(!started||gameOver)return;
- say("কেদু: এই জায়গায় কিছু একটা আছে নাকি?");
+ if(!started||gameOver)return;say("কেদু: এই জায়গায় কিছু একটা আছে নাকি?");
 });
-
 document.getElementById("start").addEventListener("click",()=>{
  level=1;coins=0;lives=3;gameOver=false;started=true;
  loadLevel();say("চলুন! কেদুর অভিযান শুরু!");
 });
-
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowUp")move(0,-1);
- if(e.key==="ArrowDown")move(0,1);
- if(e.key==="ArrowLeft")move(-1,0);
- if(e.key==="ArrowRight")move(1,0);
+ if(e.key==="ArrowUp")move(0,-1);if(e.key==="ArrowDown")move(0,1);
+ if(e.key==="ArrowLeft")move(-1,0);if(e.key==="ArrowRight")move(1,0);
 });
-
 loadLevel();
+setInterval(monsterMove,1100);
 </script>
 </body>
-  </html>
+ </html>
