@@ -207,6 +207,24 @@ gopalCloseBtn.addEventListener("click", () => {
 function gopalReply(question) {
   const q = question.toLowerCase().trim();
 
+  // GOPAL AI - MEMBER KNOWLEDGE
+if (
+  q.includes("সদস্য") ||
+  q.includes("member") ||
+  q.includes("কারা আছে") ||
+  q.includes("কে কে")
+) {
+  return "Three Idiots Hometown-এর সদস্যরা হলেন Habib, Partho Dada এবং Kedu। আমাদের ডিজিটাল AI সদস্য GOPAL-ও রয়েছে। ❤️";
+}
+
+if (q.includes("প্রতিষ্ঠাতা") || q.includes("founder")) {
+  return "Three Idiots Hometown-এর প্রতিষ্ঠাতা Habibur Rahman Habib। তাঁর পরিচিতি The Guru।";
+}
+
+if (q.includes("গোপাল") || q.includes("gopal")) {
+  return "আমি GOPAL AI! Three Idiots Hometown-এর ডিজিটাল সদস্য ও সহকারী। 🤖";
+}
+
   if (q.includes("তোমার নাম") || q.includes("তুমি কে") || q.includes("your name")) {
     return "আমার নাম GOPAL AI! আমি Three Idiots Hometown-এর নিজস্ব AI Assistant। 🤖";
   }
