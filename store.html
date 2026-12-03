@@ -1,1 +1,289 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Official Store | Three Idiots Home Ground</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#101014;color:white;padding-bottom:35px}
+header{background:#19191f;text-align:center;padding:25px;border-bottom:1px solid #333}
+header h1{letter-spacing:2px}
+header p{color:#aaa;margin-top:7px;font-size:13px}
+nav{display:flex;justify-content:center;gap:22px;padding:15px;background:#17171d}
+nav a{color:white;text-decoration:none}
+.container{max-width:1050px;margin:auto;padding:20px}
+.heading{text-align:center;margin:25px 0}
+.heading p{color:#aaa;margin-top:8px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.product,.section{background:#1c1c23;border:1px solid #333;border-radius:13px;overflow:hidden}
+.product{padding-bottom:18px}
+.product img{width:100%;height:270px;object-fit:contain;background:#25252c}
+.product h3{padding:13px 15px}
+.price{color:#d7b56d;font-size:20px;font-weight:bold;padding:0 15px}
+button{border:0;border-radius:8px;padding:12px 16px;background:#d7b56d;color:#111;font-weight:bold;cursor:pointer;margin:10px 0 0 15px}
+.secondary{background:#38383f;color:white}
+.section{padding:20px;margin-top:24px}
+.section h2{margin-bottom:15px}
+input,select{width:100%;padding:13px;margin:8px 0 15px;background:#111;color:white;border:1px solid #444;border-radius:8px;font-size:15px}
+label{font-size:14px;color:#ddd}
+.item{padding:12px 0;border-bottom:1px solid #444;line-height:1.8}
+.total{font-size:17px;line-height:2;margin-top:15px}
+.note{color:#aaa;font-size:13px;line-height:1.7;margin-top:8px}
+#promoStatus{color:#d7b56d}
+#paymentPopup,#successPopup{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:18px}
+.popup{background:#202027;border:1px solid #d7b56d;border-radius:15px;padding:24px;width:100%;max-width:400px;text-align:center}
+.popup h2{color:#d7b56d;margin-bottom:14px}
+.paybtn{display:block;width:100%;margin:10px 0;padding:15px;border-radius:9px;font-weight:bold;text-decoration:none;color:white}
+.bk{background:#d12b72}.ng{background:#ed7c35}.ro{background:#7445a8}
+footer{text-align:center;color:#777;padding:30px 10px}
+</style>
+</head>
+<body>
 
+<header>
+<h1>THREE IDIOTS.</h1>
+<p>HOME GROUND — OFFICIAL MERCHANDISE</p>
+</header>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="#products">Products</a>
+<a href="#cart">My Cart</a>
+</nav>
+
+<main class="container">
+<div class="heading">
+<h2>OFFICIAL STORE</h2>
+<p>Wear the identity. Represent the Three Idiots.</p>
+</div>
+
+<section class="products" id="products">
+<div class="product">
+<img src="file_00000000153c8211af2c3e1e4440a239.png" alt="Hoodie 1">
+<h3>Official Hoodie — Design 01</h3>
+<div class="price">৳১,০৯৯</div>
+<button onclick="buyNow(0)">Buy Now</button>
+<button class="secondary" onclick="addCart(0)">Add to Cart</button>
+</div>
+
+<div class="product">
+<img src="file_0000000064808211bee40ebb0bcfa01b.png" alt="Hoodie 2">
+<h3>Official Hoodie — Design 02</h3>
+<div class="price">৳১,০৯৯</div>
+<button onclick="buyNow(1)">Buy Now</button>
+<button class="secondary" onclick="addCart(1)">Add to Cart</button>
+</div>
+
+<div class="product">
+<img src="file_000000007c84821181846566a37f248c.png" alt="Hoodie 3">
+<h3>Official Hoodie — Design 03</h3>
+<div class="price">৳১,০৯৯</div>
+<button onclick="buyNow(2)">Buy Now</button>
+<button class="secondary" onclick="addCart(2)">Add to Cart</button>
+</div>
+</section>
+
+<section class="section" id="cart">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<div class="total">Subtotal: <span id="subtotal">৳০</span></div>
+</section>
+
+<section class="section" id="checkout">
+<h2>Checkout</h2>
+<label>Select Hoodie Size</label>
+<select id="size">
+<option value="">Select Size</option>
+<option>S</option><option>M</option><option>L</option>
+<option>XL</option><option>XXL</option>
+</select>
+
+<label>Promo Code</label>
+<input id="promo" placeholder="Enter promo code">
+<button onclick="applyPromo()">Apply Promo Code</button>
+<p id="promoStatus" class="note"></p>
+
+<div class="total">
+<div>Product Total: <span id="productTotal">৳০</span></div>
+<div>Advance Payment: <span id="advance">৳০</span></div>
+<div>Cash on Delivery: <span id="cod">৳০</span></div>
+</div>
+
+<button style="width:100%;margin:20px 0 0" onclick="startCheckout()">Place Order</button>
+<p class="note">সাধারণ অর্ডারে ৳৩০০ অগ্রিম এবং বাকি টাকা ডেলিভারির সময় দিতে হবে।</p>
+</section>
+</main>
+
+<div id="paymentPopup">
+<div class="popup">
+<h2>অর্ডার কনফার্ম করতে ৳৩০০ অগ্রিম দিন</h2>
+<p class="note">আপনার পছন্দের পেমেন্ট মাধ্যম নির্বাচন করুন।</p>
+
+<a class="paybtn bk" id="bkashLink" href="#">Pay with bKash</a>
+<a class="paybtn ng" id="nagadLink" href="#">Pay with Nagad</a>
+<a class="paybtn ro" id="rocketLink" href="#">Pay with Rocket</a>
+
+<p class="note">পেমেন্ট পেজ থেকে ফিরে এলে আপনার অর্ডারের Confirmation দেখতে পাবেন।</p>
+<button class="secondary" onclick="closePayment()">Cancel</button>
+</div>
+</div>
+
+<div id="successPopup">
+<div class="popup">
+<h2>Order Submitted!</h2>
+<p id="successText" style="line-height:1.8"></p>
+<button onclick="closeSuccess()">Continue</button>
+</div>
+</div>
+
+<footer>© 2026 Three Idiots Home Ground. All Rights Reserved.</footer>
+
+<script>
+const products=[
+{name:"Official Hoodie — Design 01",price:1099},
+{name:"Official Hoodie — Design 02",price:1099},
+{name:"Official Hoodie — Design 03",price:1099}
+];
+
+const PAYMENT_NUMBER="01975480033";
+const PROMO_CODE="OSHIKKITO KEDU";
+
+let cart=[];
+let promoApplied=false;
+let pendingOrder=false;
+
+function money(n){return "৳"+n.toLocaleString("en-IN")}
+function getTotal(){
+return cart.reduce((s,x)=>s+products[x.id].price*x.qty,0);
+}
+
+function addCart(id){
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({id,qty:1});
+renderCart();
+document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+}
+
+function buyNow(id){
+cart=[{id,qty:1}];
+renderCart();
+document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+}
+
+function removeItem(id){
+cart=cart.filter(x=>x.id!==id);
+renderCart();
+}
+
+function renderCart(){
+const area=document.getElementById("cartItems");
+if(cart.length===0){
+area.innerHTML="Your cart is empty.";
+}else{
+area.innerHTML=cart.map(x=>`
+<div class="item">
+<b>${products[x.id].name}</b><br>
+Quantity: ${x.qty}<br>
+Price: ${money(products[x.id].price*x.qty)}
+<br><button class="secondary" onclick="removeItem(${x.id})">Remove</button>
+</div>`).join("");
+}
+document.getElementById("subtotal").textContent=money(getTotal());
+updateTotals();
+}
+
+function applyPromo(){
+const code=document.getElementById("promo").value.trim().toUpperCase();
+if(code===PROMO_CODE){
+promoApplied=true;
+document.getElementById("promoStatus").textContent="Promo Code Applied! Free Order.";
+}else{
+promoApplied=false;
+document.getElementById("promoStatus").textContent="Invalid Promo Code.";
+}
+updateTotals();
+}
+
+function updateTotals(){
+const total=getTotal();
+const final=promoApplied?0:total;
+const advance=final===0?0:300;
+document.getElementById("productTotal").textContent=money(final);
+document.getElementById("advance").textContent=money(advance);
+document.getElementById("cod").textContent=money(final-advance);
+}
+
+function startCheckout(){
+if(!cart.length){alert("Please add a Hoodie first.");return}
+const size=document.getElementById("size").value;
+if(!size){alert("Please select your Hoodie size.");return}
+
+if(promoApplied){
+confirmOrder("Promo Code: FREE");
+return;
+}
+
+pendingOrder=true;
+document.getElementById("paymentPopup").style.display="flex";
+}
+
+function openPayment(url){
+localStorage.setItem("threeIdiotsPendingOrder","yes");
+window.location.href=url;
+}
+
+document.getElementById("bkashLink").onclick=function(e){
+e.preventDefault();
+openPayment("https://www.bkash.com/");
+};
+document.getElementById("nagadLink").onclick=function(e){
+e.preventDefault();
+openPayment("https://nagad.com.bd/");
+};
+document.getElementById("rocketLink").onclick=function(e){
+e.preventDefault();
+openPayment("https://www.dutchbanglabank.com/rocket/rocket.html");
+};
+
+function closePayment(){
+document.getElementById("paymentPopup").style.display="none";
+}
+
+function confirmOrder(method){
+const size=document.getElementById("size").value;
+const total=promoApplied?0:getTotal();
+const advance=total===0?0:300;
+const cod=total-advance;
+
+const details=cart.map(x=>
+products[x.id].name+" × "+x.qty
+).join("<br>");
+
+document.getElementById("successText").innerHTML=
+details+"<br><br>Size: "+size+
+"<br>Advance: "+money(advance)+
+"<br>Cash on Delivery: "+money(cod)+
+"<br>Payment Option: "+method+
+"<br><br>Your order has been submitted!";
+
+document.getElementById("paymentPopup").style.display="none";
+document.getElementById("successPopup").style.display="flex";
+localStorage.removeItem("threeIdiotsPendingOrder");
+}
+
+function closeSuccess(){
+document.getElementById("successPopup").style.display="none";
+}
+
+window.addEventListener("pageshow",function(){
+if(localStorage.getItem("threeIdiotsPendingOrder")==="yes"){
+confirmOrder("Payment page visited");
+}
+});
+
+renderCart();
+</script>
+</body>
+  </html>
