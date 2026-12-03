@@ -44,6 +44,7 @@
     }
   `;
 
+  
   document.head.appendChild(style);
 
   function start() {
