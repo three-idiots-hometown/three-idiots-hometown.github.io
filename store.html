@@ -1,16 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Official Store | Three Idiots Home Ground</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#101014;color:white;padding-bottom:35px}
 header{background:#19191f;text-align:center;padding:25px;border-bottom:1px solid #333}
 header h1{letter-spacing:2px}
 header p{color:#aaa;margin-top:7px;font-size:13px}
-nav{display:flex;justify-content:center;gap:22px;padding:15px;background:#17171d}
+nav{display:flex;justify-content:center;gap:22px;padding:15px;background:#17171d;flex-wrap:wrap}
 nav a{color:white;text-decoration:none}
 .container{max-width:1050px;margin:auto;padding:20px}
 .heading{text-align:center;margin:25px 0}
@@ -31,14 +33,24 @@ label{font-size:14px;color:#ddd}
 .total{font-size:17px;line-height:2;margin-top:15px}
 .note{color:#aaa;font-size:13px;line-height:1.7;margin-top:8px}
 #promoStatus{color:#d7b56d}
-#paymentPopup,#successPopup{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:18px}
-.popup{background:#202027;border:1px solid #d7b56d;border-radius:15px;padding:24px;width:100%;max-width:400px;text-align:center}
+#paymentPopup,#successPopup{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.popup{background:#202027;border:1px solid #d7b56d;border-radius:15px;padding:24px;width:100%;max-width:420px;text-align:center;margin:auto}
 .popup h2{color:#d7b56d;margin-bottom:14px}
-.paybtn{display:block;width:100%;margin:10px 0;padding:15px;border-radius:9px;font-weight:bold;text-decoration:none;color:white}
-.bk{background:#d12b72}.ng{background:#ed7c35}.ro{background:#7445a8}
+.paybtn{display:block;width:100%;margin:10px 0;padding:15px;border-radius:9px;font-weight:bold;color:white}
+.bk{background:#d12b72}
+.ng{background:#ed7c35}
+.ro{background:#7445a8}
+.payment-number{background:#111;border:1px dashed #d7b56d;padding:14px;border-radius:9px;margin:15px 0;font-size:23px;letter-spacing:1px}
 footer{text-align:center;color:#777;padding:30px 10px}
+#paymentDetails{display:none}
+@media(max-width:480px){
+nav{gap:14px}
+.container{padding:14px}
+.product img{height:240px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -53,12 +65,14 @@ footer{text-align:center;color:#777;padding:30px 10px}
 </nav>
 
 <main class="container">
+
 <div class="heading">
 <h2>OFFICIAL STORE</h2>
 <p>Wear the identity. Represent the Three Idiots.</p>
 </div>
 
 <section class="products" id="products">
+
 <div class="product">
 <img src="file_00000000153c8211af2c3e1e4440a239.png" alt="Hoodie 1">
 <h3>Official Hoodie — Design 01</h3>
@@ -82,6 +96,7 @@ footer{text-align:center;color:#777;padding:30px 10px}
 <button onclick="buyNow(2)">Buy Now</button>
 <button class="secondary" onclick="addCart(2)">Add to Cart</button>
 </div>
+
 </section>
 
 <section class="section" id="cart">
@@ -92,11 +107,15 @@ footer{text-align:center;color:#777;padding:30px 10px}
 
 <section class="section" id="checkout">
 <h2>Checkout</h2>
+
 <label>Select Hoodie Size</label>
 <select id="size">
 <option value="">Select Size</option>
-<option>S</option><option>M</option><option>L</option>
-<option>XL</option><option>XXL</option>
+<option>S</option>
+<option>M</option>
+<option>L</option>
+<option>XL</option>
+<option>XXL</option>
 </select>
 
 <label>Promo Code</label>
@@ -111,35 +130,69 @@ footer{text-align:center;color:#777;padding:30px 10px}
 </div>
 
 <button style="width:100%;margin:20px 0 0" onclick="startCheckout()">Place Order</button>
-<p class="note">সাধারণ অর্ডারে ৳৩০০ অগ্রিম এবং বাকি টাকা ডেলিভারির সময় দিতে হবে।</p>
+<p class="note">সাধারণ অর্ডারে ৳৩০০ অগ্রিম এবং বাকি টাকা ডেলিভারির সময় দিতে হবে।</p>
 </section>
+
 </main>
 
+<!-- Payment Popup -->
 <div id="paymentPopup">
 <div class="popup">
-<h2>অর্ডার কনফার্ম করতে ৳৩০০ অগ্রিম দিন</h2>
+
+<h2 id="popupTitle">Select Payment Method</h2>
+
+<div id="paymentMethods">
 <p class="note">আপনার পছন্দের পেমেন্ট মাধ্যম নির্বাচন করুন।</p>
 
-<a class="paybtn bk" id="bkashLink" href="#">Pay with bKash</a>
-<a class="paybtn ng" id="nagadLink" href="#">Pay with Nagad</a>
-<a class="paybtn ro" id="rocketLink" href="#">Pay with Rocket</a>
+<button class="paybtn bk" onclick="choosePayment('bKash')">Pay with bKash</button>
+<button class="paybtn ng" onclick="choosePayment('Nagad')">Pay with Nagad</button>
+<button class="paybtn ro" onclick="choosePayment('Rocket')">Pay with Rocket</button>
+</div>
 
-<p class="note">পেমেন্ট পেজ থেকে ফিরে এলে আপনার অর্ডারের Confirmation দেখতে পাবেন।</p>
-<button class="secondary" onclick="closePayment()">Cancel</button>
+<div id="paymentDetails">
+
+<p class="note">Demo Payment — Advance ৳৩০০</p>
+
+<p style="margin-top:15px">নম্বর:</p>
+<div class="payment-number">01975480033</div>
+
+<button class="secondary" style="margin:0" onclick="copyNumber()">Copy Number</button>
+
+<p class="note" style="margin:15px 0">
+এটি একটি Demo Payment Screen। কোনো বাস্তব টাকা পাঠানোর প্রয়োজন নেই।
+</p>
+
+<label for="transactionId">Demo Transaction ID লিখুন</label>
+<input id="transactionId" maxlength="11" placeholder="Enter 11-character Demo ID">
+
+<p class="note">ডেমো হিসেবে ইংরেজি অক্ষর ও সংখ্যা মিলিয়ে ১১টি অক্ষর লিখুন।</p>
+
+<button style="width:100%;margin:15px 0 0" onclick="confirmDemoOrder()">Confirm Order</button>
+
+<button class="secondary" onclick="backToMethods()">Back</button>
+
+</div>
+
+<button class="secondary" onclick="closePayment()">Close</button>
+
 </div>
 </div>
 
+<!-- Success Popup -->
 <div id="successPopup">
 <div class="popup">
-<h2>Order Submitted!</h2>
-<p id="successText" style="line-height:1.8"></p>
-<button onclick="closeSuccess()">Continue</button>
+<h2>🎉 Order Confirmed!</h2>
+<p id="successText" style="line-height:1.9"></p>
+<button onclick="closeSuccess()">Continue Shopping</button>
 </div>
 </div>
 
-<footer>© 2026 Three Idiots Home Ground. All Rights Reserved.</footer>
+<footer>
+© 2026 Three Idiots Home Ground. All Rights Reserved.
+</footer>
 
 <script>
+
 const products=[
 {name:"Official Hoodie — Design 01",price:1099},
 {name:"Official Hoodie — Design 02",price:1099},
@@ -151,9 +204,12 @@ const PROMO_CODE="OSHIKKITO KEDU";
 
 let cart=[];
 let promoApplied=false;
-let pendingOrder=false;
+let selectedMethod="";
 
-function money(n){return "৳"+n.toLocaleString("en-IN")}
+function money(n){
+return "৳"+n.toLocaleString("en-IN");
+}
+
 function getTotal(){
 return cart.reduce((s,x)=>s+products[x.id].price*x.qty,0);
 }
@@ -179,6 +235,7 @@ renderCart();
 
 function renderCart(){
 const area=document.getElementById("cartItems");
+
 if(cart.length===0){
 area.innerHTML="Your cart is empty.";
 }else{
@@ -190,12 +247,14 @@ Price: ${money(products[x.id].price*x.qty)}
 <br><button class="secondary" onclick="removeItem(${x.id})">Remove</button>
 </div>`).join("");
 }
+
 document.getElementById("subtotal").textContent=money(getTotal());
 updateTotals();
 }
 
 function applyPromo(){
 const code=document.getElementById("promo").value.trim().toUpperCase();
+
 if(code===PROMO_CODE){
 promoApplied=true;
 document.getElementById("promoStatus").textContent="Promo Code Applied! Free Order.";
@@ -210,48 +269,80 @@ function updateTotals(){
 const total=getTotal();
 const final=promoApplied?0:total;
 const advance=final===0?0:300;
+
 document.getElementById("productTotal").textContent=money(final);
 document.getElementById("advance").textContent=money(advance);
 document.getElementById("cod").textContent=money(final-advance);
 }
 
 function startCheckout(){
-if(!cart.length){alert("Please add a Hoodie first.");return}
-const size=document.getElementById("size").value;
-if(!size){alert("Please select your Hoodie size.");return}
-
-if(promoApplied){
-confirmOrder("Promo Code: FREE");
+if(!cart.length){
+alert("Please add a Hoodie first.");
 return;
 }
 
-pendingOrder=true;
+if(!document.getElementById("size").value){
+alert("Please select your Hoodie size.");
+return;
+}
+
+if(promoApplied){
+showSuccess("Promo Code: FREE");
+return;
+}
+
+selectedMethod="";
+document.getElementById("paymentMethods").style.display="block";
+document.getElementById("paymentDetails").style.display="none";
+document.getElementById("popupTitle").textContent="Select Payment Method";
 document.getElementById("paymentPopup").style.display="flex";
 }
 
-function openPayment(url){
-localStorage.setItem("threeIdiotsPendingOrder","yes");
-window.location.href=url;
+function choosePayment(method){
+selectedMethod=method;
+
+document.getElementById("popupTitle").textContent=method+" Payment";
+document.getElementById("paymentMethods").style.display="none";
+document.getElementById("paymentDetails").style.display="block";
 }
 
-document.getElementById("bkashLink").onclick=function(e){
-e.preventDefault();
-openPayment("https://www.bkash.com/");
-};
-document.getElementById("nagadLink").onclick=function(e){
-e.preventDefault();
-openPayment("https://nagad.com.bd/");
-};
-document.getElementById("rocketLink").onclick=function(e){
-e.preventDefault();
-openPayment("https://www.dutchbanglabank.com/rocket/rocket.html");
-};
+function backToMethods(){
+document.getElementById("paymentDetails").style.display="none";
+document.getElementById("paymentMethods").style.display="block";
+document.getElementById("popupTitle").textContent="Select Payment Method";
+document.getElementById("transactionId").value="";
+}
 
 function closePayment(){
 document.getElementById("paymentPopup").style.display="none";
 }
 
-function confirmOrder(method){
+function copyNumber(){
+if(navigator.clipboard){
+navigator.clipboard.writeText(PAYMENT_NUMBER)
+.then(()=>alert("Number copied!"))
+.catch(()=>alert("Number: "+PAYMENT_NUMBER));
+}else{
+alert("Number: "+PAYMENT_NUMBER);
+}
+}
+
+function confirmDemoOrder(){
+const trx=document.getElementById("transactionId").value.trim();
+
+if(!/^[A-Za-z0-9]{11}$/.test(trx)){
+alert("Demo Transaction ID অবশ্যই ১১টি ইংরেজি অক্ষর বা সংখ্যা হতে হবে।");
+return;
+}
+
+showSuccess(
+"Demo Transaction ID: "+trx+
+"<br>Payment Method: "+selectedMethod+
+"<br><br>Demo order confirmed successfully!"
+);
+}
+
+function showSuccess(paymentInfo){
 const size=document.getElementById("size").value;
 const total=promoApplied?0:getTotal();
 const advance=total===0?0:300;
@@ -262,28 +353,34 @@ products[x.id].name+" × "+x.qty
 ).join("<br>");
 
 document.getElementById("successText").innerHTML=
-details+"<br><br>Size: "+size+
+details+
+"<br><br>Size: "+size+
+"<br>Product Total: "+money(total)+
 "<br>Advance: "+money(advance)+
 "<br>Cash on Delivery: "+money(cod)+
-"<br>Payment Option: "+method+
-"<br><br>Your order has been submitted!";
+"<br>"+paymentInfo+
+"<br><br><b>This is a Demo Order Confirmation.</b>";
 
 document.getElementById("paymentPopup").style.display="none";
 document.getElementById("successPopup").style.display="flex";
-localStorage.removeItem("threeIdiotsPendingOrder");
+
+cart=[];
+promoApplied=false;
+selectedMethod="";
+
+document.getElementById("promo").value="";
+document.getElementById("transactionId").value="";
+document.getElementById("promoStatus").textContent="";
+
+renderCart();
 }
 
 function closeSuccess(){
 document.getElementById("successPopup").style.display="none";
 }
 
-window.addEventListener("pageshow",function(){
-if(localStorage.getItem("threeIdiotsPendingOrder")==="yes"){
-confirmOrder("Payment page visited");
-}
-});
-
 renderCart();
+
 </script>
 </body>
-  </html>
+</html>
