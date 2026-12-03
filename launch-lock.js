@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-
-  const LAUNCH_AT = new Date("2026-12-05T15:00:00+06:00").getTime();
+  
+const LAUNCH_AT = new Date("2026-12-04T15:00:00+06:00").getTime();
 
   document.documentElement.style.visibility = "hidden";
 
