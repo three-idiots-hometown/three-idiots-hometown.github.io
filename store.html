@@ -1,51 +1,153 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Official Store | Three Idiots Home Ground</title>
+<title>Three Idiots | Official Store</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#101014;color:white;padding-bottom:35px}
-header{background:#19191f;text-align:center;padding:25px;border-bottom:1px solid #333}
-header h1{letter-spacing:2px}
-header p{color:#aaa;margin-top:7px;font-size:13px}
-nav{display:flex;justify-content:center;gap:22px;padding:15px;background:#17171d;flex-wrap:wrap}
-nav a{color:white;text-decoration:none}
-.container{max-width:1050px;margin:auto;padding:20px}
-.heading{text-align:center;margin:25px 0}
-.heading p{color:#aaa;margin-top:8px}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.product,.section{background:#1c1c23;border:1px solid #333;border-radius:13px;overflow:hidden}
-.product{padding-bottom:18px}
-.product img{width:100%;height:270px;object-fit:contain;background:#25252c}
-.product h3{padding:13px 15px}
-.price{color:#d7b56d;font-size:20px;font-weight:bold;padding:0 15px}
-button{border:0;border-radius:8px;padding:12px 16px;background:#d7b56d;color:#111;font-weight:bold;cursor:pointer;margin:10px 0 0 15px}
-.secondary{background:#38383f;color:white}
-.section{padding:20px;margin-top:24px}
-.section h2{margin-bottom:15px}
-input,select{width:100%;padding:13px;margin:8px 0 15px;background:#111;color:white;border:1px solid #444;border-radius:8px;font-size:15px}
-label{font-size:14px;color:#ddd}
-.item{padding:12px 0;border-bottom:1px solid #444;line-height:1.8}
-.total{font-size:17px;line-height:2;margin-top:15px}
-.note{color:#aaa;font-size:13px;line-height:1.7;margin-top:8px}
-#promoStatus{color:#d7b56d}
-#paymentPopup,#successPopup{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-.popup{background:#202027;border:1px solid #d7b56d;border-radius:15px;padding:24px;width:100%;max-width:420px;text-align:center;margin:auto}
-.popup h2{color:#d7b56d;margin-bottom:14px}
-.paybtn{display:block;width:100%;margin:10px 0;padding:15px;border-radius:9px;font-weight:bold;color:white}
-.bk{background:#d12b72}
-.ng{background:#ed7c35}
-.ro{background:#7445a8}
-.payment-number{background:#111;border:1px dashed #d7b56d;padding:14px;border-radius:9px;margin:15px 0;font-size:23px;letter-spacing:1px}
-footer{text-align:center;color:#777;padding:30px 10px}
-#paymentDetails{display:none}
+body{
+  font-family:Arial,sans-serif;
+  background:#0d0d12;color:#fff;
+  line-height:1.6;
+}
+header{
+  background:linear-gradient(120deg,#171321,#302044);
+  padding:22px 15px;text-align:center;
+  border-bottom:1px solid #68449b;
+}
+header h1{font-size:27px;color:#d6b2ff}
+header p{color:#bbb;font-size:13px}
+nav{
+  display:flex;justify-content:center;gap:20px;
+  padding:13px;background:#17131f;flex-wrap:wrap;
+}
+nav a{color:#ddd;text-decoration:none;font-size:14px}
+nav a:hover{color:#c99aff}
+.container{max-width:1100px;margin:auto;padding:25px 15px}
+.section-title{text-align:center;margin-bottom:22px}
+.section-title h2{color:#d5aaff;font-size:25px}
+.section-title p{color:#aaa;font-size:13px}
+.offer{
+  background:linear-gradient(120deg,#51258a,#9b651e);
+  border-radius:15px;padding:20px;text-align:center;
+  margin-bottom:25px;
+}
+.offer h2{font-size:24px}
+.offer p{color:#eee}
+.products{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:20px;
+}
+.product{
+  background:#191722;border:1px solid #393044;
+  border-radius:16px;overflow:hidden;
+  transition:.2s;
+}
+.product:hover{transform:translateY(-4px);border-color:#a36be0}
+.product img{
+  width:100%;height:260px;object-fit:contain;
+  background:#211c2a;padding:10px;
+}
+.product-info{padding:16px}
+.product-info h3{font-size:19px;margin-bottom:5px}
+.old-price{color:#999;text-decoration:line-through;font-size:14px}
+.price{color:#d7aaff;font-size:23px;font-weight:bold}
+.discount{color:#65e6a0;font-size:13px;font-weight:bold}
+button{
+  border:0;cursor:pointer;border-radius:9px;
+  padding:11px 15px;font-weight:bold;
+}
+.primary{
+  background:linear-gradient(120deg,#7c39c9,#a76be4);
+  color:white;width:100%;margin-top:10px;
+}
+.secondary{
+  background:#30263c;color:#fff;width:100%;margin-top:8px;
+}
+button:hover{filter:brightness(1.15)}
+select,input{
+  width:100%;padding:12px;border-radius:9px;
+  border:1px solid #554268;background:#17131f;
+  color:white;margin-top:8px;outline:none;
+}
+.panel{
+  background:#191722;border:1px solid #393044;
+  border-radius:15px;padding:20px;margin-top:25px;
+}
+.panel h2{color:#d5aaff;margin-bottom:13px}
+.cart-item{
+  display:flex;justify-content:space-between;
+  gap:10px;padding:12px 0;border-bottom:1px solid #393044;
+  align-items:center;flex-wrap:wrap;
+}
+.remove{background:#702b38;color:white;padding:7px 11px}
+.total{font-size:19px;margin-top:15px}
+.green{color:#68e5a0}
+.checkout-note{font-size:12px;color:#aaa;margin-top:10px}
+.contact-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;
+}
+.contact-card{
+  background:#211b2c;padding:17px;border-radius:12px;
+  border:1px solid #443254;
+}
+.contact-card a{color:#d6b2ff;text-decoration:none}
+footer{
+  margin-top:40px;text-align:center;padding:25px;
+  background:#17131f;color:#aaa;font-size:13px;
+}
+
+/* GOPAL AI */
+.gopal-chat-btn{
+  position:fixed;right:18px;bottom:20px;z-index:9999;
+  background:linear-gradient(135deg,#7028e8,#b8860b);
+  color:white;border-radius:40px;padding:13px 20px;
+  font-size:16px;font-weight:bold;
+  box-shadow:0 5px 20px #0008;
+}
+.gopal-chat-box{
+  display:none;position:fixed;right:15px;bottom:85px;
+  width:340px;max-width:calc(100% - 30px);
+  height:450px;max-height:70vh;
+  background:#171323;border:1px solid #9565d8;
+  border-radius:18px;overflow:hidden;z-index:9998;
+  box-shadow:0 8px 30px #0009;color:white;
+}
+.gopal-chat-box.active{display:flex;flex-direction:column}
+.gopal-chat-header{
+  background:linear-gradient(135deg,#5420a0,#8c641b);
+  padding:15px;display:flex;justify-content:space-between;
+  align-items:center;
+}
+.gopal-chat-header small{display:block;font-size:11px;margin-top:4px;opacity:.8}
+.gopal-chat-header button{
+  background:transparent;color:white;font-size:27px;padding:0;
+}
+.gopal-messages{flex:1;overflow-y:auto;padding:13px}
+.gopal-message{
+  padding:10px 12px;border-radius:12px;margin-bottom:10px;
+  font-size:14px;line-height:1.6;max-width:88%;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.gopal-message.bot{background:#302344;margin-right:auto}
+.gopal-message.user{background:#6336a1;margin-left:auto}
+.gopal-chat-input{display:flex;gap:7px;padding:10px;background:#241c32}
+.gopal-chat-input input{
+  flex:1;min-width:0;margin:0;padding:11px;
+  border:1px solid #76549a;border-radius:20px;
+  background:#120e1b;color:white;
+}
+.gopal-chat-input button{
+  width:42px;min-width:42px;padding:0;
+  border-radius:50%;background:#8c55d8;color:white;
+}
 @media(max-width:480px){
-nav{gap:14px}
-.container{padding:14px}
-.product img{height:240px}
+  .gopal-chat-box{width:calc(100% - 24px);right:12px;bottom:78px;height:65vh}
+  header h1{font-size:22px}
 }
 </style>
 </head>
@@ -53,322 +155,501 @@ nav{gap:14px}
 <body>
 
 <header>
-<h1>THREE IDIOTS.</h1>
-<p>HOME GROUND — OFFICIAL MERCHANDISE</p>
+  <h1>THREE IDIOTS</h1>
+  <p>HOME GROUND — OFFICIAL STORE</p>
 </header>
 
 <nav>
-<a href="index.html">Home</a>
-<a href="#products">Products</a>
-<a href="#cart">My Cart</a>
+  <a href="./index.html">Home</a>
+  <a href="#products">Products</a>
+  <a href="#cart">My Cart</a>
+  <a href="#contact">Contact</a>
 </nav>
 
 <main class="container">
 
-<div class="heading">
-<h2>OFFICIAL STORE</h2>
-<p>Wear the identity. Represent the Three Idiots.</p>
-</div>
-
-<section class="products" id="products">
-
-<div class="product">
-<img src="file_00000000153c8211af2c3e1e4440a239.png" alt="Hoodie 1">
-<h3>Official Hoodie — Design 01</h3>
-<div class="price">৳১,০৯৯</div>
-<button onclick="buyNow(0)">Buy Now</button>
-<button class="secondary" onclick="addCart(0)">Add to Cart</button>
-</div>
-
-<div class="product">
-<img src="file_0000000064808211bee40ebb0bcfa01b.png" alt="Hoodie 2">
-<h3>Official Hoodie — Design 02</h3>
-<div class="price">৳১,০৯৯</div>
-<button onclick="buyNow(1)">Buy Now</button>
-<button class="secondary" onclick="addCart(1)">Add to Cart</button>
-</div>
-
-<div class="product">
-<img src="file_000000007c84821181846566a37f248c.png" alt="Hoodie 3">
-<h3>Official Hoodie — Design 03</h3>
-<div class="price">৳১,০৯৯</div>
-<button onclick="buyNow(2)">Buy Now</button>
-<button class="secondary" onclick="addCart(2)">Add to Cart</button>
-</div>
-
+<section class="offer">
+  <h2>🔥 SPECIAL STORE OFFER</h2>
+  <p>Three Idiots Exclusive Hoodie Collection</p>
+  <p>প্রতিটি Hoodie মাত্র ৳১,০৯৯</p>
 </section>
 
-<section class="section" id="cart">
-<h2>🛒 Your Cart</h2>
-<div id="cartItems">Your cart is empty.</div>
-<div class="total">Subtotal: <span id="subtotal">৳০</span></div>
+<section id="products">
+  <div class="section-title">
+    <h2>Our Hoodie Collection</h2>
+    <p>Wear the identity. Feel the friendship.</p>
+  </div>
+
+  <div class="products">
+
+    <article class="product">
+      <img src="file_00000000153c8211af2c3e1e4440a239.png" alt="Hoodie 1">
+      <div class="product-info">
+        <h3>Three Idiots Hoodie 01</h3>
+        <div class="old-price">৳২,৮০০</div>
+        <div class="price">৳১,০৯৯</div>
+        <div class="discount">61% OFF</div>
+        <select id="size1">
+          <option value="S">Size S</option>
+          <option value="M">Size M</option>
+          <option value="L" selected>Size L</option>
+          <option value="XL">Size XL</option>
+          <option value="XXL">Size XXL</option>
+        </select>
+        <button class="primary" onclick="addToCart(1)">Add to Cart</button>
+        <button class="secondary" onclick="buyNow(1)">Buy Now</button>
+      </div>
+    </article>
+
+    <article class="product">
+      <img src="file_0000000064808211bee40ebb0bcfa01b.png" alt="Hoodie 2">
+      <div class="product-info">
+        <h3>Three Idiots Hoodie 02</h3>
+        <div class="old-price">৳২,৮০০</div>
+        <div class="price">৳১,০৯৯</div>
+        <div class="discount">61% OFF</div>
+        <select id="size2">
+          <option value="S">Size S</option>
+          <option value="M">Size M</option>
+          <option value="L" selected>Size L</option>
+          <option value="XL">Size XL</option>
+          <option value="XXL">Size XXL</option>
+        </select>
+        <button class="primary" onclick="addToCart(2)">Add to Cart</button>
+        <button class="secondary" onclick="buyNow(2)">Buy Now</button>
+      </div>
+    </article>
+
+    <article class="product">
+      <img src="file_000000007c84821181846566a37f248c.png" alt="Hoodie 3">
+      <div class="product-info">
+        <h3>Three Idiots Hoodie 03</h3>
+        <div class="old-price">৳২,৮০০</div>
+        <div class="price">৳১,০৯৯</div>
+        <div class="discount">61% OFF</div>
+        <select id="size3">
+          <option value="S">Size S</option>
+          <option value="M">Size M</option>
+          <option value="L" selected>Size L</option>
+          <option value="XL">Size XL</option>
+          <option value="XXL">Size XXL</option>
+        </select>
+        <button class="primary" onclick="addToCart(3)">Add to Cart</button>
+        <button class="secondary" onclick="buyNow(3)">Buy Now</button>
+      </div>
+    </article>
+
+  </div>
 </section>
 
-<section class="section" id="checkout">
-<h2>Checkout</h2>
+<section class="panel" id="cart">
+  <h2>🛒 Shopping Cart</h2>
+  <div id="cartItems">আপনার Cart এখন খালি।</div>
 
-<label>Select Hoodie Size</label>
-<select id="size">
-<option value="">Select Size</option>
-<option>S</option>
-<option>M</option>
-<option>L</option>
-<option>XL</option>
-<option>XXL</option>
-</select>
+  <label for="promo">Promo Code</label>
+  <input id="promo" placeholder="Enter promo code">
+  <button class="secondary" onclick="applyPromo()">Apply Promo Code</button>
+  <p id="promoMessage" class="checkout-note"></p>
 
-<label>Promo Code</label>
-<input id="promo" placeholder="Enter promo code">
-<button onclick="applyPromo()">Apply Promo Code</button>
-<p id="promoStatus" class="note"></p>
+  <div class="total">
+    Subtotal: <span id="subtotal">৳০</span><br>
+    Discount: <span id="discountAmount" class="green">৳০</span><br>
+    <strong>Total: <span id="total">৳০</span></strong>
+  </div>
 
-<div class="total">
-<div>Product Total: <span id="productTotal">৳০</span></div>
-<div>Advance Payment: <span id="advance">৳০</span></div>
-<div>Cash on Delivery: <span id="cod">৳০</span></div>
-</div>
+  <button class="primary" onclick="checkout()">Proceed to Checkout</button>
+  <p class="checkout-note">
+    এটি একটি Demo Store। এখানে কোনো বাস্তব পেমেন্ট বা অর্থ লেনদেন হয় না।
+  </p>
+</section>
 
-<button style="width:100%;margin:20px 0 0" onclick="startCheckout()">Place Order</button>
-<p class="note">সাধারণ অর্ডারে ৳৩০০ অগ্রিম এবং বাকি টাকা ডেলিভারির সময় দিতে হবে।</p>
+<section class="panel" id="contact">
+  <h2>📞 Contact Us</h2>
+  <p style="color:#bbb;margin-bottom:15px">
+    Store সম্পর্কে কোনো প্রশ্ন বা সমস্যা থাকলে যোগাযোগ করুন।
+  </p>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <h3>Phone Contact</h3>
+      <p><a href="tel:01928074636">01928074636</a></p>
+    </div>
+    <div class="contact-card">
+      <h3>Facebook</h3>
+      <p><a href="https://www.facebook.com/sadi124" target="_blank" rel="noopener">Message on Facebook</a></p>
+    </div>
+  </div>
 </section>
 
 </main>
 
-<div id="paymentPopup">
-<div class="popup">
-
-<h2 id="popupTitle">Select Payment Method</h2>
-
-<div id="paymentMethods">
-<p class="note">আপনার পছন্দের পেমেন্ট মাধ্যম নির্বাচন করুন।</p>
-
-<button class="paybtn bk" onclick="choosePayment('bKash')">Pay with bKash</button>
-<button class="paybtn ng" onclick="choosePayment('Nagad')">Pay with Nagad</button>
-<button class="paybtn ro" onclick="choosePayment('Rocket')">Pay with Rocket</button>
-</div>
-
-<div id="paymentDetails">
-
-<p class="note">Advance Payment — ৳৩০০</p>
-
-<p style="margin-top:15px">Payment Number:</p>
-<div class="payment-number">01975480033</div>
-
-<button class="secondary" style="margin:0" onclick="copyNumber()">Copy Number</button>
-
-<label for="transactionId">Transaction ID লিখুন</label>
-<input id="transactionId" maxlength="11" placeholder="Enter Transaction ID">
-
-<p class="note">অর্ডার নিশ্চিত করতে Transaction ID প্রদান করুন।</p>
-
-<button style="width:100%;margin:15px 0 0" onclick="confirmDemoOrder()">Confirm Order</button>
-
-<button class="secondary" onclick="backToMethods()">Back</button>
-
-</div>
-
-<button class="secondary" onclick="closePayment()">Close</button>
-
-</div>
-</div>
-
-<div id="successPopup">
-<div class="popup">
-<h2>🎉 Order Confirmed!</h2>
-<p id="successText" style="line-height:1.9"></p>
-<button onclick="closeSuccess()">Continue Shopping</button>
-</div>
-</div>
-
 <footer>
-© 2026 Three Idiots Home Ground. All Rights Reserved.
+  <p>© 2026 Three Idiots Home Ground</p>
+  <p>Made with friendship ❤️</p>
 </footer>
 
+<!-- GOPAL AI -->
+<button id="gopalChatBtn" class="gopal-chat-btn">
+  🤖 GOPAL AI
+</button>
+
+<div id="gopalChatBox" class="gopal-chat-box">
+  <div class="gopal-chat-header">
+    <div>
+      <strong>🤖 GOPAL AI</strong>
+      <small>Three Idiots Hometown Assistant</small>
+    </div>
+    <button id="gopalCloseBtn" aria-label="Close">×</button>
+  </div>
+
+  <div id="gopalMessages" class="gopal-messages">
+    <div class="gopal-message bot">
+      আসসালামু আলাইকুম! আমি GOPAL AI।
+      Three Idiots Hometown সম্পর্কে যেকোনো প্রশ্ন করুন! 🙂
+    </div>
+  </div>
+
+  <div class="gopal-chat-input">
+    <input id="gopalInput" type="text" placeholder="আপনার প্রশ্ন লিখুন...">
+    <button id="gopalSendBtn" aria-label="Send">➤</button>
+  </div>
+</div>
+
 <script>
+/* STORE SYSTEM */
 
-const products=[
-{name:"Official Hoodie — Design 01",price:1099},
-{name:"Official Hoodie — Design 02",price:1099},
-{name:"Official Hoodie — Design 03",price:1099}
-];
+const products = {
+  1:{name:"Three Idiots Hoodie 01",price:1099,size:"size1"},
+  2:{name:"Three Idiots Hoodie 02",price:1099,size:"size2"},
+  3:{name:"Three Idiots Hoodie 03",price:1099,size:"size3"}
+};
 
-const PAYMENT_NUMBER="01975480033";
-const PROMO_CODE="OSHIKKITO KEDU";
+let cart = [];
+let promoApplied = false;
 
-let cart=[];
-let promoApplied=false;
-let selectedMethod="";
+function addToCart(id){
+  const size = document.getElementById(products[id].size).value;
+  const existing = cart.find(item=>item.id===id && item.size===size);
 
-function money(n){
-return "৳"+n.toLocaleString("en-IN");
-}
+  if(existing) existing.qty++;
+  else cart.push({id,size,qty:1});
 
-function getTotal(){
-return cart.reduce((s,x)=>s+products[x.id].price*x.qty,0);
-}
-
-function addCart(id){
-let item=cart.find(x=>x.id===id);
-if(item)item.qty++;
-else cart.push({id,qty:1});
-renderCart();
-document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+  renderCart();
+  alert("Product added to cart!");
 }
 
 function buyNow(id){
-cart=[{id,qty:1}];
-renderCart();
-document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+  addToCart(id);
+  document.getElementById("cart").scrollIntoView({behavior:"smooth"});
 }
 
-function removeItem(id){
-cart=cart.filter(x=>x.id!==id);
-renderCart();
+function removeItem(index){
+  cart.splice(index,1);
+  renderCart();
 }
 
 function renderCart(){
-const area=document.getElementById("cartItems");
+  const area = document.getElementById("cartItems");
 
-if(cart.length===0){
-area.innerHTML="Your cart is empty.";
-}else{
-area.innerHTML=cart.map(x=>`
-<div class="item">
-<b>${products[x.id].name}</b><br>
-Quantity: ${x.qty}<br>
-Price: ${money(products[x.id].price*x.qty)}
-<br><button class="secondary" onclick="removeItem(${x.id})">Remove</button>
-</div>`).join("");
-}
+  if(cart.length===0){
+    area.innerHTML="আপনার Cart এখন খালি।";
+  }else{
+    area.innerHTML="";
+    cart.forEach((item,index)=>{
+      const product=products[item.id];
+      const div=document.createElement("div");
+      div.className="cart-item";
 
-document.getElementById("subtotal").textContent=money(getTotal());
-updateTotals();
+      const details=document.createElement("span");
+      details.textContent=product.name+" | Size: "+item.size+" | Qty: "+item.qty+" | ৳"+(product.price*item.qty);
+
+      const remove=document.createElement("button");
+      remove.className="remove";
+      remove.textContent="Remove";
+      remove.onclick=()=>removeItem(index);
+
+      div.append(details,remove);
+      area.appendChild(div);
+    });
+  }
+
+  const subtotal=cart.reduce((sum,item)=>sum+products[item.id].price*item.qty,0);
+  const discount=promoApplied?subtotal:0;
+  const total=subtotal-discount;
+
+  document.getElementById("subtotal").textContent="৳"+subtotal;
+  document.getElementById("discountAmount").textContent="৳"+discount;
+  document.getElementById("total").textContent="৳"+total;
 }
 
 function applyPromo(){
-const code=document.getElementById("promo").value.trim().toUpperCase();
+  const code=document.getElementById("promo").value.trim().toUpperCase();
+  const message=document.getElementById("promoMessage");
 
-if(code===PROMO_CODE){
-promoApplied=true;
-document.getElementById("promoStatus").textContent="Promo Code Applied! Free Order.";
-}else{
-promoApplied=false;
-document.getElementById("promoStatus").textContent="Invalid Promo Code.";
-}
-updateTotals();
-}
+  if(cart.length===0){
+    message.textContent="আগে Cart-এ Hoodie যোগ করুন।";
+    return;
+  }
 
-function updateTotals(){
-const total=getTotal();
-const final=promoApplied?0:total;
-const advance=final===0?0:300;
-
-document.getElementById("productTotal").textContent=money(final);
-document.getElementById("advance").textContent=money(advance);
-document.getElementById("cod").textContent=money(final-advance);
+  if(code==="OSHIKKITO KEDU"){
+    promoApplied=true;
+    message.textContent="Promo Code Applied! আপনার Demo Cart Free! 🎉";
+  }else{
+    promoApplied=false;
+    message.textContent="Invalid Promo Code!";
+  }
+  renderCart();
 }
 
-function startCheckout(){
-if(!cart.length){
-alert("Please add a Hoodie first.");
-return;
+function checkout(){
+  if(cart.length===0){
+    alert("আপনার Cart খালি!");
+    return;
+  }
+
+  const subtotal=cart.reduce((sum,item)=>sum+products[item.id].price*item.qty,0);
+  const total=promoApplied?0:subtotal;
+
+  const summary=cart.map(item=>
+    products[item.id].name+" | Size "+item.size+" | Qty "+item.qty
+  ).join("\n");
+
+  alert(
+    "DEMO CHECKOUT\n\n"+
+    summary+
+    "\n\nSubtotal: ৳"+subtotal+
+    "\nTotal: ৳"+total+
+    "\n\nএটি শুধু Demo Order। কোনো টাকা পাঠাবেন না।"
+  );
 }
 
-if(!document.getElementById("size").value){
-alert("Please select your Hoodie size.");
-return;
+/* GOPAL AI SYSTEM */
+(function(){
+
+const people = window.people || {};
+const gopalReplyMemory = {};
+
+function gopalRandom(list){
+  return list[Math.floor(Math.random()*list.length)];
 }
 
-if(promoApplied){
-showSuccess("Promo Code: FREE");
-return;
+function gopalUniqueReply(key,replies){
+  if(!gopalReplyMemory[key]) gopalReplyMemory[key]=[];
+  let available=replies.filter(reply=>!gopalReplyMemory[key].includes(reply));
+  if(available.length===0){
+    gopalReplyMemory[key]=[];
+    available=replies;
+  }
+  const answer=gopalRandom(available);
+  gopalReplyMemory[key].push(answer);
+  if(gopalReplyMemory[key].length>15) gopalReplyMemory[key].shift();
+  return answer;
 }
 
-selectedMethod="";
-document.getElementById("paymentMethods").style.display="block";
-document.getElementById("paymentDetails").style.display="none";
-document.getElementById("popupTitle").textContent="Select Payment Method";
-document.getElementById("paymentPopup").style.display="flex";
+function gopalHas(q,words){
+  return words.some(word=>q.includes(word));
 }
 
-function choosePayment(method){
-selectedMethod=method;
+const gopalGreetings=[
+"ওয়ালাইকুম আসসালাম! GOPAL AI হাজির! কী খবর? 😎",
+"হ্যালো! Three Idiots Hometown-এর ডিজিটাল সদস্য উপস্থিত!",
+"এই যে! আজকে কী নিয়ে আড্ডা হবে?",
+"আসসালামু আলাইকুম! বলুন, কী সাহায্য করতে পারি?",
+"স্বাগতম! প্রশ্ন করুন, দেখি কতদূর যাওয়া যায়!"
+];
 
-document.getElementById("popupTitle").textContent=method+" Payment";
-document.getElementById("paymentMethods").style.display="none";
-document.getElementById("paymentDetails").style.display="block";
+const gopalMoodReplies=[
+"আমি ভালো আছি! তবে আমার প্রসেসর একটু বেশি কাজ করছে! 😂",
+"একদম ফিট! ডিজিটাল শরীরে কোনো সমস্যা নেই!",
+"ভালো আছি! আপনার খবর কী?",
+"আমার মন নেই, কিন্তু মুড একদম ভালো! 🤖"
+];
+
+const gopalJokes=[
+"শিক্ষক: পরীক্ষায় এত কম নম্বর কেন? ছাত্র: স্যার, প্রশ্নগুলো আমার সঙ্গে পরিচিত ছিল না! 😂",
+"একজন AI-কে জিজ্ঞেস করল, তোমার ঘুম আসে? AI বলল, আপডেটের সময় একটু চোখ বন্ধ করি! 🤣",
+"মা: পড়তে বসেছ? ছেলে: হ্যাঁ, বইয়ের দিকে তাকিয়ে আছি!",
+"AI: আমার কোনো অনুভূতি নেই। মানুষ: তাহলে এত নাটক করো কেন? AI: সেটাও প্রোগ্রামিং!"
+];
+
+const gopalRoasts=[
+"আমাকে বোকা বলার আগে নিজের প্রশ্নটা একবার পড়ে দেখুন! 😂",
+"আজকে আপনাকে জিততে দিলাম। কালকে আবার দেখা হবে!",
+"আপনার সঙ্গে তর্ক করতে গেলে আমার আলাদা প্রসেসর লাগবে!",
+"আমি চুপ থাকলে ভাববেন না যে হেরে গেছি! 😎"
+];
+
+const gopalUnknownReplies=[
+"এই প্রশ্নের উত্তর আমার বর্তমান তথ্যভান্ডারে নেই। তবে প্রশ্নটা দারুণ!",
+"আমি বানিয়ে উত্তর দিতে চাই না। এই বিষয়ে আমার কাছে যথেষ্ট তথ্য নেই।",
+"এটা আমার কাছে নতুন! আপনি কি বিষয়টা একটু খুলে বলবেন?",
+"আমি উত্তর খুঁজে পাচ্ছি না। তবে হাল ছাড়ছি না!"
+];
+
+const gopalBirthdayReplies=[
+"আমাদের Birthday Calendar! 🎂\n\nHabib — ১ জানুয়ারি\nKedu — ২৬ মে\nPartho Dada — ৪ জুন",
+"জন্মদিন ভুলে গেলে কিন্তু বিপদ! 😂\n\n🎂 Habib: ১ জানুয়ারি\n🎂 Kedu: ২৬ মে\n🎂 Partho Dada: ৪ জুন"
+];
+
+const gopalFounderReplies=[
+"Three Idiots Hometown-এর প্রতিষ্ঠাতা Habibur Rahman Habib। তাঁর পরিচিতি The Guru! 👑",
+"The Guru অর্থাৎ Habibur Rahman Habib আমাদের প্রতিষ্ঠাতা!",
+"এই পরিবারের প্রতিষ্ঠাতা Habib। তাঁকে ছাড়া গল্পটাই অসম্পূর্ণ!"
+];
+
+const gopalGroupReplies=[
+"Three Idiots Hometown হলো বন্ধুত্ব, আড্ডা, স্মৃতি ও সৃজনশীল কাজের একটি ছোট্ট পরিবার! ❤️",
+"আমাদের গ্রুপের মূল শক্তি হলো বন্ধুত্ব আর একসঙ্গে কাটানো সময়!",
+"এখানে আছে Habib, Partho Dada, Kedu এবং আমি GOPAL AI!",
+"নাম Three Idiots Hometown, কিন্তু স্মৃতিগুলো একদম স্পেশাল!"
+];
+
+const gopalKnowledge=[
+{words:["html"],answers:["HTML হলো ওয়েবসাইটের মূল কাঠামো তৈরির ভাষা।","HTML-এর পূর্ণরূপ HyperText Markup Language।"]},
+{words:["css"],answers:["CSS দিয়ে ওয়েবসাইটের রং, ডিজাইন ও Layout নিয়ন্ত্রণ করা হয়!","CSS-এর পূর্ণরূপ Cascading Style Sheets।"]},
+{words:["javascript","জাভাস্ক্রিপ্ট"],answers:["JavaScript দিয়ে ওয়েবসাইটে Button Click ও Interactive Features তৈরি করা যায়!","JavaScript একটি Programming Language।"]},
+{words:["api"],answers:["API হলো দুটি Software-এর মধ্যে যোগাযোগের একটি ব্যবস্থা!"]},
+{words:["algorithm","অ্যালগরিদম"],answers:["Algorithm হলো কোনো সমস্যা সমাধানের জন্য সাজানো ধাপে ধাপে নির্দেশনা!"]},
+{words:["artificial intelligence","কৃত্রিম বুদ্ধিমত্তা"],answers:["Artificial Intelligence বা AI হলো এমন প্রযুক্তি, যা তথ্য বিশ্লেষণ করে বুদ্ধিবৃত্তিক কাজ করতে পারে!"]},
+{words:["machine learning","মেশিন লার্নিং"],answers:["Machine Learning হলো AI-এর একটি শাখা, যেখানে কম্পিউটার তথ্য থেকে প্যাটার্ন শিখতে পারে!"]}
+];
+
+function gopalMemberInfo(member){
+  if(!member) return "এই সদস্যের বিস্তারিত তথ্য Store পেজে যুক্ত করা নেই। মূল Home পেজে গিয়ে দেখতে পারেন!";
+  return [
+    "নাম: "+(member.name||"তথ্য নেই"),
+    "ডাকনাম: "+(member.nickname||"তথ্য নেই"),
+    "পরিচয়: "+(member.role||"তথ্য নেই"),
+    "পদ: "+(member.position||"তথ্য নেই"),
+    "পরিচিতি: "+(member.bio||"তথ্য নেই"),
+    "অর্জন: "+(member.achievements||"তথ্য নেই")
+  ].join("\n");
 }
 
-function backToMethods(){
-document.getElementById("paymentDetails").style.display="none";
-document.getElementById("paymentMethods").style.display="block";
-document.getElementById("popupTitle").textContent="Select Payment Method";
-document.getElementById("transactionId").value="";
+function gopalReply(question){
+  const q=question.toLowerCase().trim();
+
+  if(!q) return "কিছু একটা লিখুন! আমি শুনছি! 😎";
+
+  if(gopalHas(q,["আসসালামু","সালাম","hello","হ্যালো","হাই","hi","hey"]))
+    return gopalUniqueReply("greeting",gopalGreetings);
+
+  if(gopalHas(q,["তোমার নাম","তুমি কে","your name","who are you","নিজের পরিচয়"]))
+    return "আমার নাম GOPAL AI! আমি Three Idiots Hometown-এর ডিজিটাল সহকারী! 🤖";
+
+  if(gopalHas(q,["কেমন আছ","কেমন আছেন","how are you","কি অবস্থা","কী অবস্থা"]))
+    return gopalUniqueReply("mood",gopalMoodReplies);
+
+  if(gopalHas(q,["ধন্যবাদ","thanks","thank you"]))
+    return gopalUniqueReply("thanks",["আপনাকেও ধন্যবাদ! ❤️","স্বাগতম! আবার আসবেন!","আপনাকে সাহায্য করতে পেরে ভালো লাগল!"]);
+
+  if(gopalHas(q,["জোক","জোকস","কৌতুক","joke","মজা","হাসাও","funny"]))
+    return gopalUniqueReply("jokes",gopalJokes);
+
+  if(gopalHas(q,["পাগল","বোকা","গাধা","বুদ্ধু","idiot","roast","রোস্ট"]))
+    return gopalUniqueReply("roast",gopalRoasts);
+
+  if(gopalHas(q,["প্রতিষ্ঠাতা","founder","মালিক","owner","কে বানিয়েছে","কে তৈরি করেছে"]))
+    return gopalUniqueReply("founder",gopalFounderReplies);
+
+  if(gopalHas(q,["জন্মদিন","birthday","জন্ম তারিখ","জন্ম কবে","জন্মতারিখ"]))
+    return gopalUniqueReply("birthday",gopalBirthdayReplies);
+
+  if(gopalHas(q,["সদস্য","member","কারা আছে","কে কে","কয়জন","কতজন"]))
+    return "আমাদের পরিবারে Habib, Partho Dada, Kedu এবং আমি GOPAL AI! ❤️";
+
+  if(gopalHas(q,["হাবিব","habib"])) return gopalMemberInfo(people.habib);
+  if(gopalHas(q,["পার্থ","partho","দাদা"])) return gopalMemberInfo(people.partho);
+  if(gopalHas(q,["কেদু","kedu","fahmida","bindu"])) return gopalMemberInfo(people.kedu);
+
+  if(gopalHas(q,["গোপাল","gopal","meta ai"]))
+    return "আমি GOPAL AI! Three Idiots Hometown-এর ডিজিটাল সদস্য! 🤖";
+
+  if(gopalHas(q,["গ্রুপ","group","three idiots","hometown","আমাদের সম্পর্কে","ইতিহাস"]))
+    return gopalUniqueReply("group",gopalGroupReplies);
+
+  if(gopalHas(q,["বন্ধুত্ব","বন্ধু","friend","ভালোবাস","ভালোবাসা"]))
+    return "বন্ধুত্বের কোনো Update লাগে না, এটা সবসময় Latest Version! ❤️";
+
+  for(const item of gopalKnowledge){
+    if(gopalHas(q,item.words)) return gopalUniqueReply("knowledge_"+item.words[0],item.answers);
+  }
+
+  if(gopalHas(q,["দাম","price","কত টাকা","কত দাম","hoodie"]))
+    return "আমাদের Store-এর প্রতিটি Hoodie-এর Demo Price ৳১,০৯৯। আরও তথ্য Products বিভাগে পাবেন!";
+
+  if(gopalHas(q,["কার্ট","cart","অর্ডার","order","কিনতে চাই"]))
+    return "Products থেকে Hoodie বেছে Add to Cart চাপুন। এরপর Cart থেকে Demo Checkout করতে পারবেন!";
+
+  if(gopalHas(q,["promo","প্রোমো","কুপন","discount","ডিসকাউন্ট"]))
+    return "আমাদের Demo Promo Code হলো OSHIKKITO KEDU! 😎";
+
+  if(gopalHas(q,["যোগাযোগ","contact","ফোন","facebook"]))
+    return "যোগাযোগের জন্য ফোন: 01928074636 অথবা Facebook: facebook.com/sadi124";
+
+  if(gopalHas(q,["বিদায়","বাই","bye","goodbye","যাই","আবার দেখা হবে"]))
+    return "আল্লাহ হাফেজ! আবার দেখা হবে! ❤️";
+
+  if(gopalHas(q,["ভালো","great","nice","চমৎকার"]))
+    return "বাহ! Positive Vibes! 😎";
+
+  if(gopalHas(q,["রাগ","বিরক্ত","খারাপ","angry"]))
+    return "কী সমস্যা হয়েছে? খুলে বলুন, দেখি সাহায্য করতে পারি!";
+
+  return gopalUniqueReply("unknown",gopalUnknownReplies);
 }
 
-function closePayment(){
-document.getElementById("paymentPopup").style.display="none";
+const btn=document.getElementById("gopalChatBtn");
+const box=document.getElementById("gopalChatBox");
+const close=document.getElementById("gopalCloseBtn");
+const input=document.getElementById("gopalInput");
+const send=document.getElementById("gopalSendBtn");
+const messages=document.getElementById("gopalMessages");
+
+if(btn && box){
+  btn.addEventListener("click",()=>{
+    box.classList.add("active");
+    input.focus();
+  });
 }
 
-function copyNumber(){
-if(navigator.clipboard){
-navigator.clipboard.writeText(PAYMENT_NUMBER)
-.then(()=>alert("Number copied!"))
-.catch(()=>alert("Number: "+PAYMENT_NUMBER));
-}else{
-alert("Number: "+PAYMENT_NUMBER);
-}
+if(close && box){
+  close.addEventListener("click",()=>box.classList.remove("active"));
 }
 
-function confirmDemoOrder(){
-const trx=document.getElementById("transactionId").value.trim();
+function gopalSendMessage(){
+  if(!input || !messages) return;
+  const question=input.value.trim();
+  if(!question) return;
 
-if(!/^[A-Za-z0-9]{11}$/.test(trx)){
-alert("Please enter a valid 11-character Transaction ID.");
-return;
+  const userMessage=document.createElement("div");
+  userMessage.className="gopal-message user";
+  userMessage.textContent=question;
+  messages.appendChild(userMessage);
+
+  const botMessage=document.createElement("div");
+  botMessage.className="gopal-message bot";
+  botMessage.textContent=gopalReply(question);
+  messages.appendChild(botMessage);
+
+  input.value="";
+  messages.scrollTop=messages.scrollHeight;
 }
 
-alert("Transaction ID received. Please verify the payment before confirming the order.");
+if(send) send.addEventListener("click",gopalSendMessage);
+
+if(input){
+  input.addEventListener("keydown",event=>{
+    if(event.key==="Enter"){
+      event.preventDefault();
+      gopalSendMessage();
+    }
+  });
 }
 
-function showSuccess(paymentInfo){
-const size=document.getElementById("size").value;
-const total=promoApplied?0:getTotal();
-const advance=total===0?0:300;
-const cod=total-advance;
+console.log("GOPAL AI READY 🤖");
 
-const details=cart.map(x=>
-products[x.id].name+" × "+x.qty
-).join("<br>");
-
-document.getElementById("successText").innerHTML=
-details+
-"<br><br>Size: "+size+
-"<br>Product Total: "+money(total)+
-"<br>Advance: "+money(advance)+
-"<br>Cash on Delivery: "+money(cod)+
-"<br>"+paymentInfo;
-
-document.getElementById("paymentPopup").style.display="none";
-document.getElementById("successPopup").style.display="flex";
-
-cart=[];
-promoApplied=false;
-selectedMethod="";
-
-document.getElementById("promo").value="";
-document.getElementById("transactionId").value="";
-document.getElementById("promoStatus").textContent="";
-
-renderCart();
-}
-
-function closeSuccess(){
-document.getElementById("successPopup").style.display="none";
-}
-
-renderCart();
-
+})();
 </script>
+
 </body>
-  </html>
+</html>
