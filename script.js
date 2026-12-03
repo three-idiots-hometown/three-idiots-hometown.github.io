@@ -120,3 +120,49 @@ const revealObserver = new IntersectionObserver((entries) => {
 document.querySelectorAll(".reveal").forEach(element => {
   revealObserver.observe(element);
 });
+
+// BIRTHDAY COUNTDOWN
+function updateBirthdayCountdown() {
+  const birthdays = [
+    { name: "Habib", month: 0, day: 1 },
+    { name: "Kedu", month: 4, day: 26 },
+    { name: "Partho Dada", month: 5, day: 4 }
+  ];
+
+  const now = new Date();
+  let upcoming = [];
+
+  birthdays.forEach(person => {
+    let nextBirthday = new Date(
+      now.getFullYear(),
+      person.month,
+      person.day,
+      0, 0, 0
+    );
+
+    if (nextBirthday < now) {
+      nextBirthday.setFullYear(now.getFullYear() + 1);
+    }
+
+    upcoming.push({
+      ...person,
+      date: nextBirthday
+    });
+  });
+
+  upcoming.sort((a, b) => a.date - b.date);
+
+  const next = upcoming[0];
+  const difference = next.date - now;
+  const days = Math.ceil(difference / (1000 * 60 * 60 * 24));
+
+  const box = document.getElementById("birthdayCountdown");
+
+  if (box) {
+    box.innerHTML = days === 0
+      ? `🎂 Today is ${next.name}'s Birthday! Happy Birthday! 🎉`
+      : `🎉 Next Birthday: ${next.name}<br>⏳ Only ${days} days to go!`;
+  }
+}
+
+updateBirthdayCountdown();
