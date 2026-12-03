@@ -166,3 +166,23 @@ function updateBirthdayCountdown() {
 }
 
 updateBirthdayCountdown();
+
+
+const birthdayPopup = document.getElementById("birthdayPopup");
+const birthdayOpenBtn = document.getElementById("birthdayOpenBtn");
+const birthdayCloseBtn = document.getElementById("birthdayCloseBtn");
+
+birthdayOpenBtn.addEventListener("click", () => {
+  birthdayPopup.classList.add("active");
+});
+
+birthdayCloseBtn.addEventListener("click", () => {
+  birthdayPopup.classList.remove("active");
+});
+
+birthdayPopup.addEventListener("click", (event) => {
+  if (event.target === birthdayPopup) {
+    birthdayPopup.classList.remove("active");
+  }
+});
+
