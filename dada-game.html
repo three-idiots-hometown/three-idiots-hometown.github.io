@@ -88,7 +88,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#100b20;font-family:
     <button class="controlBtn" id="leftBtn">◀</button>
     <button class="controlBtn" id="rightBtn">▶</button>
    </div>
-   <button id="voiceBtn" onclick="toggleVoice()">🔊 VOICE ON</button>
+   <button id="voiceBtn" onclick="toggleVoice()">🔊 AUDIO ON</button>
    <div class="controlGroup">
     <button class="controlBtn" id="attackBtn">⚔</button>
     <button class="controlBtn" id="jumpBtn">⬆</button>
@@ -99,7 +99,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#100b20;font-family:
 
 <script>
 /* ==========================================
-   DADA'S WORLD - COMPLETE MOBILE GAME
+   DADA'S WORLD - AUDIO + REAL PHOTO EDITION
    ========================================== */
 
 const canvas=document.getElementById("gameCanvas");
@@ -110,17 +110,92 @@ let W=0,H=0;
 let running=false;
 let frame=0,score=0,lives=3,level=1,camera=0;
 let worldWidth=3200;
-let voiceEnabled=true;
+let audioEnabled=true;
 let lastVoiceTime=0;
 let lastEvent={};
 let animationId=0;
 
+/* REAL DADA PHOTO */
 const dadaFace=new Image();
 dadaFace.src="FB_IMG_1796314923208.jpg";
 let faceReady=false;
-dadaFace.onload=()=>{faceReady=true};
-dadaFace.onerror=()=>console.log("Dada photo not found");
 
+dadaFace.onload=()=>{
+ faceReady=true;
+ draw();
+};
+dadaFace.onerror=()=>{
+ console.log("Dada photo not found. Check image filename.");
+};
+
+/* AUDIO FILES */
+const audioFiles={
+ fall:"audio/Fall.mp3",
+ rock:"audio/stone.mp3",
+ monster:"audio/monster.mp3",
+ win:"audio/win.mp3",
+ coin:"audio/coin.mp3"
+};
+
+const gameAudio={};
+
+Object.keys(audioFiles).forEach(type=>{
+ const audio=new Audio(audioFiles[type]);
+ audio.preload="auto";
+ audio.volume=1;
+ gameAudio[type]=audio;
+ audio.addEventListener("error",()=>{
+  console.log("Audio file could not load:",audioFiles[type]);
+ });
+});
+
+/* Unlock audio after Start button tap */
+function unlockGameAudio(){
+ Object.values(gameAudio).forEach(audio=>{
+  const oldMuted=audio.muted;
+  audio.muted=true;
+  const p=audio.play();
+
+  if(p){
+   p.then(()=>{
+    audio.pause();
+    audio.currentTime=0;
+    audio.muted=oldMuted;
+   }).catch(()=>{
+    audio.muted=oldMuted;
+   });
+  }else{
+   audio.muted=oldMuted;
+  }
+ });
+}
+
+/* PLAY RECORDED VOICE */
+function playAudio(type){
+ if(!audioEnabled)return;
+
+ const audio=gameAudio[type];
+ if(!audio)return;
+
+ Object.values(gameAudio).forEach(a=>{
+  if(a!==audio){
+   a.pause();
+   a.currentTime=0;
+  }
+ });
+
+ audio.pause();
+ audio.currentTime=0;
+
+ const p=audio.play();
+ if(p){
+  p.catch(error=>{
+   console.log("Audio playback error:",error);
+  });
+ }
+}
+
+/* PLAYER */
 const player={
  x:80,y:100,w:48,h:66,vx:0,vy:0,
  speed:4.5,jumpPower:13,grounded:false,
@@ -131,53 +206,42 @@ const keys={left:false,right:false};
 
 let coins=[],rocks=[],holes=[],monsters=[],platforms=[];
 
+/* DIALOGUE TEXT */
 const dialogues={
  fall:[
  "উফফ! পড়ে গেল রে!","আরে বাবা! মাটিতে পড়ে গেলাম!",
  "ওরে! কেউ আমাকে উঠাও!","আহারে! আবার পড়ে গেলাম!",
  "এই রাস্তা কে বানিয়েছে রে?","আজকে দিনটাই খারাপ!",
- "উফফ! পা পিছলে গেল!","আমার কপালটাই খারাপ!",
- "এভাবে আর কতবার পড়ব!","একটু সাবধানে হাঁটতে হবে!"
+ "উফফ! পা পিছলে গেল!","আমার কপালটাই খারাপ!"
  ],
  rock:[
  "আহারে! পাথর কোথা থেকে এলো?","এই পাথর এখানে কে রাখল?",
  "ওরে বাবা! সামনে পাথর!","পাথর ভাই, একটু সাইড দেন!",
  "এটা কি রাস্তা, নাকি পাথরের বাজার?",
- "আবার পাথর! আমার কী দোষ?",
- "চোখের সামনে পাথরটা দেখলাম না!",
- "রাস্তা দিয়ে যাব, নাকি পাথর গুনব?"
+ "আবার পাথর! আমার কী দোষ?"
  ],
  monster:[
- "ওরে বাবারে! মনস্টার!",
- "এ বাবা! এটা আবার কী!",
- "ওরে! আমাকে বাঁচাও!",
- "মনস্টার দেখে আমার তো অবস্থা খারাপ!",
- "এইটা মানুষ না অন্য কিছু!",
- "আমি কি ভুল জায়গায় চলে এলাম?",
- "ওরে বাবা! সামনে দানব!",
- "দূর হ! আমাকে যেতে দে!"
+ "ওরে বাবারে! মনস্টার!","এ বাবা! এটা আবার কী!",
+ "ওরে! আমাকে বাঁচাও!","মনস্টার দেখে আমার তো অবস্থা খারাপ!",
+ "এইটা মানুষ না অন্য কিছু!"
  ],
  coin:[
  "ওহ! কয়েন পাওয়া গেছে!","এই তো! কিছু একটা লাভ হলো!",
- "কয়েনটা আমার!","আজকে ভাগ্য ভালো!",
- "আরও কয়েন চাই!"
+ "কয়েনটা আমার!","আজকে ভাগ্য ভালো!"
  ],
  win:[
  "ইয়েস! লেভেল শেষ!","দেখলেন! আমি পারি!",
  "চলবে! সামনে আরও অভিযান!",
  "পার্থো দাদা হার মানে না!"
- ],
- hit:[
- "এই যে! আমাকে ধাক্কা দিল!",
- "ওরে বাবা! বাঁচাও!",
- "এত সহজে আমাকে হারানো যাবে না!"
  ]
 };
 
+/* SHOW DIALOGUE + PLAY REAL AUDIO */
 function speakDada(type,force=false){
  const now=Date.now();
- if(!voiceEnabled)return;
- if(!force && now-lastVoiceTime<2200)return;
+
+ if(!audioEnabled)return;
+ if(!force && now-lastVoiceTime<1000)return;
 
  const list=dialogues[type];
  if(!list)return;
@@ -190,58 +254,65 @@ function speakDada(type,force=false){
  box.style.display="block";
 
  clearTimeout(window.dialogueTimer);
- window.dialogueTimer=setTimeout(()=>box.style.display="none",3800);
+ window.dialogueTimer=setTimeout(()=>{
+  box.style.display="none";
+ },3800);
 
- if(!("speechSynthesis" in window))return;
-
- window.speechSynthesis.cancel();
-
- const utter=new SpeechSynthesisUtterance(line);
- utter.lang="bn-BD";
- utter.rate=0.91;
- utter.pitch=1.05;
- utter.volume=1;
-
- const voices=window.speechSynthesis.getVoices();
- const bnVoice=voices.find(v=>v.lang.toLowerCase().startsWith("bn"));
- if(bnVoice)utter.voice=bnVoice;
-
- window.speechSynthesis.speak(utter);
+ playAudio(type);
 }
 
 function toggleVoice(){
- voiceEnabled=!voiceEnabled;
+ audioEnabled=!audioEnabled;
+
  document.getElementById("voiceBtn").textContent=
- voiceEnabled?"🔊 VOICE ON":"🔇 VOICE OFF";
- if(!voiceEnabled && "speechSynthesis" in window){
-  window.speechSynthesis.cancel();
+ audioEnabled?"🔊 AUDIO ON":"🔇 AUDIO OFF";
+
+ if(!audioEnabled){
+  Object.values(gameAudio).forEach(a=>{
+   a.pause();
+   a.currentTime=0;
+  });
+ }else{
+  showMessage("🔊 অডিও চালু হয়েছে!");
  }
 }
 
+/* RESIZE */
 function resizeGame(){
  const r=gameArea.getBoundingClientRect();
- W=r.width;H=r.height;
+ W=r.width;
+ H=r.height;
+
  if(!W||!H)return;
+
  const dpr=Math.min(window.devicePixelRatio||1,2);
  canvas.width=Math.round(W*dpr);
  canvas.height=Math.round(H*dpr);
  ctx.setTransform(dpr,0,0,dpr,0,0);
+
  if(!running)draw();
 }
-window.addEventListener("resize",resizeGame);
-window.addEventListener("orientationchange",()=>setTimeout(resizeGame,350));
 
+window.addEventListener("resize",resizeGame);
+window.addEventListener("orientationchange",()=>{
+ setTimeout(resizeGame,350);
+});
+
+/* LEVEL GENERATION */
 function makeLevel(n){
- coins=[];rocks=[];holes=[];monsters=[];platforms=[];
+ coins=[];
+ rocks=[];
+ holes=[];
+ monsters=[];
+ platforms=[];
+
  worldWidth=3200+n*80;
  const gy=H-75;
 
- // Holes
  for(let i=0;i<5;i++){
   holes.push({x:430+i*530+(n%3)*15,w:85+(n*3)});
  }
 
- // Rocks
  for(let i=0;i<7;i++){
   rocks.push({
    x:260+i*410+(n%2)*25,
@@ -249,7 +320,6 @@ function makeLevel(n){
   });
  }
 
- // Coins
  for(let i=0;i<25;i++){
   coins.push({
    x:190+i*115,
@@ -258,8 +328,8 @@ function makeLevel(n){
   });
  }
 
- // Monsters
  const count=4+Math.min(n,5);
+
  for(let i=0;i<count;i++){
   const mx=650+i*(worldWidth-900)/count;
   monsters.push({
@@ -271,7 +341,8 @@ function makeLevel(n){
 
  player.x=80;
  player.y=gy-player.h;
- player.vx=0;player.vy=0;
+ player.vx=0;
+ player.vy=0;
  player.grounded=true;
  player.attacking=false;
  player.invincible=80;
@@ -284,20 +355,24 @@ function updateHUD(){
  document.getElementById("score").textContent=score;
  document.getElementById("lives").textContent=lives;
  document.getElementById("levelText").textContent="LEVEL "+level+" / 10";
- document.getElementById("monsterCount").textContent=monsters.filter(m=>m.alive).length;
+ document.getElementById("monsterCount").textContent=
+ monsters.filter(m=>m.alive).length;
 }
 
+/* BACKGROUND */
 function drawBackground(){
  const g=ctx.createLinearGradient(0,0,0,H);
  g.addColorStop(0,"#61b9e8");
  g.addColorStop(1,"#d2edff");
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
 
- // Clouds
  ctx.fillStyle="rgba(255,255,255,.85)";
+
  for(let i=0;i<9;i++){
   let x=((i*340-camera*.25)%(W+400)+W+400)%(W+400)-100;
   let y=35+(i%3)*35;
+
   ctx.beginPath();
   ctx.arc(x,y,22,0,Math.PI*2);
   ctx.arc(x+28,y-10,29,0,Math.PI*2);
@@ -305,8 +380,8 @@ function drawBackground(){
   ctx.fill();
  }
 
- // Hills
  ctx.fillStyle="#78bd83";
+
  for(let i=0;i<8;i++){
   let x=i*240-camera*.45;
   ctx.beginPath();
@@ -314,35 +389,38 @@ function drawBackground(){
   ctx.fill();
  }
 
- // Hometown buildings
  for(let i=0;i<9;i++){
   let x=i*390-camera*.68;
+
   ctx.fillStyle=i%2?"#e9bd83":"#e4d3a7";
   ctx.fillRect(x,H-155,95,90);
+
   ctx.fillStyle="#a94e42";
   ctx.beginPath();
   ctx.moveTo(x-8,H-155);
   ctx.lineTo(x+48,H-205);
   ctx.lineTo(x+103,H-155);
   ctx.fill();
+
   ctx.fillStyle="#6b4932";
   ctx.fillRect(x+37,H-115,22,50);
+
   ctx.fillStyle="#a7d9e9";
   ctx.fillRect(x+10,H-140,19,20);
   ctx.fillRect(x+67,H-140,19,20);
  }
 }
 
+/* WORLD */
 function drawWorld(){
  const gy=H-75;
 
- // Ground
  ctx.fillStyle="#4c9b45";
  ctx.fillRect(0,gy,W,H-gy);
+
  ctx.fillStyle="#79502e";
  ctx.fillRect(0,gy+17,W,H-gy);
 
- // Holes
  holes.forEach(h=>{
   ctx.fillStyle="#171321";
   ctx.fillRect(h.x-camera,gy,h.w,110);
@@ -350,91 +428,137 @@ function drawWorld(){
   ctx.fillRect(h.x-camera,gy,h.w,8);
  });
 
- // Rocks
  rocks.forEach(r=>{
   const x=r.x-camera;
+
   ctx.fillStyle="#737b86";
   ctx.beginPath();
   ctx.moveTo(x,r.y+r.h);
   ctx.lineTo(x+7,r.y+12);
   ctx.lineTo(x+25,r.y);
   ctx.lineTo(x+r.w,r.y+r.h);
-  ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#4b515b";ctx.stroke();
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle="#4b515b";
+  ctx.stroke();
  });
 
- // Coins
  coins.forEach(c=>{
   if(c.collected)return;
+
   const x=c.x-camera;
   ctx.fillStyle="#ffdc3d";
-  ctx.beginPath();ctx.arc(x,c.y,10,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#bd8416";ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle="#fff1a4";ctx.fillRect(x-2,c.y-6,3,12);
+  ctx.beginPath();
+  ctx.arc(x,c.y,10,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="#bd8416";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  ctx.fillStyle="#fff1a4";
+  ctx.fillRect(x-2,c.y-6,3,12);
  });
 
- // Monsters
  monsters.forEach(m=>{
   if(!m.alive)return;
+
   const x=m.x-camera;
+
   ctx.fillStyle="#8039a4";
-  ctx.beginPath();ctx.arc(x+22,m.y+21,22,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x+22,m.y+21,22,0,Math.PI*2);
+  ctx.fill();
+
   ctx.fillStyle="white";
   ctx.fillRect(x+9,m.y+12,9,10);
   ctx.fillRect(x+27,m.y+12,9,10);
+
   ctx.fillStyle="#171321";
   ctx.fillRect(x+12,m.y+15,4,5);
   ctx.fillRect(x+30,m.y+15,4,5);
+
   ctx.fillStyle="#ffaaaa";
   ctx.fillRect(x+16,m.y+31,13,4);
  });
 }
 
+/* REAL PHOTO FACE */
 function drawPlayer(){
- const x=player.x-camera,y=player.y;
+ const x=player.x-camera;
+ const y=player.y;
+
  ctx.save();
 
- if(player.invincible>0 && frame%8<4)ctx.globalAlpha=.45;
+ if(player.invincible>0&&frame%8<4){
+  ctx.globalAlpha=.45;
+ }
 
- // Body and clothes
+ /* BODY */
  ctx.fillStyle="#253b83";
  ctx.fillRect(x+8,y+28,32,35);
+
  ctx.fillStyle="#d8b34d";
  ctx.fillRect(x+8,y+27,32,5);
 
- // Dada's real photo face
+ /* PHOTO CROPPING */
  if(faceReady){
   ctx.save();
+
   ctx.beginPath();
-  ctx.arc(x+24,y+16,18,0,Math.PI*2);
+  ctx.arc(x+24,y+15,22,0,Math.PI*2);
   ctx.clip();
-  ctx.drawImage(dadaFace,x+6,y-2,36,36);
+
+  const iw=dadaFace.naturalWidth;
+  const ih=dadaFace.naturalHeight;
+
+  const side=Math.min(iw,ih);
+  const sx=(iw-side)/2;
+  const sy=(ih-side)*0.25;
+
+  ctx.drawImage(
+   dadaFace,
+   sx,sy,side,side,
+   x+2,y-7,44,44
+  );
+
   ctx.restore();
  }else{
   ctx.fillStyle="#d99b72";
-  ctx.beginPath();ctx.arc(x+24,y+16,17,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#252020";ctx.fillRect(x+8,y-2,32,9);
-  ctx.fillStyle="#111";ctx.fillRect(x+17,y+13,4,4);ctx.fillRect(x+29,y+13,4,4);
+  ctx.beginPath();
+  ctx.arc(x+24,y+16,17,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#252020";
+  ctx.fillRect(x+8,y-2,32,9);
+
+  ctx.fillStyle="#111";
+  ctx.fillRect(x+17,y+13,4,4);
+  ctx.fillRect(x+29,y+13,4,4);
  }
 
- // Legs
+ /* LEGS */
  ctx.fillStyle="#17172b";
  ctx.fillRect(x+10,y+59,12,9);
  ctx.fillRect(x+28,y+59,12,9);
 
- // Attack effect
+ /* ATTACK */
  if(player.attacking){
   ctx.fillStyle="#ffe16b";
   ctx.fillRect(x+42,y+29,33,8);
+
   ctx.fillStyle="#fff";
   ctx.font="20px Arial";
   ctx.fillText("✦",x+62,y+24);
  }
+
  ctx.restore();
 }
 
 function draw(){
  if(!W||!H)return;
+
  ctx.clearRect(0,0,W,H);
  drawBackground();
  drawWorld();
@@ -442,23 +566,32 @@ function draw(){
 }
 
 function boxHit(a,b){
- return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ return a.x<b.x+b.w&&
+ a.x+a.w>b.x&&
+ a.y<b.y+b.h&&
+ a.y+a.h>b.y;
 }
 
 function showMessage(text){
  const box=document.getElementById("dialogue");
  box.textContent=text;
  box.style.display="block";
+
  clearTimeout(window.dialogueTimer);
- window.dialogueTimer=setTimeout(()=>box.style.display="none",2600);
+ window.dialogueTimer=setTimeout(()=>{
+  box.style.display="none";
+ },2600);
 }
 
+/* LIFE LOSS */
 function loseLife(type="fall"){
  if(player.invincible>0)return;
+
  lives--;
  player.invincible=100;
  player.vy=-7;
  player.x=Math.max(40,player.x-65);
+
  updateHUD();
  speakDada(type,true);
 
@@ -468,15 +601,18 @@ function loseLife(type="fall"){
  }
 }
 
+/* GAME UPDATE */
 function update(){
  if(!running)return;
- frame++;
 
+ frame++;
  const gy=H-75;
 
  player.vx=0;
+
  if(keys.left)player.vx=-player.speed;
  if(keys.right)player.vx=player.speed;
+
  player.x+=player.vx;
  player.x=Math.max(0,Math.min(worldWidth-player.w,player.x));
 
@@ -497,12 +633,13 @@ function update(){
   loseLife("fall");
  }
 
- // Rock collision
+ /* ROCK COLLISION */
  rocks.forEach((r,i)=>{
   if(boxHit(player,r)&&player.invincible<=0){
    player.x-=player.vx*2;
    player.vy=-5;
    player.invincible=90;
+
    if(lastEvent["rock"+i]!==level){
     lastEvent["rock"+i]=level;
     speakDada("rock",true);
@@ -510,52 +647,69 @@ function update(){
   }
  });
 
- // Coins
+ /* COINS */
  coins.forEach(c=>{
   if(c.collected)return;
-  const coinBox={x:c.x-10,y:c.y-10,w:20,h:20};
+
+  const coinBox={
+   x:c.x-10,
+   y:c.y-10,
+   w:20,
+   h:20
+  };
+
   if(boxHit(player,coinBox)){
    c.collected=true;
    score+=10;
    updateHUD();
-   if(score%50===0)speakDada("coin");
+   speakDada("coin",true);
   }
  });
 
- // Monsters
+ /* MONSTERS */
  monsters.forEach((m,i)=>{
   if(!m.alive)return;
+
   m.x+=m.dir*m.speed;
-  if(Math.abs(m.x-m.startX)>75)m.dir*=-1;
+
+  if(Math.abs(m.x-m.startX)>75){
+   m.dir*=-1;
+  }
 
   if(boxHit(player,m)){
    if(player.attacking){
     m.alive=false;
     score+=25;
     updateHUD();
-    speakDada("win");
+    speakDada("win",true);
    }else if(player.invincible<=0){
     loseLife("monster");
    }
   }
 
-  // Nearby monster warning
-  const distance=Math.abs((player.x+player.w/2)-(m.x+m.w/2));
-  if(distance<95&&distance>40&&lastEvent["warning"+i]!==frame){
-   if(frame%180===0){
-    lastEvent["warning"+i]=frame;
-    speakDada("monster");
-   }
+  const distance=Math.abs(
+   (player.x+player.w/2)-(m.x+m.w/2)
+  );
+
+  if(distance<95&&distance>40&&frame%180===0){
+   speakDada("monster");
   }
  });
 
  if(player.invincible>0)player.invincible--;
+
  if(player.attackTimer>0){
   player.attackTimer--;
-  if(player.attackTimer===0)player.attacking=false;
+
+  if(player.attackTimer===0){
+   player.attacking=false;
+  }
  }
 
- camera=Math.max(0,Math.min(worldWidth-W,player.x-W*.34));
+ camera=Math.max(
+  0,
+  Math.min(worldWidth-W,player.x-W*.34)
+ );
 
  if(player.x>=worldWidth-player.w-30){
   finishLevel();
@@ -564,8 +718,10 @@ function update(){
  draw();
 }
 
+/* GAME LOOP */
 function gameLoop(){
  if(!running)return;
+
  update();
  animationId=requestAnimationFrame(gameLoop);
 }
@@ -579,27 +735,38 @@ function jump(){
 
 function attack(){
  if(!running)return;
+
  player.attacking=true;
  player.attackTimer=22;
 }
 
+/* LEVEL FINISH */
 function finishLevel(){
  if(!running)return;
+
  running=false;
  cancelAnimationFrame(animationId);
 
+ speakDada("win",true);
+
  if(level>=10){
-  speakDada("win",true);
-  showEnd("🏆 YOU ARE THE CHAMPION!","পার্থো দাদা ১০টি লেভেল জয় করেছেন!");
+  showEnd(
+   "🏆 YOU ARE THE CHAMPION!",
+   "পার্থো দাদা ১০টি লেভেল জয় করেছেন!"
+  );
  }else{
-  speakDada("win",true);
-  showEnd("🎉 LEVEL COMPLETE!","দারুণ খেলেছেন! পরের লেভেলের জন্য প্রস্তুত?");
+  showEnd(
+   "🎉 LEVEL COMPLETE!",
+   "দারুণ খেলেছেন! পরের লেভেলের জন্য প্রস্তুত?"
+  );
  }
 }
 
 function showEnd(title,description){
  const menu=document.getElementById("menu");
+
  menu.style.display="flex";
+
  menu.innerHTML=`
   <div class="menuCard">
    <h1>${title}</h1>
@@ -613,22 +780,31 @@ function showEnd(title,description){
 
 function continueGame(){
  if(level>=10||lives<=0){
-  score=0;lives=3;level=1;
- }
- else if(level<10){
+  score=0;
+  lives=3;
+  level=1;
+ }else if(level<10){
   level++;
  }
 
+ lastEvent={};
+
  updateHUD();
  makeLevel(level);
+
  document.getElementById("menu").style.display="none";
+
  running=true;
  cancelAnimationFrame(animationId);
  animationId=requestAnimationFrame(gameLoop);
 }
 
+/* START GAME */
 async function startGame(){
  const screen=document.getElementById("gameScreen");
+
+ /* Audio unlock starts directly from the button tap */
+ unlockGameAudio();
 
  try{
   if(!document.fullscreenElement&&screen.requestFullscreen){
@@ -646,35 +822,41 @@ async function startGame(){
   console.log("Landscape lock unavailable",e);
  }
 
- if("speechSynthesis" in window){
-  window.speechSynthesis.getVoices();
- }
-
  resizeGame();
- score=0;lives=3;level=1;
+
+ score=0;
+ lives=3;
+ level=1;
  lastEvent={};
+
  updateHUD();
  makeLevel(level);
+
  document.getElementById("menu").style.display="none";
+
  running=true;
- speakDada("win",true);
+
  cancelAnimationFrame(animationId);
  animationId=requestAnimationFrame(gameLoop);
 }
 
-// Touch controls
+/* TOUCH CONTROLS */
 function bindHold(id,key){
  const btn=document.getElementById(id);
+
  btn.addEventListener("pointerdown",e=>{
   e.preventDefault();
+
   keys[key]=true;
   btn.classList.add("active");
   btn.setPointerCapture(e.pointerId);
  });
+
  const release=()=>{
   keys[key]=false;
   btn.classList.remove("active");
  };
+
  btn.addEventListener("pointerup",release);
  btn.addEventListener("pointercancel",release);
  btn.addEventListener("lostpointercapture",release);
@@ -684,29 +866,37 @@ bindHold("leftBtn","left");
 bindHold("rightBtn","right");
 
 document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
-});
-document.getElementById("attackBtn").addEventListener("pointerdown",e=>{
- e.preventDefault();attack();
+ e.preventDefault();
+ jump();
 });
 
-// Keyboard controls
+document.getElementById("attackBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ attack();
+});
+
+/* KEYBOARD */
 window.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
  if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
  if(e.key==="ArrowUp"||e.key===" ")jump();
  if(e.key==="x")attack();
 });
+
 window.addEventListener("keyup",e=>{
  if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
  if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
 });
 
-document.addEventListener("fullscreenchange",()=>setTimeout(resizeGame,200));
+document.addEventListener("fullscreenchange",()=>{
+ setTimeout(resizeGame,200);
+});
 
+/* INITIALIZE */
 resizeGame();
 makeLevel(1);
 draw();
+
 </script>
 </body>
-  </html>
+ </html>
