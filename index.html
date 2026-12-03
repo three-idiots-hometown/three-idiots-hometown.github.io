@@ -268,7 +268,60 @@
 </div>
 <script src="./script.js"></script>
  <script type="module" src="./firebase-members.js"></script>
+<style>
+  #anthemToggle {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 99999;
+    background: #171717;
+    color: white;
+    border: 1px solid #777;
+    border-radius: 25px;
+    padding: 10px 15px;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 3px 12px #0005;
+  }
+</style>
 
+<audio id="groupAnthem" src="anthem.mp3" loop preload="auto"></audio>
+
+<button id="anthemToggle" type="button">
+  🔊 Anthem ON
+</button>
+
+<script>
+(() => {
+  const audio = document.getElementById("groupAnthem");
+  const button = document.getElementById("anthemToggle");
+  let isOn = true;
+
+  async function startAnthem() {
+    if (!isOn) return;
+
+    try {
+      await audio.play();
+      button.textContent = "🔊 Anthem ON";
+    } catch (error) {
+      button.textContent = "▶ Tap to start";
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    if (isOn) {
+      isOn = false;
+      audio.pause();
+      button.textContent = "🔇 Anthem OFF";
+    } else {
+      isOn = true;
+      await startAnthem();
+    }
+  });
+
+  startAnthem();
+})();
+  </script>
   </body>
   
 </html>
