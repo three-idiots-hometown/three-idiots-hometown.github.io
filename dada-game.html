@@ -1,1 +1,894 @@
 
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#100b20">
+<title>Dada's World - Three Idiots Hometown</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#100b20;
+  font-family:Arial,sans-serif;
+  touch-action:none;
+}
+
+#gameScreen{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  background:#17102b;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+#rotateScreen{
+  position:absolute;
+  inset:0;
+  z-index:100;
+  background:linear-gradient(145deg,#100b20,#30204b);
+  color:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+}
+
+.rotate-icon{
+  font-size:65px;
+  margin-bottom:20px;
+  animation:rotatePhone 2s infinite ease-in-out;
+}
+
+@keyframes rotatePhone{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(90deg)}
+}
+
+#rotateScreen h1{
+  color:#f5c95d;
+  font-size:clamp(22px,5vw,36px);
+  margin-bottom:12px;
+}
+
+#rotateScreen p{
+  font-size:clamp(14px,2.5vw,20px);
+  line-height:1.6;
+}
+
+#landscapeContent{
+  display:none;
+  width:100%;
+  height:100%;
+  flex-direction:column;
+}
+
+#topBar{
+  min-height:42px;
+  background:#211735;
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:5px 14px;
+  border-bottom:1px solid #bd963e;
+  font-size:clamp(12px,2vw,17px);
+}
+
+#gameTitle{
+  color:#f5c95d;
+  font-weight:bold;
+}
+
+#gameArea{
+  position:relative;
+  flex:1;
+  min-height:0;
+  width:100%;
+  overflow:hidden;
+  background:#83c9e9;
+}
+
+#gameCanvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+#menu{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  background:rgba(13,8,26,.83);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:white;
+  padding:15px;
+}
+
+.menu-card{
+  width:min(500px,90%);
+  background:#24183b;
+  border:2px solid #d5aa4a;
+  border-radius:20px;
+  padding:clamp(15px,3vw,28px);
+  box-shadow:0 0 30px #0008;
+}
+
+.menu-card h1{
+  color:#f5c95d;
+  font-size:clamp(23px,4vw,38px);
+  margin-bottom:8px;
+}
+
+.menu-card p{
+  font-size:clamp(12px,2vw,17px);
+  line-height:1.5;
+  margin:7px 0 15px;
+}
+
+.game-btn{
+  background:linear-gradient(135deg,#f6d16d,#bd8730);
+  color:#20152e;
+  border:0;
+  border-radius:12px;
+  padding:13px 30px;
+  font-size:clamp(16px,2.5vw,21px);
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#controls{
+  height:clamp(85px,20vh,145px);
+  background:#171025;
+  border-top:2px solid #b58c3b;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px clamp(12px,4vw,45px);
+  gap:15px;
+  user-select:none;
+}
+
+.control-group{
+  display:flex;
+  align-items:center;
+  gap:clamp(8px,2vw,20px);
+}
+
+.control-btn{
+  width:clamp(58px,10vw,95px);
+  height:clamp(58px,10vw,95px);
+  border-radius:20px;
+  border:2px solid #d5ae58;
+  background:linear-gradient(145deg,#40305e,#241936);
+  color:white;
+  font-size:clamp(23px,4vw,36px);
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 5px 0 #120c1e;
+  touch-action:none;
+}
+
+.control-btn:active,
+.control-btn.active{
+  transform:translateY(4px);
+  background:#a8792d;
+  box-shadow:0 1px 0 #120c1e;
+}
+
+#jumpBtn{
+  background:linear-gradient(145deg,#b58b3e,#74501e);
+}
+
+#attackBtn{
+  background:linear-gradient(145deg,#a94444,#642626);
+}
+
+#status{
+  position:absolute;
+  top:10px;
+  left:10px;
+  z-index:2;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  pointer-events:none;
+}
+
+.status-item{
+  background:#1b1429dd;
+  color:white;
+  padding:7px 12px;
+  border:1px solid #d0a44c;
+  border-radius:10px;
+  font-size:clamp(11px,1.8vw,15px);
+}
+
+#message{
+  position:absolute;
+  left:50%;
+  top:23%;
+  transform:translateX(-50%);
+  z-index:3;
+  background:#1b1429e8;
+  color:#ffe08a;
+  padding:10px 20px;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:clamp(14px,2.5vw,23px);
+  text-align:center;
+  display:none;
+  max-width:90%;
+}
+
+@media (orientation:portrait){
+  #rotateScreen{display:flex!important}
+  #landscapeContent{display:none!important}
+}
+
+@media (orientation:landscape){
+  #rotateScreen{display:none!important}
+  #landscapeContent{display:flex!important}
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameScreen">
+
+  <div id="rotateScreen">
+    <div class="rotate-icon">📱</div>
+    <h1>আপনার ফোনটি ঘুরান!</h1>
+    <p>
+      DADA'S WORLD খেলতে হলে<br>
+      ফোনটি Landscape Mode-এ নিন।<br><br>
+      তারপর গেমের Start বাটনে চাপ দিন।
+    </p>
+  </div>
+
+  <div id="landscapeContent">
+
+    <div id="topBar">
+      <div id="gameTitle">🏆 DADA'S WORLD</div>
+      <div>THREE IDIOTS HOMETOWN</div>
+      <div id="levelText">LEVEL 1</div>
+    </div>
+
+    <div id="gameArea">
+
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="status">
+        <div class="status-item">⭐ <span id="score">0</span></div>
+        <div class="status-item">❤️ <span id="lives">3</span></div>
+        <div class="status-item">LEVEL <span id="level">1</span></div>
+      </div>
+
+      <div id="message"></div>
+
+      <div id="menu">
+        <div class="menu-card">
+          <h1>😂 DADA'S WORLD</h1>
+          <p>
+            পার্থো দাদার মজার অভিযান!<br>
+            বাধা পার হন, কয়েন সংগ্রহ করুন,<br>
+            মনস্টার থেকে বাঁচুন!
+          </p>
+          <p>📱 আপনার ফোন Landscape করা আছে তো?</p>
+          <button class="game-btn" onclick="startGame()">
+            ▶ START GAME
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="controls">
+
+      <div class="control-group">
+        <button class="control-btn" id="leftBtn">◀</button>
+        <button class="control-btn" id="rightBtn">▶</button>
+      </div>
+
+      <div class="control-group">
+        <button class="control-btn" id="attackBtn">⚔</button>
+        <button class="control-btn" id="jumpBtn">⬆</button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+const gameArea=document.getElementById("gameArea");
+
+let W=0,H=0;
+let running=false;
+let score=0;
+let lives=3;
+let level=1;
+let camera=0;
+let frame=0;
+
+const WORLD=3000;
+const gravity=0.65;
+
+let player={
+  x:80,y:100,w:48,h:65,
+  vx:0,vy:0,
+  speed:4.5,
+  jumpPower:13,
+  grounded:false,
+  attacking:false,
+  invincible:0
+};
+
+let keys={
+  left:false,
+  right:false
+};
+
+let platforms=[];
+let coins=[];
+let monsters=[];
+let rocks=[];
+let holes=[];
+
+function resizeGame(){
+  const rect=gameArea.getBoundingClientRect();
+  W=rect.width;
+  H=rect.height;
+
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+
+  canvas.width=Math.floor(W*dpr);
+  canvas.height=Math.floor(H*dpr);
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  if(!running) draw();
+}
+
+window.addEventListener("resize",resizeGame);
+window.addEventListener("orientationchange",()=>{
+  setTimeout(resizeGame,300);
+});
+
+function createLevel(){
+  platforms=[];
+  coins=[];
+  monsters=[];
+  rocks=[];
+  holes=[];
+
+  const groundY=H-75;
+
+  platforms.push({x:0,y:groundY,w:WORLD,h:100});
+
+  holes=[
+    {x:450,w:100},
+    {x:950,w:120},
+    {x:1550,w:130},
+    {x:2200,w:120}
+  ];
+
+  rocks=[
+    {x:300,y:groundY-40,w:45,h:40},
+    {x:750,y:groundY-45,w:50,h:45},
+    {x:1350,y:groundY-40,w:45,h:40},
+    {x:1950,y:groundY-45,w:50,h:45}
+  ];
+
+  for(let i=0;i<18;i++){
+    coins.push({
+      x:220+i*145,
+      y:groundY-110-(i%3)*25,
+      collected:false
+    });
+  }
+
+  for(let i=0;i<7;i++){
+    monsters.push({
+      x:600+i*370,
+      y:groundY-48,
+      w:43,
+      h:43,
+      alive:true,
+      dir:i%2?1:-1,
+      startX:600+i*370
+    });
+  }
+
+  player.x=80;
+  player.y=groundY-100;
+  player.vx=0;
+  player.vy=0;
+  player.grounded=false;
+  camera=0;
+}
+
+function drawBackground(){
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#64b6e5");
+  sky.addColorStop(1,"#d0edff");
+
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,H);
+
+  // Clouds
+  ctx.fillStyle="rgba(255,255,255,.8)";
+
+  for(let i=0;i<8;i++){
+    let x=((i*360-camera*.3)%(W+400)+W+400)%(W+400)-100;
+    let y=45+(i%3)*35;
+
+    ctx.beginPath();
+    ctx.arc(x,y,24,0,Math.PI*2);
+    ctx.arc(x+28,y-10,30,0,Math.PI*2);
+    ctx.arc(x+58,y,22,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Distant hills
+  ctx.fillStyle="#6cbd82";
+
+  for(let i=0;i<7;i++){
+    let x=i*250-camera*.5;
+
+    ctx.beginPath();
+    ctx.arc(x,H-65,150,Math.PI,0);
+    ctx.fill();
+  }
+
+  // Trees
+  for(let i=0;i<12;i++){
+    let x=i*300-camera*.75;
+
+    ctx.fillStyle="#70472e";
+    ctx.fillRect(x,H-145,18,80);
+
+    ctx.fillStyle="#247b42";
+    ctx.beginPath();
+    ctx.arc(x+8,H-155,45,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawPlayer(){
+  const x=player.x-camera;
+  const y=player.y;
+
+  ctx.save();
+
+  if(player.invincible>0 && frame%8<4){
+    ctx.globalAlpha=.4;
+  }
+
+  // Character body
+  ctx.fillStyle="#253b83";
+  ctx.fillRect(x+9,y+24,30,39);
+
+  // Face
+  ctx.fillStyle="#d99b72";
+  ctx.beginPath();
+  ctx.arc(x+24,y+15,17,0,Math.PI*2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle="#242020";
+  ctx.fillRect(x+8,y-2,32,9);
+
+  // Eyes
+  ctx.fillStyle="#111";
+  ctx.fillRect(x+17,y+12,4,4);
+  ctx.fillRect(x+29,y+12,4,4);
+
+  // Legs
+  ctx.fillStyle="#17172b";
+  ctx.fillRect(x+11,y+59,11,9);
+  ctx.fillRect(x+28,y+59,11,9);
+
+  // Attack indicator
+  if(player.attacking){
+    ctx.fillStyle="#ffe16b";
+    ctx.fillRect(x+45,y+30,28,7);
+  }
+
+  ctx.restore();
+}
+
+function drawObjects(){
+  const groundY=H-75;
+
+  // Ground
+  ctx.fillStyle="#4d9b45";
+  ctx.fillRect(0,groundY,W,H-groundY);
+
+  ctx.fillStyle="#79502e";
+  ctx.fillRect(0,groundY+15,W,H-groundY);
+
+  // Holes
+  holes.forEach(h=>{
+    ctx.fillStyle="#171321";
+    ctx.fillRect(h.x-camera,groundY,h.w,100);
+  });
+
+  // Rocks
+  rocks.forEach(r=>{
+    ctx.fillStyle="#747b85";
+    ctx.beginPath();
+    ctx.moveTo(r.x-camera,r.y+r.h);
+    ctx.lineTo(r.x-camera+10,r.y+10);
+    ctx.lineTo(r.x-camera+30,r.y);
+    ctx.lineTo(r.x-camera+r.w,r.y+r.h);
+    ctx.fill();
+  });
+
+  // Coins
+  coins.forEach(c=>{
+    if(c.collected)return;
+
+    ctx.fillStyle="#ffdc3d";
+    ctx.beginPath();
+    ctx.arc(c.x-camera,c.y,11,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle="#b57a14";
+    ctx.lineWidth=3;
+    ctx.stroke();
+  });
+
+  // Monsters
+  monsters.forEach(m=>{
+    if(!m.alive)return;
+
+    const x=m.x-camera;
+
+    ctx.fillStyle="#8139a4";
+    ctx.beginPath();
+    ctx.arc(x+m.w/2,m.y+20,22,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="white";
+    ctx.fillRect(x+9,m.y+12,8,9);
+    ctx.fillRect(x+27,m.y+12,8,9);
+
+    ctx.fillStyle="#171321";
+    ctx.fillRect(x+12,m.y+15,4,5);
+    ctx.fillRect(x+30,m.y+15,4,5);
+  });
+}
+
+function draw(){
+  if(!W||!H)return;
+
+  ctx.clearRect(0,0,W,H);
+
+  drawBackground();
+  drawObjects();
+  drawPlayer();
+}
+
+function collision(a,b){
+  return a.x<b.x+b.w &&
+         a.x+a.w>b.x &&
+         a.y<b.y+b.h &&
+         a.y+a.h>b.y;
+}
+
+function update(){
+  if(!running)return;
+
+  frame++;
+
+  const groundY=H-75;
+
+  player.vx=0;
+
+  if(keys.left)player.vx=-player.speed;
+  if(keys.right)player.vx=player.speed;
+
+  player.x+=player.vx;
+
+  if(player.x<0)player.x=0;
+  if(player.x>WORLD-player.w)player.x=WORLD-player.w;
+
+  player.vy+=gravity;
+  player.y+=player.vy;
+
+  player.grounded=false;
+
+  const center=player.x+player.w/2;
+
+  let overHole=holes.some(h=>center>h.x&&center<h.x+h.w);
+
+  if(!overHole && player.y+player.h>=groundY){
+    player.y=groundY-player.h;
+    player.vy=0;
+    player.grounded=true;
+  }
+
+  if(player.y>H+150){
+    loseLife();
+  }
+
+  // Rock collision
+  rocks.forEach(r=>{
+    if(collision(player,r)&&player.invincible<=0){
+      player.x-=player.vx*2;
+      player.vy=-5;
+      player.invincible=70;
+      showMessage("আহারে! পাথর কোথা থেকে এলো?");
+    }
+  });
+
+  // Coin collision
+  coins.forEach(c=>{
+    if(!c.collected){
+      const coinBox={x:c.x-10,y:c.y-10,w:20,h:20};
+
+      if(collision(player,coinBox)){
+        c.collected=true;
+        score+=10;
+        document.getElementById("score").textContent=score;
+      }
+    }
+  });
+
+  // Monster movement
+  monsters.forEach(m=>{
+    if(!m.alive)return;
+
+    m.x+=m.dir*1.2;
+
+    if(Math.abs(m.x-m.startX)>65){
+      m.dir*=-1;
+    }
+
+    if(collision(player,m)){
+      if(player.attacking){
+        m.alive=false;
+        score+=25;
+        document.getElementById("score").textContent=score;
+      }else if(player.invincible<=0){
+        loseLife();
+      }
+    }
+  });
+
+  if(player.invincible>0)player.invincible--;
+  if(player.attacking && frame%12===0)player.attacking=false;
+
+  camera=player.x-W*.35;
+  camera=Math.max(0,Math.min(WORLD-W,camera));
+
+  if(player.x>WORLD-150){
+    finishLevel();
+  }
+
+  draw();
+}
+
+function gameLoop(){
+  update();
+  if(running)requestAnimationFrame(gameLoop);
+}
+
+function showMessage(text){
+  const box=document.getElementById("message");
+  box.textContent=text;
+  box.style.display="block";
+
+  clearTimeout(window.messageTimer);
+
+  window.messageTimer=setTimeout(()=>{
+    box.style.display="none";
+  },1300);
+}
+
+function loseLife(){
+  if(player.invincible>0)return;
+
+  lives--;
+  document.getElementById("lives").textContent=lives;
+
+  player.invincible=100;
+  player.vy=-7;
+
+  if(lives<=0){
+    running=false;
+    showEnd("GAME OVER","আবার চেষ্টা করুন!");
+  }else{
+    showMessage("উফফ! পড়ে গেল রে!");
+  }
+}
+
+function finishLevel(){
+  running=false;
+  level++;
+
+  if(level>10){
+    showEnd("YOU WIN!","পার্থো দাদা সব লেভেল শেষ করেছেন!");
+    return;
+  }
+
+  document.getElementById("level").textContent=level;
+  document.getElementById("levelText").textContent="LEVEL "+level;
+
+  showEnd("LEVEL COMPLETE","পরের লেভেলে যেতে প্রস্তুত?");
+}
+
+function showEnd(title,description){
+  const menu=document.getElementById("menu");
+
+  menu.style.display="flex";
+
+  menu.innerHTML=`
+    <div class="menu-card">
+      <h1>${title}</h1>
+      <p>${description}</p>
+      <button class="game-btn" onclick="continueGame()">
+        ▶ CONTINUE
+      </button>
+    </div>
+  `;
+}
+
+function continueGame(){
+  document.getElementById("menu").style.display="none";
+
+  if(lives<=0){
+    lives=3;
+    score=0;
+    level=1;
+
+    document.getElementById("score").textContent=score;
+    document.getElementById("lives").textContent=lives;
+    document.getElementById("level").textContent=level;
+    document.getElementById("levelText").textContent="LEVEL 1";
+  }
+
+  createLevel();
+  running=true;
+  requestAnimationFrame(gameLoop);
+}
+
+async function startGame(){
+  const screen=document.getElementById("gameScreen");
+
+  // Fullscreen must be requested after the player's tap
+  try{
+    if(!document.fullscreenElement && screen.requestFullscreen){
+      await screen.requestFullscreen();
+    }
+  }catch(e){
+    console.log("Fullscreen not supported:",e);
+  }
+
+  // Try locking landscape orientation
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      await screen.orientation.lock("landscape");
+    }
+  }catch(e){
+    console.log("Orientation lock unavailable:",e);
+  }
+
+  resizeGame();
+
+  document.getElementById("menu").style.display="none";
+
+  score=0;
+  lives=3;
+  level=1;
+
+  document.getElementById("score").textContent=score;
+  document.getElementById("lives").textContent=lives;
+  document.getElementById("level").textContent=level;
+  document.getElementById("levelText").textContent="LEVEL 1";
+
+  createLevel();
+
+  running=true;
+  requestAnimationFrame(gameLoop);
+}
+
+function jump(){
+  if(running&&player.grounded){
+    player.vy=-player.jumpPower;
+    player.grounded=false;
+  }
+}
+
+function attack(){
+  if(running){
+    player.attacking=true;
+    setTimeout(()=>player.attacking=false,250);
+  }
+}
+
+// Mobile touch controls
+function bindHold(id,key){
+  const btn=document.getElementById(id);
+
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[key]=true;
+    btn.classList.add("active");
+    btn.setPointerCapture(e.pointerId);
+  });
+
+  const release=e=>{
+    keys[key]=false;
+    btn.classList.remove("active");
+  };
+
+  btn.addEventListener("pointerup",release);
+  btn.addEventListener("pointercancel",release);
+  btn.addEventListener("lostpointercapture",release);
+}
+
+bindHold("leftBtn","left");
+bindHold("rightBtn","right");
+
+document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  jump();
+});
+
+document.getElementById("attackBtn").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  attack();
+});
+
+// Keyboard support
+window.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+  if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+  if(e.key==="ArrowUp"||e.key===" " )jump();
+  if(e.key==="x")attack();
+});
+
+window.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+  if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+});
+
+// Exit fullscreen cleanup
+document.addEventListener("fullscreenchange",()=>{
+  setTimeout(resizeGame,200);
+});
+
+resizeGame();
+createLevel();
+draw();
+</script>
+
+</body>
+</html>
