@@ -765,5 +765,4 @@ if (gopalInput) {
 
 console.log("GOPAL AI - SMART FUNNY SYSTEM READY 🤖");
 
-
 window.people = people; 
