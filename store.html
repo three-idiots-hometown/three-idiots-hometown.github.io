@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -135,7 +134,6 @@ nav{gap:14px}
 
 </main>
 
-<!-- Payment Popup -->
 <div id="paymentPopup">
 <div class="popup">
 
@@ -151,21 +149,17 @@ nav{gap:14px}
 
 <div id="paymentDetails">
 
-<p class="note">Demo Payment — Advance ৳৩০০</p>
+<p class="note">Advance Payment — ৳৩০০</p>
 
-<p style="margin-top:15px">নম্বর:</p>
+<p style="margin-top:15px">Payment Number:</p>
 <div class="payment-number">01975480033</div>
 
 <button class="secondary" style="margin:0" onclick="copyNumber()">Copy Number</button>
 
-<p class="note" style="margin:15px 0">
-এটি একটি Demo Payment Screen। কোনো বাস্তব টাকা পাঠানোর প্রয়োজন নেই।
-</p>
+<label for="transactionId">Transaction ID লিখুন</label>
+<input id="transactionId" maxlength="11" placeholder="Enter Transaction ID">
 
-<label for="transactionId">Demo Transaction ID লিখুন</label>
-<input id="transactionId" maxlength="11" placeholder="Enter 11-character Demo ID">
-
-<p class="note">ডেমো হিসেবে ইংরেজি অক্ষর ও সংখ্যা মিলিয়ে ১১টি অক্ষর লিখুন।</p>
+<p class="note">অর্ডার নিশ্চিত করতে Transaction ID প্রদান করুন।</p>
 
 <button style="width:100%;margin:15px 0 0" onclick="confirmDemoOrder()">Confirm Order</button>
 
@@ -178,7 +172,6 @@ nav{gap:14px}
 </div>
 </div>
 
-<!-- Success Popup -->
 <div id="successPopup">
 <div class="popup">
 <h2>🎉 Order Confirmed!</h2>
@@ -331,15 +324,11 @@ function confirmDemoOrder(){
 const trx=document.getElementById("transactionId").value.trim();
 
 if(!/^[A-Za-z0-9]{11}$/.test(trx)){
-alert("Demo Transaction ID অবশ্যই ১১টি ইংরেজি অক্ষর বা সংখ্যা হতে হবে।");
+alert("Please enter a valid 11-character Transaction ID.");
 return;
 }
 
-showSuccess(
-"Demo Transaction ID: "+trx+
-"<br>Payment Method: "+selectedMethod+
-"<br><br>Demo order confirmed successfully!"
-);
+alert("Transaction ID received. Please verify the payment before confirming the order.");
 }
 
 function showSuccess(paymentInfo){
@@ -358,8 +347,7 @@ details+
 "<br>Product Total: "+money(total)+
 "<br>Advance: "+money(advance)+
 "<br>Cash on Delivery: "+money(cod)+
-"<br>"+paymentInfo+
-"<br><br><b>This is a Demo Order Confirmation.</b>";
+"<br>"+paymentInfo;
 
 document.getElementById("paymentPopup").style.display="none";
 document.getElementById("successPopup").style.display="flex";
@@ -383,4 +371,4 @@ renderCart();
 
 </script>
 </body>
-</html>
+  </html>
