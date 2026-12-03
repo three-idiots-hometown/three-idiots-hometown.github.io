@@ -271,4 +271,6 @@ gopalInput.addEventListener("keydown", (event) => {
   }
 });
 
+console.log("GOPAL AI LOADED");
+
 
