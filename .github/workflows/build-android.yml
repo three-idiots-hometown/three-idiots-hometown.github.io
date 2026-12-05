@@ -191,10 +191,12 @@ jobs:
           }
           EOF
 
-      - name: Build APK
+      - name: Accept licenses and Build APK
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           gradle --no-daemon assembleDebug
+          
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
