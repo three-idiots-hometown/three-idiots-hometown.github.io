@@ -115,7 +115,7 @@ jobs:
           <resources>
               <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
                   <item name="android:fontFamily">sans</item>
-                  <item name="android:colorAccent">#111111</item>
+                  <item name="android:colorAccent">#D71920</item>
                   <item name="android:statusBarColor">#080808</item>
                   <item name="android:navigationBarColor">#080808</item>
                   <item name="android:windowLightStatusBar">false</item>
@@ -128,26 +128,67 @@ jobs:
           package com.threeidiots.hometown;
 
           import android.app.Activity;
+          import android.app.AlertDialog;
           import android.os.Bundle;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.webkit.WebChromeClient;
           import android.view.View;
           import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
           import android.widget.TextView;
           import android.graphics.Color;
           import android.graphics.Typeface;
           import android.view.Gravity;
+          import android.widget.Toast;
 
           public class MainActivity extends Activity {
               private WebView webView;
+              private FrameLayout root;
+              private TextView splash;
+
+              private final String websiteUrl =
+                  "https://three-idiots-hometown.github.io/";
+
+              private int dp(float value) {
+                  return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+              }
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  FrameLayout root = new FrameLayout(this);
+                  root = new FrameLayout(this);
                   root.setBackgroundColor(Color.rgb(8, 8, 8));
+
+                  LinearLayout content = new LinearLayout(this);
+                  content.setOrientation(LinearLayout.VERTICAL);
+                  content.setBackgroundColor(Color.rgb(8, 8, 8));
+
+                  // Native app header - Settings stays outside the website.
+                  FrameLayout header = new FrameLayout(this);
+                  header.setBackgroundColor(Color.rgb(8, 8, 8));
+
+                  TextView settingsButton = new TextView(this);
+                  settingsButton.setText("⚙");
+                  settingsButton.setTextColor(Color.WHITE);
+                  settingsButton.setTextSize(25);
+                  settingsButton.setGravity(Gravity.CENTER);
+                  settingsButton.setContentDescription("App Settings");
+                  settingsButton.setBackgroundResource(android.R.drawable.list_selector_background);
+
+                  FrameLayout.LayoutParams settingsParams =
+                      new FrameLayout.LayoutParams(dp(52), dp(48), Gravity.END | Gravity.CENTER_VERTICAL);
+
+                  header.addView(settingsButton, settingsParams);
+
+                  settingsButton.setOnClickListener(v -> showSettings());
+
+                  content.addView(header, new LinearLayout.LayoutParams(
+                      LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
+                  ));
 
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.WHITE);
@@ -155,15 +196,18 @@ jobs:
                   webView.getSettings().setJavaScriptEnabled(true);
                   webView.getSettings().setDomStorageEnabled(true);
                   webView.getSettings().setDatabaseEnabled(true);
-                  webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient());
 
-                  root.addView(webView, new FrameLayout.LayoutParams(
+                  content.addView(webView, new LinearLayout.LayoutParams(
+                      LinearLayout.LayoutParams.MATCH_PARENT, 0, 1
+                  ));
+
+                  root.addView(content, new FrameLayout.LayoutParams(
                       FrameLayout.LayoutParams.MATCH_PARENT,
                       FrameLayout.LayoutParams.MATCH_PARENT
                   ));
 
-                  TextView splash = new TextView(this);
+                  splash = new TextView(this);
                   splash.setText("THREE IDIOTS\nHOMETOWN");
                   splash.setTextColor(Color.WHITE);
                   splash.setTextSize(25);
@@ -185,7 +229,83 @@ jobs:
                       }
                   });
 
-                  webView.loadUrl("https://three-idiots-hometown.github.io/");
+                  webView.loadUrl(websiteUrl);
+              }
+
+              private void showSettings() {
+                  String[] options = {
+                      "About App",
+                      "App Version",
+                      "Privacy Policy",
+                      "Share App",
+                      "Official Website"
+                  };
+
+                  new AlertDialog.Builder(this)
+                      .setTitle("THREE IDIOTS HOMETOWN")
+                      .setItems(options, (dialog, which) -> {
+                          switch (which) {
+                              case 0:
+                                  showAbout();
+                                  break;
+                              case 1:
+                                  showVersion();
+                                  break;
+                              case 2:
+                                  showPrivacy();
+                                  break;
+                              case 3:
+                                  shareApp();
+                                  break;
+                              case 4:
+                                  webView.loadUrl(websiteUrl);
+                                  break;
+                          }
+                      })
+                      .setNegativeButton("Close", null)
+                      .show();
+              }
+
+              private void showAbout() {
+                  new AlertDialog.Builder(this)
+                      .setTitle("About App")
+                      .setMessage(
+                          "Three Idiots Hometown\n\n" +
+                          "A place for friendship, memories, fun and projects.\n\n" +
+                          "Welcome to our official Android application."
+                      )
+                      .setPositiveButton("OK", null)
+                      .show();
+              }
+
+              private void showVersion() {
+                  new AlertDialog.Builder(this)
+                      .setTitle("App Version")
+                      .setMessage("Three Idiots Hometown\nVersion 1.0")
+                      .setPositiveButton("OK", null)
+                      .show();
+              }
+
+              private void showPrivacy() {
+                  new AlertDialog.Builder(this)
+                      .setTitle("Privacy Policy")
+                      .setMessage(
+                          "The Privacy Policy page has not been configured yet. " +
+                          "Please visit the official website for available information."
+                      )
+                      .setPositiveButton("OK", null)
+                      .show();
+              }
+
+              private void shareApp() {
+                  Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                  shareIntent.setType("text/plain");
+                  shareIntent.putExtra(
+                      Intent.EXTRA_TEXT,
+                      "Check out Three Idiots Hometown!\n" + websiteUrl
+                  );
+
+                  startActivity(Intent.createChooser(shareIntent, "Share Three Idiots Hometown"));
               }
 
               @Override
