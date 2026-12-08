@@ -432,3 +432,88 @@ function updateBangladeshTime() {
 updateBangladeshTime();
 setInterval(updateBangladeshTime, 1000);
 </script>
+
+    <style>
+#tih-fixed-app-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 99999;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: rgba(20, 13, 34, 0.97);
+  border-top: 1px solid #d4af37;
+  box-shadow: 0 -5px 25px rgba(0,0,0,.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#tih-fixed-app-bar .app-info {
+  min-width: 0;
+}
+
+#tih-fixed-app-bar .app-name {
+  color: #f5d778;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+#tih-fixed-app-bar .app-subtitle {
+  color: #e5d9f2;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+#tih-fixed-app-bar .app-download {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  border-radius: 30px;
+  background: linear-gradient(135deg,#f5d778,#c89b35);
+  color: #171021;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+body {
+  padding-bottom: 85px;
+}
+
+@media(max-width:480px) {
+  #tih-fixed-app-bar {
+    padding: 10px;
+  }
+
+  #tih-fixed-app-bar .app-name {
+    font-size: 11px;
+  }
+
+  #tih-fixed-app-bar .app-subtitle {
+    font-size: 10px;
+  }
+
+  #tih-fixed-app-bar .app-download {
+    padding: 12px 13px;
+    font-size: 11px;
+  }
+}
+</style>
+
+<div id="tih-fixed-app-bar">
+  <div class="app-info">
+    <div class="app-name">THREE IDIOTS HOMETOWN</div>
+    <div class="app-subtitle">Get Our Official Android App!</div>
+  </div>
+
+  <a class="app-download"
+     href="https://github.com/three-idiots-hometown/three-idiots-hometown.github.io/releases/download/v1.0.0/app-debug.apk"
+     download>
+    ↓ DOWNLOAD
+  </a>
+</div>
+
+    </body>
+</html>
