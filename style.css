@@ -413,7 +413,7 @@ body {
 .gopal-chat-btn {
   position: fixed;
   right: 18px;
-  bottom: 20px;
+  bottom:135px;
   z-index: 9999;
   background: linear-gradient(135deg, #7028e8, #b8860b);
   color: white;
