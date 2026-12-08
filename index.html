@@ -7,6 +7,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Untitled</title>
 <link rel="stylesheet" href="./style.css">
+    <style>
+.tih-app-section {
+  padding: 48px 18px;
+}
+
+.tih-app-card {
+  max-width: 760px;
+  margin: auto;
+  padding: 34px 22px;
+  text-align: center;
+  border: 1px solid rgba(212,175,55,.48);
+  border-radius: 24px;
+  background: linear-gradient(135deg,#191130,#0d0d18);
+  box-shadow: 0 12px 38px rgba(0,0,0,.3);
+}
+
+.tih-app-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.tih-app-download {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 15px 24px;
+  border-radius: 50px;
+  color: #171021;
+  background: linear-gradient(135deg,#f5d778,#c89b35);
+  font-weight: 800;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.tih-app-download:hover {
+  transform: translateY(-3px);
+}
+
+.tih-app-note {
+  color: #c8bddf;
+  font-size: 12px;
+  margin-top: 14px;
+}
+
+@media(max-width:480px) {
+  .tih-app-download {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+    </style>
   </head>
     
   <body>
@@ -227,6 +277,26 @@
       <article class="item"><h3>🎬 Prematal X Kedu</h3></article>
     </div>
   </section>
+    
+<section id="official-app" class="section tih-app-section">
+  <div class="tih-app-card">
+    <div class="tih-app-icon">📱</div>
+    <p class="eyebrow">YOUR HOMETOWN, IN YOUR POCKET</p>
+    <h2 class="section-title">Get the Official App</h2>
+    <p class="section-subtitle">
+      Take Three Idiots Hometown with you.
+      Download our official Android app!
+    </p>
+
+    <a class="tih-app-download"
+       href="https://github.com/three-idiots-hometown/three-idiots-hometown.github.io/releases/download/v1.0.0/app-debug.apk">
+      ⬇ DOWNLOAD OFFICIAL APP
+    </a>
+
+    <p class="tih-app-note">Android APK • Version 1.0.0</p>
+  </div>
+</section>
+
 </main>
 
 <section id="profilePage" class="profile-page" hidden>
