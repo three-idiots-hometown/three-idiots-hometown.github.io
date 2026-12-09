@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Idiots Community</title>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b14;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;align-items:center;
+ padding:20px;
+}
+.container{
+ width:100%;max-width:440px;background:#151a2b;
+ border:1px solid #303954;border-radius:20px;
+ padding:25px;box-shadow:0 15px 50px #0008;
+}
+h1{text-align:center;color:#a78bfa}
+.sub{text-align:center;color:#aab2cc}
+input{
+ width:100%;padding:14px;margin:8px 0;
+ border-radius:9px;border:1px solid #414a66;
+ background:#0c1020;color:white;font-size:15px;
+}
+button{
+ width:100%;padding:14px;margin-top:10px;
+ border:0;border-radius:9px;background:#7654e8;
+ color:white;font-size:16px;font-weight:bold;
+}
+button.secondary{background:#303954}
+#status{
+ padding:12px;background:#0c1020;
+ border-radius:9px;margin:15px 0;
+ color:#c4b5fd;text-align:center;
+ overflow-wrap:anywhere;
+}
+#profile{display:none}
+.small{text-align:center;color:#aab2cc;font-size:13px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Three Idiots</h1>
+<p class="sub">Hometown Community</p>
+
+<div id="status">Connecting to Appwrite SDK...</div>
+
+<div id="auth">
+  <input id="name" placeholder="Your full name">
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password (minimum 8 characters)">
+
+  <button onclick="signup()">Create Account</button>
+  <button class="secondary" onclick="login()">Login</button>
+</div>
+
+<div id="profile">
+  <h2>Welcome!</h2>
+  <p id="userName"></p>
+  <p id="userEmail"></p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<p class="small">Powered by Appwrite</p>
+
+</div>
+
+<script>
+const client = new Appwrite.Client();
+
+client
+  .setEndpoint("https://sgp.cloud.appwrite.io/v1")
+  .setProject("6b19625d001329d1bbdf");
+
+const account = new Appwrite.Account(client);
+
+const statusBox = document.getElementById("status");
+
+function showStatus(message){
+  statusBox.textContent = message;
+}
+
+async function signup(){
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!name || !email || !password){
+    showStatus("Please fill in all fields.");
+    return;
+  }
+
+  if(password.length < 8){
+    showStatus("Password must be at least 8 characters.");
+    return;
+  }
+
+  try{
+    showStatus("Creating your account...");
+
+    await account.create({
+      userId: Appwrite.ID.unique(),
+      email: email,
+      password: password,
+      name: name
+    });
+
+    await account.createEmailPasswordSession({
+      email: email,
+      password: password
+    });
+
+    showStatus("Account created successfully!");
+    await checkLogin();
+
+  }catch(error){
+    showStatus("Signup error: " + error.message);
+  }
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    showStatus("Enter email and password.");
+    return;
+  }
+
+  try{
+    showStatus("Logging in...");
+
+    await account.createEmailPasswordSession({
+      email: email,
+      password: password
+    });
+
+    await checkLogin();
+
+  }catch(error){
+    showStatus("Login error: " + error.message);
+  }
+}
+
+async function checkLogin(){
+  try{
+    const user = await account.get();
+
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("profile").style.display = "block";
+
+    document.getElementById("userName").textContent =
+      "Name: " + user.name;
+
+    document.getElementById("userEmail").textContent =
+      "Email: " + user.email;
+
+    showStatus("Connected to Appwrite successfully!");
+
+  }catch(error){
+    document.getElementById("auth").style.display = "block";
+    document.getElementById("profile").style.display = "none";
+    showStatus("Not logged in. You can create an account or login.");
+  }
+}
+
+async function logout(){
+  try{
+    await account.deleteSession({sessionId:"current"});
+
+    document.getElementById("auth").style.display = "block";
+    document.getElementById("profile").style.display = "none";
+
+    showStatus("Logged out successfully.");
+
+  }catch(error){
+    showStatus("Logout error: " + error.message);
+  }
+}
+
+if(typeof Appwrite === "undefined"){
+  showStatus("Appwrite SDK could not load. Check your internet connection.");
+}else{
+  checkLogin();
+}
+</script>
+
+</body>
+</html>
