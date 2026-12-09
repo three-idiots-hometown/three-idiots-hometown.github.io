@@ -533,3 +533,18 @@ body {
     height: 65vh;
   }
 }
+/* GOPAL AI - Botpress bubble placement */
+.bpFabWrapper {
+  position: fixed !important;
+  right: 18px !important;
+  bottom: 75px !important;
+  left: auto !important;
+  z-index: 999999 !important;
+}
+
+/* Hide the old scripted GOPAL launcher/window */
+#gopalChatBtn,
+#gopalChatBox {
+  display: none !important;
+}
+
