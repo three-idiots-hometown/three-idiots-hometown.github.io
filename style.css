@@ -537,7 +537,7 @@ body {
 .bpFabWrapper {
   position: fixed !important;
   right: 18px !important;
-  bottom: 85px !important;
+  bottom: 135px !important;
   left: auto !important;
   z-index: 999999 !important;
 }
