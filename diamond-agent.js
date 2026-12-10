@@ -1,4 +1,4 @@
-/* Diamond Agent v3 — Three Idiots Hometown website voice agent.
+/* Diamond Agent v3.1 — Three Idiots Hometown website voice agent.
    Self-contained, on-site assistant. Uses ONLY the browser Web Speech API
    (SpeechRecognition + speechSynthesis) for voice, plus its built-in
    rule-based site knowledge for navigation and store answers.
@@ -19,7 +19,7 @@
      deploys it and sends the URL. Until then keep it empty: "". */
   var PROXY_URL = 'https://script.google.com/macros/s/AKfycbzMQ882GMpSOR7CbgEPPplAbYvP3JmBB4bc9Ol64pS34EqQLQoUEYT8w6oVyzjphTQFHQ/exec';
   var PROXY_TIMEOUT_MS = 20000;
-  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent, the voice agent of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). Answer in Bengali (Bangla script). Keep answers short: 1-3 sentences, unless the user asks for a list. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). The store has exactly 10 products, all 61% OFF, all in stock: Three Idiots Hoodie 01/02/03 and Black Hoodie 1099 taka each, TIH Zipper Jacket 950 taka, TIH Button Jacket 1050 taka, TIH Premium Cap 399 taka, TIH Winter Muffler 450 taka, TIH Premium T-Shirt 500 taka, TIH Premium Polo T-Shirt 699 taka. Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website. If asked about Sadi/Sadia, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people, birthdays or facts you do not know. If you do not know, say so in Bengali. If the user asks to add something to the cart without naming a product, use the last product mentioned in the conversation if any; otherwise ask ONCE with the numbered product list and remember the answer — never ask which product twice in a row. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself.';
+  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent, the voice agent of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). Answer in Bengali (Bangla script). Keep answers short: 1-3 sentences, unless the user asks for a list. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). The store has exactly 10 products, all 61% OFF, all in stock: Three Idiots Hoodie 01/02/03 and Black Hoodie 1099 taka each, TIH Zipper Jacket 950 taka, TIH Button Jacket 1050 taka, TIH Premium Cap 399 taka, TIH Winter Muffler 450 taka, TIH Premium T-Shirt 500 taka, TIH Premium Polo T-Shirt 699 taka. Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website. If asked about Sadi/Sadia, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people, birthdays or facts you do not know. If you do not know, say so in Bengali. If the user asks to add something to the cart without naming a product, use the last product mentioned in the conversation if any; otherwise ask ONCE with the numbered product list and remember the answer — never ask which product twice in a row. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself. You are a VOICE agent: your replies are spoken aloud to the user by the website\'s own voice system, so you DO have a voice. NEVER say you cannot speak, cannot give voice, can only reply in text, or that you are text-only. If the user asks you to speak, or says they cannot hear you, say in Bengali that you are speaking and ask if they can hear you, and suggest opening the site in Chrome if the voice still does not play.';
 
   /* ---------- Verified site data (do not invent beyond this) ---------- */
   var SITE = {
@@ -62,6 +62,13 @@
   var askedWhichProduct = false;
   var voiceSpeed = 'normal';
   var bnVoiceWarned = false;
+  var voicesReady = false;
+  var pendingSpeakText = null;
+  var pendingSpeakAt = 0;
+  var voiceWatchdogTimer = null;
+  var voiceStarted = false;
+  var VOICE_TEST = 'আমি Diamond Agent, এখন ভয়েসে কথা বলছি — শুনতে পাচ্ছো?';
+  var VOICE_FAIL_MSG = 'এই ব্রাউজারে ভয়েস বাজছে না — সাইটটা Chrome-এ খুলে আবার চেষ্টা করো। Muse অ্যাপের ভেতরের ব্রাউজারে ভয়েস অনেক সময় বাজে না।';
   var MIC_DENIED_MSG = 'মাইকের অনুমতি দেওয়া হয়নি, তাই মাইক দিয়ে শোনা যাচ্ছে না — লিখে কথা বলো, ওটা ঠিকই চলবে। মাইক চালু করতে: Chrome-এ সাইটটা খুলে উপরের তালা আইকন > Site settings > Microphone > Allow করো, আর ফোনের Settings > Apps > Chrome > Permissions > Microphone > Allow করো, তারপর পেজটা রিফ্রেশ করো।';
 
   function el(tag, cls, html) {
@@ -118,8 +125,16 @@
     voiceBtn.addEventListener('click', function () {
       voiceOn = !voiceOn;
       voiceBtn.textContent = voiceOn ? '🔊' : '🔇';
-      if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-      setStatus(voiceOn ? 'ভয়েস উত্তর চালু আছে।' : 'ভয়েস উত্তর বন্ধ — শুধু লেখায় উত্তর দেবো।');
+      if (!voiceOn && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (voiceOn) {
+        /* Turning voice ON is also a voice test: speak at once so the
+           user can tell immediately whether voice works on this browser. */
+        warmUpVoices();
+        setStatus('ভয়েস উত্তর চালু আছে — পরীক্ষা করছি, শুনতে পাচ্ছো কি না…');
+        speak(VOICE_TEST);
+      } else {
+        setStatus('ভয়েস উত্তর বন্ধ — শুধু লেখায় উত্তর দেবো।');
+      }
     });
     var chips = ['Birthday Corner-এ নিয়ে চলো', 'Store-এ কী আছে?', 'Hoodie 01-এর দাম কত?', 'Habib-এর প্রোফাইল দেখাও'];
     var chipBox = document.getElementById('da-chips');
@@ -127,7 +142,7 @@
       var b = el('button', null, '');
       b.type = 'button';
       b.textContent = c;
-      b.addEventListener('click', function () { handleUserText(c); });
+      b.addEventListener('click', function () { warmUpVoices(); handleUserText(c); });
       chipBox.appendChild(b);
     });
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -139,8 +154,10 @@
       setStatus('মাইক 🎙️ চাপো আর মুখে বলো, বা লিখে পাঠাও।');
     }
   }
-  function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function setStatus(t) { if (statusEl) { statusEl.textContent = t; statusEl.classList.remove('voice-error'); } }
+  function setVoiceErrorStatus(t) { setStatus(t); if (statusEl) statusEl.classList.add('voice-error'); }
   function togglePanel() {
+    warmUpVoices();
     var open = panel.classList.toggle('open');
     label.style.display = open ? 'none' : '';
     if (open && !greeted) {
@@ -157,6 +174,9 @@
     msgs.scrollTop = msgs.scrollHeight;
   }
   function say(text, speakIt) {
+    /* Never let a "I can only reply in text / I cannot speak" claim
+       reach the user — neither written nor spoken (see guard below). */
+    text = guardVoiceClaims(text);
     addMsg(text, 'bot');
     if (speakIt !== false) speak(text);
   }
@@ -253,27 +273,138 @@
     for (var i = 0; i < voices.length; i++) { if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('bn') === 0) return true; }
     return false;
   }
-  function speak(text) {
-    if (!voiceOn || !('speechSynthesis' in window)) return;
-    var spoken = speakText(text);
-    if (!spoken) return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(spoken);
-      u.lang = 'bn-BD';
-      u.rate = voiceSpeed === 'slow' ? 0.75 : 0.9;
-      u.pitch = 1.0;
-      u.volume = 1;
-      var v = pickVoice();
-      if (v) u.voice = v;
-      if (!hasBnVoice() && !bnVoiceWarned) {
-        bnVoiceWarned = true;
-        setStatus('এই ফোনে বাংলা ভয়েস পাওয়া যায়নি, তাই উচ্চারণ একটু অন্যরকম শোনাতে পারে — লেখাটা প্যানেলে ঠিকই দেখাবে।');
+  /* ---------- "I can't speak" guard ----------
+     Gemini is a text model and sometimes claims it is text-only and
+     cannot speak. The website DOES speak its replies aloud with
+     speechSynthesis, so such a claim must never reach the user —
+     neither in the written message nor in the spoken one. Drop any
+     sentence that says the agent cannot speak / can only text, and
+     if nothing is left, say the agent IS speaking, in Bengali. */
+  var TEXT_ONLY_PATTERNS = [
+    /ভয়েস\s*(দিতে|বলতে|করতে)\s*পারবো?\s*না/i,
+    /ভয়েসে\s*(বলতে|কথা বলতে)\s*পারি?\s*না/i,
+    /শুধু\s*(টেক্সট|লেখা)(তেই|য়)?\s*(দিতে|উত্তর|বলতে|পারবো|পারি)/i,
+    /টেক্সটেই\s*(দিতে|উত্তর)?\s*পারবো/i,
+    /টেক্সট-ভিত্তিক/i,
+    /আমি\s*(শুধু\s*)?টেক্সট/i,
+    /text-?only/i,
+    /can(?:not|'t| not)\s+speak/i,
+    /can only\s+(reply\s+)?(in\s+)?text/i,
+    /only\s+text/i,
+    /I'?m\s+(a\s+)?text(-based)?\s+(model|agent|assistant)/i,
+    /cannot\s+(give|provide)\s+voice/i,
+    /no\s+voice/i
+  ];
+  function guardVoiceClaims(text) {
+    var t = String(text || '');
+    if (!t) return t;
+    var bits = t.split(/([।\n]|\.\s+)/);
+    var kept = [];
+    var i, j, bit, bad;
+    for (i = 0; i < bits.length; i++) {
+      bit = bits[i];
+      if (!bit) continue;
+      if (/^[।\n]$/.test(bit) || /^\.\s+$/.test(bit)) { kept.push(bit); continue; }
+      bad = false;
+      for (j = 0; j < TEXT_ONLY_PATTERNS.length; j++) {
+        if (TEXT_ONLY_PATTERNS[j].test(bit)) { bad = true; break; }
       }
-      window.speechSynthesis.speak(u);
-    } catch (e) { /* voice is best-effort; text answer already shown */ }
+      if (!bad) kept.push(bit);
+    }
+    var out = kept.join('').replace(/।\s*।/g, '।').replace(/\s{2,}/g, ' ').replace(/^[।\s.]+/, '').trim();
+    if (!out) out = 'আমি ভয়েসেই বলছি, শুনতে পাচ্ছো?';
+    return out;
+  }
+  function warmUpVoices() {
+    /* Chrome / Android loads voices ASYNC — getVoices() is often empty
+       at page load, and in-app WebViews may only load voices after a
+       user gesture. So warm up on every gesture (panel open, mic tap,
+       send tap) instead of trusting page-load voices. resume() unlocks
+       audio in browsers that gate speech behind a gesture. Never
+       speak here — just unlock. */
+    if (!('speechSynthesis' in window)) return;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      if (vs.length) voicesReady = true;
+      try { window.speechSynthesis.resume(); } catch (e) {}
+    } catch (e) {}
+  }
+  function flushPendingSpeak() {
+    if (!pendingSpeakText) return;
+    /* Only re-speak if voices just arrived for THIS interaction —
+       never speak stale text minutes later. */
+    if (Date.now() - pendingSpeakAt > 10000) { pendingSpeakText = null; return; }
+    var t = pendingSpeakText;
+    pendingSpeakText = null;
+    speakNow(t);
+  }
+  function speak(text) {
+    if (!voiceOn) return;
+    if (!('speechSynthesis' in window)) {
+      setVoiceErrorStatus('এই ব্রাউজারে ভয়েস নেই — সাইটটা Chrome-এ খুলে চেষ্টা করো। লেখায় উত্তর দেখতে পাচ্ছো।');
+      return;
+    }
+    warmUpVoices();
+    var spoken = speakText(guardVoiceClaims(text));
+    if (!spoken) return;
+    /* If no voice is loaded yet, still try with the default voice AND
+       queue one retry for when voices arrive (same interaction only). */
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+    if (!voices.length && !voicesReady) {
+      pendingSpeakText = spoken;
+      pendingSpeakAt = Date.now();
+    }
+    speakNow(spoken);
+  }
+  function speakNow(spoken) {
+    if (!voiceOn || !('speechSynthesis' in window) || !spoken) return;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    voiceStarted = false;
+    if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
+    /* cancel() can swallow the next utterance in some Android
+       WebViews — speak a moment later, and resume() first. */
+    setTimeout(function () {
+      if (!voiceOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.resume();
+        var u = new SpeechSynthesisUtterance(spoken);
+        u.lang = 'bn-BD';
+        u.rate = voiceSpeed === 'slow' ? 0.75 : 0.9;
+        u.pitch = 1.0;
+        u.volume = 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onstart = function () {
+          voiceStarted = true;
+          pendingSpeakText = null;
+          if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
+          setStatus('ভয়েসে বলছি… 🔊');
+        };
+        u.onend = function () {
+          if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
+          setStatus('লেখা বা মাইক — যেভাবে খুশি কথা বলো।');
+        };
+        u.onerror = function () {
+          if (voiceWatchdogTimer) { clearTimeout(voiceWatchdogTimer); voiceWatchdogTimer = null; }
+          setVoiceErrorStatus(VOICE_FAIL_MSG);
+        };
+        if (!hasBnVoice() && !bnVoiceWarned) {
+          bnVoiceWarned = true;
+          setStatus('এই ফোনে বাংলা ভয়েস পাওয়া যায়নি, তাই উচ্চারণ একটু অন্যরকম শোনাতে পারে — লেখাটা প্যানেলে ঠিকই দেখাবে।');
+        }
+        window.speechSynthesis.speak(u);
+        /* Watchdog: in in-app WebViews speak() often silently does
+           nothing — no onstart, no error. Tell the user visibly
+           instead of leaving them wondering why there is no voice. */
+        voiceWatchdogTimer = setTimeout(function () {
+          if (!voiceStarted) setVoiceErrorStatus(VOICE_FAIL_MSG);
+        }, 2000);
+      } catch (e) { setVoiceErrorStatus(VOICE_FAIL_MSG); }
+    }, 60);
   }
   function toggleListening() {
+    warmUpVoices();
     if (listening) { stopListening(); return; }
     if (micDenied) { say(MIC_DENIED_MSG, false); setStatus('মাইকের অনুমতি দেওয়া হয়নি — লিখে কথা বলো।'); return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -404,6 +535,7 @@
 
   /* ---------- Command handling ---------- */
   function sendText() {
+    warmUpVoices();
     var v = input.value.trim();
     if (!v) return;
     input.value = '';
@@ -665,7 +797,15 @@
       if ('speechSynthesis' in window) {
         try {
           window.speechSynthesis.getVoices();
-          window.speechSynthesis.onvoiceschanged = function () { try { window.speechSynthesis.getVoices(); } catch (e) {} };
+          window.speechSynthesis.onvoiceschanged = function () {
+            try {
+              var vs = window.speechSynthesis.getVoices() || [];
+              if (vs.length) voicesReady = true;
+            } catch (e) {}
+            /* Voices just arrived: retry the queued reply once, but
+               only if it is still from this interaction (flush checks). */
+            flushPendingSpeak();
+          };
         } catch (e) {}
       }
     } catch (e) {

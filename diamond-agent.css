@@ -134,6 +134,7 @@
   background: #d81b60; animation: diamond-pulse 1s infinite;
 }
 #diamond-agent-panel .da-input button:disabled { opacity: .4; cursor: not-allowed; }
+#diamond-agent-panel .da-status.voice-error { color: #ffd166; font-weight: 700; }
 #diamond-agent-panel .da-status {
   padding: 6px 14px; font-size: 11px; color: #d9c9f2;
   background: #120a24; border-top: 1px solid rgba(212, 175, 55, .35); min-height: 26px;
