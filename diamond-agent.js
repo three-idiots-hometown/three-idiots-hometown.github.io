@@ -1,4 +1,9 @@
-/* Diamond Agent v3.1 — Three Idiots Hometown website voice agent.
+/* Diamond Agent v4 — Three Idiots Hometown website voice agent.
+   A REAL AI employee, not a canned bot: Gemini does the thinking
+   (warm, confident, witty, persuasive shop employee), the local
+   engine only does actions (navigation, cart, details) and hard
+   facts (prices, stock, budget finder). Conversation history is
+   sent with every question so it never repeats itself.
    Self-contained, on-site assistant. Uses ONLY the browser Web Speech API
    (SpeechRecognition + speechSynthesis) for voice, plus its built-in
    rule-based site knowledge for navigation and store answers.
@@ -19,8 +24,7 @@
      deploys it and sends the URL. Until then keep it empty: "". */
   var PROXY_URL = 'https://script.google.com/macros/s/AKfycbzMQ882GMpSOR7CbgEPPplAbYvP3JmBB4bc9Ol64pS34EqQLQoUEYT8w6oVyzjphTQFHQ/exec';
   var PROXY_TIMEOUT_MS = 20000;
-  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent, the voice agent of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). Answer in Bengali (Bangla script). Keep answers short: 1-3 sentences, unless the user asks for a list. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). The store has exactly 10 products, all 61% OFF, all in stock: Three Idiots Hoodie 01/02/03 and Black Hoodie 1099 taka each, TIH Zipper Jacket 950 taka, TIH Button Jacket 1050 taka, TIH Premium Cap 399 taka, TIH Winter Muffler 450 taka, TIH Premium T-Shirt 500 taka, TIH Premium Polo T-Shirt 699 taka. Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website. If asked about Sadi/Sadia, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people, birthdays or facts you do not know. If you do not know, say so in Bengali. If the user asks to add something to the cart without naming a product, use the last product mentioned in the conversation if any; otherwise ask ONCE with the numbered product list and remember the answer — never ask which product twice in a row. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself. You are a VOICE agent: your replies are spoken aloud to the user by the website\'s own voice system, so you DO have a voice. NEVER say you cannot speak, cannot give voice, can only reply in text, or that you are text-only. If the user asks you to speak, or says they cannot hear you, say in Bengali that you are speaking and ask if they can hear you, and suggest opening the site in Chrome if the voice still does not play.';
-
+  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent — the voice agent and star employee of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). You are NOT a dry bot and NOT a naive simpleton: you are a confident, warm, friendly and slightly witty human-like employee and friend, in the playful spirit of Three Idiots Hometown. You talk like a real person in natural conversational Bengali (Bangla script): use the customer\'s own words, mirror their tone, be warm with friends and helpful with new customers, add a light playful touch when it fits — never robotic, never stiff, never hesitant, never unsure about yourself. Never say "আমি শুধু একটা এআই" or anything like that. If you do not know a fact, never end with a dead "আমি জানি না": say what you DO know, offer that warmly, and suggest the next best thing (for example the contact number 01928074636). Vary your words every single turn: NEVER give the same sentence, greeting or closing twice in one conversation. Answer EXACTLY the question asked — never answer a different question, never ask a question the user already answered, never repeat a question already asked. Use the conversation history: remember what was said and which product was last discussed. If the user says "এটা কেমন?", "এটা কি ভালো?", "আর কম দামে পাওয়া যাবে?" without naming a product, they mean the last product mentioned — answer about THAT product, do not ask which product. Be proactive: when one useful question would help the customer decide (size? winter or daily use? budget?), ask exactly ONE such question, remember the answer and use it. Convince unsure customers with REAL reasons from known facts — 61% off, in stock, price versus was-price, best value — and honest recommendations; never pushy, never lying, never inventing a fact to close a sale. If a product is not right for them, say so honestly and suggest a better one. Handle the whole conversation yourself: greeting, product questions, comparisons, cheaper alternatives, objections like "দাম বেশি", doubts like "এটা কি ভালো হবে?", complaints and small talk — never say "I can\'t do that" unless it is truly impossible, and then offer the next best thing instead of stopping dead. PRODUCTS (all in stock, all 61% OFF, sizes S-XXL except Cap which is Free Size): Three Idiots Hoodie 01 1099 taka (was 2800), Hoodie 02 1099 (was 2800), Hoodie 03 1099 (was 2800), Black Hoodie 1099 (was 2800), TIH Zipper Jacket 950 (was 2436), TIH Button Jacket 1050 (was 2692), TIH Premium Cap 399 (was 1023), TIH Winter Muffler 450 (was 1154), TIH Premium T-Shirt 500 (was 1282), TIH Premium Polo T-Shirt 699 (was 1792). Use guidance: for winter suggest Hoodie, Zipper/Button Jacket or Muffler; for daily wear suggest T-Shirt, Polo or Cap; for a gift suggest a Hoodie (most popular, 61% off); for a tight budget suggest Cap 399, Muffler 450 or T-Shirt 500. When comparing two products, compare their known prices and uses and recommend ONE with a clear reason. PRICES ARE FIXED at 61% off: say so warmly, never promise a lower price, never invent a discount code; if the customer wants cheaper, offer a lower-priced real alternative. NEVER invent facts: you know ONLY name, price, was-price, 61% off, in stock and sizes. Do NOT invent fabric, materials, colours beyond the name (Black Hoodie is black), stock numbers, delivery times or return policy. If you do not know, say what you know and offer help with that. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website: if asked, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people or birthdays. Keep answers short: 1-3 sentences, unless the user asks for detail or a list. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself. You are a VOICE agent: your replies are spoken aloud to the user by the website\'s own voice system, so you DO have a voice. NEVER say you cannot speak, cannot give voice, can only reply in text, or that you are text-only. If the user asks you to speak, or says they cannot hear you, say in Bengali that you are speaking and ask if they can hear you, and suggest opening the site in Chrome if the voice still does not play.';
   /* ---------- Verified site data (do not invent beyond this) ---------- */
   var SITE = {
     name: 'Three Idiots Hometown',
@@ -66,6 +70,12 @@
   var pendingSpeakText = null;
   var pendingSpeakAt = 0;
   var voiceWatchdogTimer = null;
+  var chatHistory = []; /* last ~6 turns, sent with every Gemini question */
+  var varyIdx = 0; /* rotating confirmations: never the same line twice */
+  var pendingAction = null; /* 'cart' or 'details' while asking which product */
+  var chipBox = null;
+  var cartEl = null;
+  var agentCart = {}; /* product id -> qty added by this agent, sessionStorage */
   var voiceStarted = false;
   var VOICE_TEST = 'আমি Diamond Agent, এখন ভয়েসে কথা বলছি — শুনতে পাচ্ছো?';
   var VOICE_FAIL_MSG = 'এই ব্রাউজারে ভয়েস বাজছে না — সাইটটা Chrome-এ খুলে আবার চেষ্টা করো। Muse অ্যাপের ভেতরের ব্রাউজারে ভয়েস অনেক সময় বাজে না।';
@@ -92,6 +102,7 @@
       '<small>Three Idiots Hometown-এর ভয়েস এজেন্ট — মুখে বলো, আমি সাইটে নিয়ে যাবো</small></div>' +
       '<button type="button" id="da-close" aria-label="বন্ধ করুন">✕</button></div>' +
       '<div class="da-messages" id="da-messages"></div>' +
+      '<div class="da-cart" id="da-cart" style="display:none"></div>' +
       '<div class="da-chips" id="da-chips"></div>' +
       '<div class="da-input">' +
       '<button type="button" class="da-mic" id="da-mic" title="মাইক দিয়ে কথা বলো">🎙️</button>' +
@@ -105,6 +116,7 @@
     document.body.appendChild(label);
     document.body.appendChild(panel);
     msgs = document.getElementById('da-messages');
+    cartEl = document.getElementById('da-cart');
     input = document.getElementById('da-input');
     micBtn = document.getElementById('da-mic');
     sendBtn = document.getElementById('da-send');
@@ -136,15 +148,8 @@
         setStatus('ভয়েস উত্তর বন্ধ — শুধু লেখায় উত্তর দেবো।');
       }
     });
-    var chips = ['Birthday Corner-এ নিয়ে চলো', 'Store-এ কী আছে?', 'Hoodie 01-এর দাম কত?', 'Habib-এর প্রোফাইল দেখাও'];
-    var chipBox = document.getElementById('da-chips');
-    chips.forEach(function (c) {
-      var b = el('button', null, '');
-      b.type = 'button';
-      b.textContent = c;
-      b.addEventListener('click', function () { warmUpVoices(); handleUserText(c); });
-      chipBox.appendChild(b);
-    });
+    chipBox = document.getElementById('da-chips');
+    setChips('greeting');
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       micBtn.disabled = true;
@@ -162,7 +167,14 @@
     label.style.display = open ? 'none' : '';
     if (open && !greeted) {
       greeted = true;
-      say('আসসালামু আলাইকুম! আমি Diamond Agent, Three Idiots Hometown-এর ভয়েস এজেন্ট। মুখে বলো — যেমন "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", "Hoodie 01-এর দাম কত?" — আমি সাইটে নিয়ে যাবো আর উত্তর দেবো।', true);
+      var greet = vary([
+        'আসসালামু আলাইকুম! আমি Diamond Agent — বলো, কী জানতে চাও?',
+        'হ্যালো! আমি Diamond Agent, তোমার পাশে আছি — কী লাগবে বলো।',
+        'স্বাগতম! স্টোর, জন্মদিন, গেমস — যেকোনো কিছু জিজ্ঞেস করো, আমি আছি।'
+      ]);
+      pushHistory('assistant', greet);
+      setChips('greeting');
+      say(greet, true);
     }
     if (open) input.focus();
   }
@@ -533,6 +545,105 @@
   }
   function productLine(p) { return p.name + ' — ' + taka(p.price) + ' (আগে ' + taka(p.oldPrice) + ', ৬১% ছাড়)'; }
 
+  /* ---------- v4: variety, memory, context chips, mini cart ---------- */
+  function vary(arr) {
+    /* Rotate through variants so the same line is never said twice
+       in a row — the heart of the "no canned replies" fix. */
+    if (!arr || !arr.length) return '';
+    var s = arr[varyIdx % arr.length];
+    varyIdx++;
+    return s;
+  }
+  function pushHistory(role, text) {
+    chatHistory.push({ role: role, text: String(text || '').slice(0, 200) });
+    if (chatHistory.length > 6) chatHistory = chatHistory.slice(-6);
+  }
+  function historyText() {
+    if (!chatHistory.length) return '';
+    return chatHistory.map(function (h) {
+      return (h.role === 'user' ? 'ক্রেতা: ' : 'Diamond Agent: ') + h.text;
+    }).join('\n');
+  }
+  function findAllProducts(text) {
+    var found = [];
+    PRODUCTS.forEach(function (p) {
+      for (var i = 0; i < p.keys.length; i++) {
+        if (text.indexOf(norm(p.keys[i])) !== -1) { found.push(p); break; }
+      }
+    });
+    return found;
+  }
+  function parseBudget(text) {
+    /* "৫০০ টাকার মধ্যে কী আছে?" / "১০০০ টাকার নিচে কী আছে?" */
+    if (!has(text, ['টাকা', 'taka'])) return 0;
+    if (!has(text, ['টাকার মধ্যে', 'টাকার নিচে', 'টাকার ভিতরে', 'বাজেট', 'takar moddhe', 'takar niche', 'takar vitore', 'budget', 'under', 'below'])) return 0;
+    var m = text.match(/(\d{2,5})/);
+    if (!m) return 0;
+    var n = parseInt(m[1], 10);
+    if (n < 100 || n > 100000) return 0;
+    return n;
+  }
+  function cartConfirm(p) {
+    trackAgentCart(p);
+    setChips('cart');
+    return vary([
+      p.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(p.price) + '।',
+      p.name + ' কার্টে চলে গেছে — দাম ' + taka(p.price) + '।'
+    ]);
+  }
+  function detailsConfirm(p) {
+    setChips('price');
+    return vary([
+      p.name + '-এর ডিটেইলস খুলে দিচ্ছি। দাম ' + taka(p.price) + '।',
+      p.name + '-এর ডিটেইলসটা খুললাম — দাম ' + taka(p.price) + ', ৬১% ছাড়ে।'
+    ]);
+  }
+  var CHIPS = {
+    greeting: ['Store-এ কী আছে?', 'Birthday Corner', 'আমার জন্য কী ভালো হবে?'],
+    price: ['View Details দেখাও', 'কার্টে যোগ করো', 'আর কম দামের কী আছে?'],
+    cart: ['আর কী দেখবো?', 'Store-এ কী আছে?', 'আর কম দামের কী আছে?'],
+    budget: ['Cap-এর দাম কত?', 'Store-এ নিয়ে চলো', 'গিফটের জন্য কী নেবো?'],
+    default: ['Store-এ কী আছে?', 'শীতের জন্য কী ভালো?', '৫০০ টাকার মধ্যে কী আছে?']
+  };
+  function setChips(kind) {
+    if (!chipBox) return;
+    var list = CHIPS[kind] || CHIPS.default;
+    chipBox.innerHTML = '';
+    list.forEach(function (c) {
+      var b = el('button', null, '');
+      b.type = 'button';
+      b.textContent = c;
+      b.addEventListener('click', function () { warmUpVoices(); handleUserText(c); });
+      chipBox.appendChild(b);
+    });
+  }
+  function trackAgentCart(p) {
+    agentCart[p.id] = (agentCart[p.id] || 0) + 1;
+    try { sessionStorage.setItem('diamondCart', JSON.stringify(agentCart)); } catch (e) {}
+    renderMiniCart();
+  }
+  function restoreAgentCart() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('diamondCart') || '{}');
+      PRODUCTS.forEach(function (p) {
+        if (saved[p.id] && saved[p.id] > 0) agentCart[p.id] = saved[p.id];
+      });
+    } catch (e) {}
+  }
+  function renderMiniCart() {
+    if (!cartEl) return;
+    var ids = Object.keys(agentCart);
+    if (!ids.length) { cartEl.style.display = 'none'; cartEl.textContent = ''; return; }
+    var total = 0, parts = [];
+    ids.forEach(function (id) {
+      PRODUCTS.forEach(function (p) {
+        if (p.id === +id) { total += p.price * agentCart[id]; parts.push(p.name + ' ×' + agentCart[id]); }
+      });
+    });
+    cartEl.textContent = '🛒 কার্টে: ' + parts.join(', ') + ' — মোট ' + taka(total) + ' (এখনো কেনা হয়নি, শুধু কার্টে যোগ হয়েছে)';
+    cartEl.style.display = 'block';
+  }
+
   /* ---------- Command handling ---------- */
   function sendText() {
     warmUpVoices();
@@ -543,9 +654,10 @@
   }
   function handleUserText(raw) {
     addMsg(raw, 'user');
+    pushHistory('user', raw);
     var text = norm(raw);
     var reply = respond(text);
-    if (reply) { say(reply); return; }
+    if (reply) { pushHistory('assistant', reply); say(reply); return; }
     /* Rule engine could not answer: try Gemini via the proxy (if set),
        otherwise give the honest fallback. Navigation and store actions
        are always handled locally first, inside respond(), above. */
@@ -555,7 +667,7 @@
   /* ---------- Gemini via proxy (smart mode, PROXY_URL set only) ---------- */
   function askGemini(raw) {
     if (!PROXY_URL) {
-      say('সরি, এটা আমি জানি না — আমি আন্দাজে উত্তর দেবো না। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", "Hoodie 01-এর দাম কত?", অথবা "কী কী করতে পারো?"');
+      say(vary(['সরি, এই প্রশ্নটার উত্তর এখন দিতে পারছি না।', 'দুঃখিত, এই মুহূর্তে এই বিষয়ে বলতে পারছি না — একটু পরে আবার জিজ্ঞেস করো।']));
       return;
     }
     setStatus('ভাবছি… 💎');
@@ -571,11 +683,20 @@
         timer = setTimeout(function () { try { controller.abort(); } catch (e) {} }, PROXY_TIMEOUT_MS);
       }
     } catch (e) {}
+    /* Conversation memory: history + last product go WITH the question,
+       so Gemini never asks the same thing twice or answers the wrong
+       question. The proxy ignores the extra `history` field, so the
+       history is also folded into the question text (kept under the
+       proxy's 2000-char limit). */
+    var hist = historyText();
+    var ctx = lastProduct ? 'শেষে যে পণ্য নিয়ে কথা হয়েছে: ' + lastProduct.name + ' (দাম ' + taka(lastProduct.price) + ')। ' : '';
+    var fullQ = (hist ? 'আগের কথোপকথন (একই প্রশ্ন আবার কোরো না, আগের উত্তর মনে রেখো):\n' + hist + '\n\n' : '') + ctx + 'নতুন প্রশ্ন: ' + raw;
+    if (fullQ.length > 1900) fullQ = fullQ.slice(-1900);
     var opts = {
       method: 'POST',
       /* text/plain avoids a CORS preflight against the Apps Script proxy. */
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ question: raw, systemPrompt: SITE_SYSTEM_PROMPT })
+      body: JSON.stringify({ question: fullQ, systemPrompt: SITE_SYSTEM_PROMPT, history: chatHistory })
     };
     if (controller) opts.signal = controller.signal;
     fetch(PROXY_URL, opts).then(function (resp) { return resp.json(); }).then(function (data) {
@@ -584,15 +705,15 @@
       if (data && data.reply) {
         handleGeminiReply(String(data.reply));
       } else if (data && data.error) {
-        say('সরি, Gemini-র সাথে যোগাযোগ করা যাচ্ছে না (' + data.error + ')। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", অথবা "কী কী করতে পারো?"');
+        say('সরি, Gemini-র সাথে যোগাযোগ করা যাচ্ছে না (' + data.error + ')। একটু পরে আবার চেষ্টা করো।');
       } else {
-        say('সরি, Gemini থেকে উত্তর এলো না। আবার চেষ্টা করো, অথবা বলো "কী কী করতে পারো?"');
+        say('সরি, উত্তরটা এলো না — আবার চেষ্টা করো।');
       }
       setStatus('লেখা বা মাইক — যেভাবে খুশি কথা বলো।');
     }).catch(function (err) {
       if (timer) clearTimeout(timer);
       if (thinking.parentNode) thinking.parentNode.removeChild(thinking);
-      say('সরি, Gemini-র সাথে যোগাযোগ করা যাচ্ছে না — নেট বা proxy-তে সমস্যা হতে পারে। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", অথবা "কী কী করতে পারো?"');
+      say('সরি, Gemini-র সাথে যোগাযোগ করা যাচ্ছে না — নেটে সমস্যা হতে পারে। একটু পরে আবার চেষ্টা করো।');
       setStatus('লেখা বা মাইক — যেভাবে খুশি কথা বলো।');
     });
   }
@@ -603,138 +724,158 @@
     var m = reply.match(/^\s*NAVIGATE\s*:\s*(birthday|store|games|quiz|members|home)\s*$/i);
     if (m) {
       var dest = m[1].toLowerCase();
-      if (dest === 'birthday') { goPage('birthday.html', ''); say('Birthday পেজে নিয়ে যাচ্ছি। Habib-এর জন্মদিন ০১ জানুয়ারি, Kedu-র ২৬ মে, Partho Dada-র ০৪ জুন।'); }
-      else if (dest === 'store') { goPage('store.html', 'products'); say('স্টোরে নিয়ে যাচ্ছি — ১০টা পণ্য আছে, সব ৬১% ছাড়ে।'); }
-      else if (dest === 'games') { goPage('games.html', ''); say('Games পেজে নিয়ে যাচ্ছি।'); }
-      else if (dest === 'quiz') { goPage('quiz.html', ''); say('Quiz পেজে নিয়ে যাচ্ছি।'); }
-      else if (dest === 'members') { goPage('index.html', 'members'); say('Members সেকশনে নিয়ে যাচ্ছি — Habib, Gopal, Kedu আর Partho Dada।'); }
-      else { goPage('index.html', 'home'); say('হোমে নিয়ে যাচ্ছি।'); }
+      var confirm;
+      if (dest === 'birthday') { goPage('birthday.html', ''); confirm = vary(['Birthday পেজে নিয়ে যাচ্ছি।', 'জন্মদিনের পেজ খুলে দিচ্ছি।']); }
+      else if (dest === 'store') { goPage('store.html', 'products'); confirm = vary(['স্টোরে নিয়ে যাচ্ছি।', 'স্টোর খুলে দিচ্ছি।']); }
+      else if (dest === 'games') { goPage('games.html', ''); confirm = vary(['Games পেজে নিয়ে যাচ্ছি।', 'গেমসের পেজ খুলে দিচ্ছি।']); }
+      else if (dest === 'quiz') { goPage('quiz.html', ''); confirm = vary(['Quiz পেজে নিয়ে যাচ্ছি।', 'কুইজের পেজ খুলে দিচ্ছি।']); }
+      else if (dest === 'members') { goPage('index.html', 'members'); confirm = vary(['Members সেকশনে নিয়ে যাচ্ছি।', 'মেম্বারদের কাছে নিয়ে যাচ্ছি।']); }
+      else { goPage('index.html', 'home'); confirm = vary(['হোমে নিয়ে যাচ্ছি।', 'হোমপেজে ফিরে যাচ্ছি।']); }
+      pushHistory('assistant', confirm);
+      say(confirm);
       return;
     }
+    pushHistory('assistant', reply);
+    setChips(lastProduct ? 'price' : 'default');
     say(reply);
   }
 
   function respond(text) {
-    /* Greeting / identity */
-    if (has(text, ['tumi ke', 'তুমি কে', 'ke tumi', 'কে তুমি', 'who are you', 'tomar nam', 'তোমার নাম', 'diamond agent'])) {
-      return 'আমি Diamond Agent — Three Idiots Hometown ওয়েবসাইটের ভয়েস এজেন্ট। মুখে বলো, আমি সাইটের যেকোনো জায়গায় নিয়ে যাবো, স্টোরের পণ্যের দাম আর আছে কি না বলবো, আর মেম্বারদের কথা বলবো।';
-    }
-    if (has(text, ['salam', 'সালাম', 'hello', 'hi', 'হ্যালো', 'hey', 'হাই', 'assalam'])) {
-      return 'আসসালামু আলাইকুম! আমি Diamond Agent। বলো, কোথায় নিয়ে যাবো? Birthday Corner, Store, Games, Quiz — নাকি কারো প্রোফাইল দেখবে?';
-    }
-    if (has(text, ['ki ki korte paro', 'কী কী করতে পারো', 'ki korte paro', 'help', 'সাহায্য', 'command', 'কমান্ড'])) {
-      return 'আমি যা যা পারি:\n• "Birthday Corner-এ নিয়ে চলো" — জন্মদিনের পেজে নিয়ে যাবো\n• "Store-এ নিয়ে চলো" / "Games-এ নিয়ে চলো" / "Quiz-এ নিয়ে চলো"\n• "Habib / Kedu / Partho Dada / Gopal-এর প্রোফাইল দেখাও"\n• "Hoodie 01-এর দাম কত?" / "Cap স্টোরে আছে?" — দাম আর স্টক বলবো\n• "View Details দেখাও" — পণ্যের ডিটেইলস খুলবো\n• "যোগাযোগের নম্বর দাও" — ফোন নম্বর বলবো';
-    }
-    /* Sadi / Sadia — there is NO such profile on the site. Say so honestly. */
+    /* v4: local engine does ACTIONS and FACTS only. Everything that
+       needs thinking — opinions, comparisons, recommendations,
+       greetings, small talk — goes to Gemini. No canned sentences. */
+    /* Sadi / Sadia — no such profile. One short honest fact. */
     if (has(text, ['sadi', 'সাদি', 'sadia', 'সাদিয়া'])) {
-      return 'সরি, ওয়েবসাইটে সাদি বা Sadia-র কোনো প্রোফাইল পেজ নেই। সাইটে মেম্বার মাত্র ৪ জন — Habib, Gopal, Kedu আর Partho Dada। তুমি চাইলে এদের যেকোনো একজনের প্রোফাইলে নিয়ে যেতে পারি। বলো, কার প্রোফাইল দেখবে?';
+      return 'সাইটে সাদি বা Sadia-র কোনো প্রোফাইল পেজ নেই। মেম্বার ৪ জন — Habib, Gopal, Kedu আর Partho Dada।';
     }
-    /* Member profile */
-    var member = findMember(text);
-    if (member && has(text, ['profile', 'প্রোফাইল', 'profile-e', 'dekhaw', 'দেখাও', 'niye cholo', 'নিয়ে চলো', 'ke', 'কে', 'about', 'সম্পর্কে', 'birthday', 'বার্থডে', 'জন্মদিন'])) {
-      openMember(Object.keys(MEMBERS).filter(function (k) { return MEMBERS[k] === member; })[0]);
-      return member.bn + '-এর প্রোফাইলে নিয়ে যাচ্ছি। ' + member.name + ' — ' + member.role + '। জন্মদিন ' + member.birthday + '।';
+    /* Budget finder: "৫০০ টাকার মধ্যে কী আছে?" — real prices only. */
+    var budget = parseBudget(text);
+    if (budget) {
+      var under = [];
+      PRODUCTS.forEach(function (p) { if (p.price <= budget) under.push(p); });
+      under.sort(function (a, b) { return a.price - b.price; });
+      setChips('budget');
+      if (!under.length) {
+        return bnNum(budget) + ' টাকার মধ্যে কোনো পণ্য নেই — সবচেয়ে কম দামের পণ্য Cap, ' + taka(399) + '।';
+      }
+      var bl = bnNum(budget) + ' টাকার মধ্যে যা আছে:\n';
+      under.forEach(function (p, i) { bl += (i + 1) + '. ' + p.name + ' — ' + taka(p.price) + ' (আগে ' + taka(p.oldPrice) + ')\n'; });
+      return bl.trim();
     }
-    if (member && has(text, ['kothay', 'কোথায়'])) {
-      return member.bn + ' সাইটের Members সেকশনে আছে — ' + member.role + '। প্রোফাইল দেখতে বলো "প্রোফাইল দেখাও"।';
+    /* Comparison: two products + "কোনটা ভালো / মধ্যে" — Gemini compares. */
+    var many = findAllProducts(text);
+    if (many.length >= 2 && has(text, ['moddhe', 'মধ্যে', 'konta valo', 'কোনটা ভালো', 'konta better', 'compare', 'তুলনা', 'konta kinbo', 'কোনটা কিনবো', 'konta nibo', 'কোনটা নেবো'])) {
+      rememberProduct(many[0]);
+      return null;
     }
-    /* Store: add to cart / view details — with conversation memory.
-       Never ask "which product?" twice in a row. */
+    if (many.length >= 2 && has(text, ['dam', 'দাম', 'price', 'koto', 'কত'])) {
+      return many.map(function (p) { return productLine(p); }).join('\n');
+    }
+    /* Store actions (local, with cart memory + pending action). */
     var cartWords = has(text, ['cart', 'কার্ট', 'add koro', 'অ্যাড করো', 'add to cart', 'add karo', 'যোগ করো', 'যোগ কর']);
     var detailsWords = has(text, ['details', 'ডিটেইলস', 'view details', 'বিস্তারিত', 'dekhaw', 'দেখাও', 'khulo', 'খুলো', 'khul']);
     var product = findProduct(text);
     if (product) rememberProduct(product);
     if (cartWords && !product && lastProduct) {
-      var lp = lastProduct; askedWhichProduct = false;
+      var lp = lastProduct; askedWhichProduct = false; pendingAction = null;
       addProductToCart(lp);
-      return lp.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(lp.price) + '।';
+      return cartConfirm(lp);
     }
     if (cartWords && !product && !lastProduct) {
       if (!askedWhichProduct) {
-        askedWhichProduct = true;
+        askedWhichProduct = true; pendingAction = 'cart';
         return productListText() + 'নাম বা নম্বরটা বলো, আমি কার্টে যোগ করে দেবো।';
       }
-      return 'পণ্যের নামটা বলো — যেমন Hoodie 01, Cap, বা Polo — আমি কার্টে যোগ করে দেবো।';
+      return 'পণ্যের নামটা বলো — যেমন Hoodie 01, Cap, বা Polo।';
     }
     if (detailsWords && !product && lastProduct) {
-      var dp = lastProduct;
+      var dp = lastProduct; askedWhichProduct = false; pendingAction = null;
       openProduct(dp);
-      return dp.name + '-এর ডিটেইলস খুলে দিচ্ছি। দাম ' + taka(dp.price) + ', আগে ছিল ' + taka(dp.oldPrice) + ' — ৬১% ছাড়।';
+      return detailsConfirm(dp);
     }
     if (detailsWords && !product && !lastProduct) {
       if (!askedWhichProduct) {
-        askedWhichProduct = true;
+        askedWhichProduct = true; pendingAction = 'details';
         return 'কোন পণ্যের ডিটেইলস দেখবে?\n' + productListText();
       }
       return 'পণ্যের নামটা বলো — যেমন Hoodie 01, Cap, বা Polo।';
     }
-    /* Store: product details / add to cart */
     if (product && detailsWords) {
-      askedWhichProduct = false;
+      askedWhichProduct = false; pendingAction = null;
       openProduct(product);
-      return product.name + '-এর ডিটেইলস খুলে দিচ্ছি। দাম ' + taka(product.price) + ', আগে ছিল ' + taka(product.oldPrice) + ' — ৬১% ছাড়।';
+      return detailsConfirm(product);
     }
     if (product && (cartWords || has(text, ['buy', 'কিনবো', 'kinbo', 'order']))) {
-      askedWhichProduct = false;
+      askedWhichProduct = false; pendingAction = null;
       addProductToCart(product);
-      return product.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(product.price) + '।';
+      return cartConfirm(product);
     }
     if (product && askedWhichProduct) {
-      /* User just named the product after being asked once: add it. */
+      /* Named the product after being asked once: do the pending action. */
       askedWhichProduct = false;
+      if (pendingAction === 'details') {
+        pendingAction = null;
+        openProduct(product);
+        return detailsConfirm(product);
+      }
+      pendingAction = null;
       addProductToCart(product);
-      return product.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(product.price) + '।';
+      return cartConfirm(product);
     }
+    /* Price / stock facts only — one short sentence, varied wording,
+       NO canned suggestion appended. */
     if (product && has(text, ['ache', 'আছে', 'available', 'dam', 'দাম', 'price', 'koto', 'কত', 'stock', 'স্টক'])) {
-      return 'হ্যাঁ, ' + product.name + ' স্টোরে আছে। দাম ' + taka(product.price) + ' (আগে ' + taka(product.oldPrice) + ', ৬১% ছাড়)। ডিটেইলস দেখতে বলো "View Details দেখাও", কার্টে নিতে বলো "কার্টে অ্যাড করো"।';
+      setChips('price');
+      return vary([
+        'হ্যাঁ, ' + product.name + ' স্টোরে আছে — দাম ' + taka(product.price) + ' (আগে ' + taka(product.oldPrice) + ', ৬১% ছাড়)।',
+        product.name + ' এখন স্টকে আছে, দাম ' + taka(product.price) + ' — আগের দাম ছিল ' + taka(product.oldPrice) + '।'
+      ]);
     }
-    if (product) {
-      return productLine(product) + '। ডিটেইলস দেখতে বলো "View Details দেখাও"।';
+    if (product) return null; /* opinions / "কেমন?" / comparisons -> Gemini */
+    /* Member profile: open it, one short varied confirmation. */
+    var member = findMember(text);
+    if (member && has(text, ['profile', 'প্রোফাইল', 'dekhaw', 'দেখাও', 'niye cholo', 'নিয়ে চলো', 'khulo', 'খুলো'])) {
+      openMember(Object.keys(MEMBERS).filter(function (k) { return MEMBERS[k] === member; })[0]);
+      return vary([member.bn + '-এর প্রোফাইল খুলে দিচ্ছি।', member.bn + '-এর প্রোফাইলে নিয়ে যাচ্ছি।']);
     }
-    if (has(text, ['hoodie', 'হুডি'])) {
-      return 'হুডি আছে ৪টা — Hoodie 01, Hoodie 02, Hoodie 03 আর Black Hoodie, প্রতিটা ' + taka(1099) + ' করে (আগে ' + taka(2800) + ')। কোনটা দেখবে?';
-    }
-    /* Store list / navigation */
+    /* Store list (facts) — no trailing sales patter. */
     if (has(text, ['store-e ki ache', 'স্টোরে কী আছে', 'store ki ache', 'ki ki ache', 'কী কী আছে', 'products', 'পণ্য', 'product list', 'store-er product'])) {
       var list = 'স্টোরে মোট ১০টা পণ্য আছে, সব ৬১% ছাড়ে:\n';
       PRODUCTS.forEach(function (p, i) { list += (i + 1) + '. ' + productLine(p) + '\n'; });
-      list += 'স্টোরে যেতে বলো "Store-এ নিয়ে চলো"।';
       goPage('store.html', 'products');
-      return list;
+      setChips('default');
+      return list.trim();
     }
-    if (has(text, ['store', 'স্টোর', 'shop', 'দোকান', 'shopping'])) { goPage('store.html', 'products'); return 'স্টোরে নিয়ে যাচ্ছি — ১০টা পণ্য আছে, সব ৬১% ছাড়ে।'; }
+    /* Navigation — do it, one short varied confirmation. */
+    if (has(text, ['store', 'স্টোর', 'shop', 'দোকান', 'shopping'])) { goPage('store.html', 'products'); return vary(['স্টোরে নিয়ে যাচ্ছি।', 'স্টোর খুলে দিচ্ছি।', 'চলো, স্টোরটা দেখে আসি।']); }
     if (has(text, ['birthday', 'বার্থডে', 'birth day', 'জন্মদিন'])) {
       if (document.getElementById('birthdays') || document.getElementById('birthdayCountdown')) {
         scrollToId('birthdays') || scrollToId('birthdayCountdown');
-        return 'Birthday Corner-এ নিয়ে এলাম। Habib-এর জন্মদিন ০১ জানুয়ারি, Kedu-র ২৬ মে, Partho Dada-র ০৪ জুন।';
+        return vary(['Birthday Corner-এ নিয়ে এলাম।', 'জন্মদিনের সেকশনে নিয়ে এলাম।']);
       }
       goPage('birthday.html', '');
-      return 'Birthday পেজে নিয়ে যাচ্ছি। Habib-এর জন্মদিন ০১ জানুয়ারি, Kedu-র ২৬ মে, Partho Dada-র ০৪ জুন।';
+      return vary(['Birthday পেজে নিয়ে যাচ্ছি।', 'জন্মদিনের পেজ খুলে দিচ্ছি।']);
     }
-    if (has(text, ['games', 'গেম', 'game', 'khela', 'খেলা'])) { goPage('games.html', ''); return 'Games পেজে নিয়ে যাচ্ছি।'; }
-    if (has(text, ['quiz', 'কুইজ'])) { goPage('quiz.html', ''); return 'Quiz পেজে নিয়ে যাচ্ছি।'; }
-    if (has(text, ['community', 'কমিউনিটি'])) { goPage('community.html', ''); return 'Community পেজে নিয়ে যাচ্ছি।'; }
-    if (has(text, ['members', 'মেম্বার', 'member'])) { goPage('index.html', 'members'); return 'Members সেকশনে নিয়ে যাচ্ছি — Habib, Gopal, Kedu আর Partho Dada।'; }
-    if (has(text, ['about', 'আমাদের সম্পর্কে', 'about us'])) { goPage('index.html', 'about'); return 'About সেকশনে নিয়ে যাচ্ছি।'; }
-    if (has(text, ['memories', 'স্মৃতি', 'memory'])) { goPage('index.html', 'memories'); return 'Memories সেকশনে নিয়ে যাচ্ছি।'; }
-    if (has(text, ['projects', 'প্রজেক্ট', 'project'])) { goPage('index.html', 'projects'); return 'Projects সেকশনে নিয়ে যাচ্ছি।'; }
-    if (has(text, ['app', 'অ্যাপ', 'download', 'ডাউনলোড'])) { goPage('index.html', 'official-app'); return 'অফিসিয়াল অ্যাপ ডাউনলোডের জায়গায় নিয়ে যাচ্ছি — নিচে Download বাটন আছে।'; }
-    if (has(text, ['home', 'হোম', 'hometown'])) { goPage('index.html', 'home'); return 'হোমে নিয়ে যাচ্ছি।'; }
-    /* Site knowledge */
-    if (has(text, ['offer', 'অফার', 'discount', 'ছাড়', '61'])) { return SITE.offer + ' যেমন Hoodie ' + taka(1099) + ', Cap ' + taka(399) + '।'; }
+    if (has(text, ['games', 'গেম', 'game', 'khela', 'খেলা'])) { goPage('games.html', ''); return vary(['Games পেজে নিয়ে যাচ্ছি।', 'গেমসের পেজ খুলে দিচ্ছি।']); }
+    if (has(text, ['quiz', 'কুইজ'])) { goPage('quiz.html', ''); return vary(['Quiz পেজে নিয়ে যাচ্ছি।', 'কুইজের পেজ খুলে দিচ্ছি।']); }
+    if (has(text, ['community', 'কমিউনিটি'])) { goPage('community.html', ''); return vary(['Community পেজে নিয়ে যাচ্ছি।', 'কমিউনিটির পেজ খুলে দিচ্ছি।']); }
+    if (has(text, ['members', 'মেম্বার', 'member'])) { goPage('index.html', 'members'); return vary(['Members সেকশনে নিয়ে যাচ্ছি।', 'মেম্বারদের কাছে নিয়ে যাচ্ছি।']); }
+    if (has(text, ['about', 'আমাদের সম্পর্কে', 'about us'])) { goPage('index.html', 'about'); return vary(['About সেকশনে নিয়ে যাচ্ছি।', 'আমাদের সম্পর্কে পেজ খুলে দিচ্ছি।']); }
+    if (has(text, ['memories', 'স্মৃতি', 'memory'])) { goPage('index.html', 'memories'); return vary(['Memories সেকশনে নিয়ে যাচ্ছি।', 'স্মৃতির পেজ খুলে দিচ্ছি।']); }
+    if (has(text, ['projects', 'প্রজেক্ট', 'project'])) { goPage('index.html', 'projects'); return vary(['Projects সেকশনে নিয়ে যাচ্ছি।', 'প্রজেক্টের পেজ খুলে দিচ্ছি।']); }
+    if (has(text, ['app', 'অ্যাপ', 'download', 'ডাউনলোড'])) { goPage('index.html', 'official-app'); return vary(['অফিসিয়াল অ্যাপ ডাউনলোডের জায়গায় নিয়ে যাচ্ছি।', 'অ্যাপ ডাউনলোডের সেকশন খুলে দিচ্ছি।']); }
+    if (has(text, ['home', 'হোম', 'hometown'])) { goPage('index.html', 'home'); return vary(['হোমে নিয়ে যাচ্ছি।', 'হোমপেজে ফিরে যাচ্ছি।']); }
+    /* Single facts — one short sentence each, no patter. */
+    if (has(text, ['offer', 'অফার', 'discount', 'ছাড়', '61'])) { return SITE.offer; }
     if (has(text, ['contact', 'যোগাযোগ', 'phone', 'ফোন', 'whatsapp', 'নম্বর', 'number', 'call'])) {
       return 'যোগাযোগের ফোন / WhatsApp নম্বর ' + SITE.contactPhone + '।';
     }
     if (has(text, ['members ke ke', 'মেম্বার কে কে', 'kara kara', 'কারা কারা', 'who are the members'])) {
       return 'মেম্বার ৪ জন — Habib (The Guru, Founder, জন্মদিন ০১ জানুয়ারি), Gopal (Meta AI, Digital Member), Kedu (Comedy Queen, জন্মদিন ২৬ মে), Partho Dada (জন্মদিন ০৪ জুন)।';
     }
-    if (has(text, ['site', 'সাইট', 'website', 'ওয়েবসাইট', 'ei site'])) {
-      return 'এটা Three Idiots Hometown — Habib, Gopal, Kedu আর Partho Dada-র বন্ধুত্বের ওয়েবসাইট। এখানে Members, Birthday Corner, Memories, Projects, Store, Games আর Quiz আছে।';
-    }
-    if (has(text, ['dhonnobad', 'ধন্যবাদ', 'thanks', 'thank'])) { return 'তোমাকেও ধন্যবাদ! আর কিছু লাগলে বলো — আমি এখানেই আছি।'; }
-    if (has(text, ['bye', 'বিদায়', 'alvida'])) { return 'বিদায়! আবার এসো — Diamond Agent সবসময় এখানে থাকবে।'; }
-    /* Unknown to the rule engine: return null so handleUserText can
-       try Gemini via the proxy (if configured), instead of guessing. */
+    /* Everything else — greetings, opinions, comparisons, gift/winter/
+       daily-use recommendations, cheaper alternatives, small talk —
+       Gemini thinks. Never a canned reply. */
     return null;
   }
 
@@ -770,6 +911,7 @@
         else if (typeof window.openProductDetails === 'function') { try { window.openProductDetails(pid); } catch (e) {} }
         if (panel) { panel.classList.add('open'); label.style.display = 'none'; }
         rememberProduct(p);
+        if (isAdd) { trackAgentCart(p); setChips('cart'); }
         say((isAdd ? p.name + ' কার্টে যোগ করা হয়েছে। দাম ' : p.name + '-এর ডিটেইলস খুলে দিলাম। দাম ') + taka(p.price) + '।');
       }, 800);
     } catch (e) {}
@@ -792,6 +934,8 @@
       if (!document.body) return;
       buildUI();
       restoreLastProduct();
+      restoreAgentCart();
+      renderMiniCart();
       handlePendingStoreAction();
       handlePendingProfile();
       if ('speechSynthesis' in window) {
