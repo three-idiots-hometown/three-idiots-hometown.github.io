@@ -1,370 +1,940 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Three Idiots Quiz</title>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Quiz Arena — কুইজ অ্যারেনা</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #efeaff;
+        --bg-deep: #ddd0ff;
+        --surface: #ffffff;
+        --surface-2: #f6f2ff;
+        --ink: #241a45;
+        --ink-soft: #5b5180;
+        --line: #ddd2f7;
+        --violet: #6d28d9;
+        --violet-deep: #4c1d95;
+        --gold: #d97706;
+        --gold-bright: #f59e0b;
+        --coral: #e11d48;
+        --teal: #0d9488;
+        --sky: #0284c7;
+        --good: #15803d;
+        --good-bg: #dcfce7;
+        --bad: #dc2626;
+        --bad-bg: #fee2e2;
+        --shadow: 0 18px 40px rgba(76, 29, 149, .18);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #120c24;
+          --bg-deep: #1b1136;
+          --surface: #201739;
+          --surface-2: #2a1e4d;
+          --ink: #f3efff;
+          --ink-soft: #b6aad9;
+          --line: #3d2c6e;
+          --violet: #a78bfa;
+          --violet-deep: #c4b5fd;
+          --gold: #fbbf24;
+          --gold-bright: #f59e0b;
+          --coral: #fb7185;
+          --teal: #2dd4bf;
+          --sky: #38bdf8;
+          --good: #4ade80;
+          --good-bg: #14351f;
+          --bad: #f87171;
+          --bad-bg: #3d1620;
+          --shadow: 0 18px 40px rgba(0, 0, 0, .5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Hind Siliguri", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% -4%, var(--bg-deep) 0, transparent 42%),
+          radial-gradient(circle at 95% 8%, var(--bg-deep) 0, transparent 38%),
+          var(--bg);
+        min-height: 100vh;
+      }
+      .dots {
+        position: fixed; inset: 0; pointer-events: none; opacity: .5;
+        background-image: radial-gradient(var(--line) 1.2px, transparent 1.3px);
+        background-size: 26px 26px;
+        mask-image: linear-gradient(to bottom, black, transparent 55%);
+        -webkit-mask-image: linear-gradient(to bottom, black, transparent 55%);
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; position: relative; }
+      h1, h2, h3, .display { font-family: "Baloo Da 2", "Hind Siliguri", sans-serif; }
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101522;color:#fff;
- font-family:Arial,sans-serif;padding:20px;
-}
-.container{max-width:760px;margin:25px auto}
-header{text-align:center;margin-bottom:28px}
-header h1{color:#f5c542;font-size:30px}
-header p{color:#b8c1d1}
-.panel{
- background:#1c2638;border:1px solid #34435c;
- border-radius:18px;padding:22px;margin-bottom:20px;
-}
-h2{text-align:center}
-input{
- width:100%;padding:15px;border-radius:10px;
- border:1px solid #52617b;background:#101522;
- color:white;font-size:16px;margin:15px 0;
-}
-button{
- border:0;border-radius:10px;padding:13px 18px;
- font-size:15px;font-weight:bold;cursor:pointer;
-}
-.primary{background:#f5c542;color:#171717;width:100%}
-.category{
- width:100%;display:flex;align-items:center;
- gap:15px;text-align:left;background:#26334a;
- color:white;margin:12px 0;padding:16px;
- border:1px solid #43516a;
-}
-.category:hover{background:#354662}
-.art{
- width:75px;height:75px;flex-shrink:0;
- background:#f5c542;border-radius:16px;
- display:grid;place-items:center;font-size:43px;
-}
-.category small{display:block;color:#b8c1d1;margin-top:7px}
-.hidden{display:none!important}
-#question{font-size:20px;line-height:1.6;margin:22px 0}
-.option{
- display:block;width:100%;text-align:left;
- margin:10px 0;padding:15px;
- background:#26334a;color:white;
- border:1px solid #465773;border-radius:10px;
-}
-.option:disabled{opacity:1}
-.option.correct{background:#176b48;border-color:#39d99a}
-.option.wrong{background:#843b43;border-color:#ff7777}
-#feedback{
- padding:13px;border-radius:10px;
- background:#303d54;margin:15px 0;line-height:1.5;
-}
-.topline{display:flex;justify-content:space-between;color:#f5c542}
-#leaderboard table{width:100%;border-collapse:collapse}
-#leaderboard td,#leaderboard th{
- padding:12px 6px;border-bottom:1px solid #43516a;
- text-align:center;
-}
-#leaderboard th{color:#f5c542}
-.muted{color:#aeb9ca;text-align:center;font-size:13px}
-.back{
- background:#35435b;color:white;width:100%;margin-top:12px
-}
-#categoryArt{
- text-align:center;font-size:65px;margin:10px;
-}
-</style>
-<link rel="stylesheet" href="./diamond-agent.css">
+      /* ---------- Hero ---------- */
+      .hero { text-align: center; padding: 18px 0 6px; }
+      .hero .stage {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        color: var(--ink-soft); font-weight: 600; font-size: .85rem;
+        padding: 6px 14px; border-radius: 999px;
+      }
+      .hero .stage .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: pulse 1.6s infinite; }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .55; } }
+      .hero h1 {
+        margin: 10px 0 2px; font-size: clamp(2.6rem, 9vw, 4.4rem); line-height: 1.05; font-weight: 800;
+        background: linear-gradient(92deg, var(--violet) 10%, var(--coral) 55%, var(--gold-bright) 95%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .hero p { margin: 4px auto 0; max-width: 520px; color: var(--ink-soft); font-size: 1.02rem; }
+      .hero .crew { margin-top: 10px; font-weight: 600; color: var(--ink-soft); font-size: .92rem; }
+      .hero .crew b { color: var(--ink); }
+
+      /* ---------- Panels ---------- */
+      .panel {
+        background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 22px; margin-top: 22px;
+      }
+      .panel h2 { margin: 0 0 4px; font-size: 1.35rem; }
+      .panel .sub { color: var(--ink-soft); margin: 0 0 16px; font-size: .95rem; }
+      label.field-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: .98rem; }
+      input[type="text"] {
+        width: 100%; padding: 13px 16px; font: inherit; font-size: 1.05rem;
+        border: 2px solid var(--line); border-radius: 14px;
+        background: var(--surface-2); color: var(--ink);
+      }
+      input[type="text"]:focus { outline: none; border-color: var(--violet); }
+
+      /* ---------- Category tiles ---------- */
+      .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      @media (min-width: 640px) { .cats { grid-template-columns: repeat(3, 1fr); } }
+      .cat {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+        text-align: left; cursor: pointer; font: inherit;
+        background: var(--surface-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 16px; padding: 16px;
+        transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+        min-height: 44px;
+      }
+      .cat:hover { transform: translateY(-2px); }
+      .cat .ic {
+        width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+        color: #fff; flex: none;
+      }
+      .cat .ic svg { width: 24px; height: 24px; }
+      .cat .t { font-family: "Baloo Da 2", sans-serif; font-weight: 700; font-size: 1.08rem; line-height: 1.15; }
+      .cat .d { font-size: .83rem; color: var(--ink-soft); line-height: 1.35; }
+      .cat[aria-pressed="true"] { border-color: var(--violet); box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 30%, transparent); background: var(--surface); }
+      .cat[data-cat="bangladesh"] .ic { background: linear-gradient(135deg, #059669, #dc2626); }
+      .cat[data-cat="science"] .ic { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+      .cat[data-cat="sports"] .ic { background: linear-gradient(135deg, #d97706, #f59e0b); }
+      .cat[data-cat="world"] .ic { background: linear-gradient(135deg, #6d28d9, #a855f7); }
+      .cat[data-cat="brain"] .ic { background: linear-gradient(135deg, #db2777, #f43f5e); }
+      .cat[data-cat="mixed"] .ic { background: linear-gradient(135deg, #0d9488, #84cc16); }
+      .cat[data-cat="idiots"] { border-color: var(--gold-bright); background: color-mix(in srgb, var(--gold-bright) 9%, var(--surface)); }
+      .cat[data-cat="idiots"] .ic { background: linear-gradient(135deg, #b45309, #f59e0b); }
+      .cat .badge-new {
+        margin-left: auto; background: var(--gold-bright); color: #fff;
+        font-size: .68rem; font-weight: 800; letter-spacing: .04em;
+        padding: 3px 9px; border-radius: 999px; font-family: "Baloo Da 2", sans-serif;
+      }
+
+      /* ---------- Difficulty ---------- */
+      .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 14px; padding: 6px; }
+      .seg button {
+        font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px;
+        background: transparent; color: var(--ink-soft); padding: 10px 6px; min-height: 44px;
+      }
+      .seg button small { display: block; font-weight: 500; font-size: .75rem; }
+      .seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+      .seg button[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
+
+      .btn {
+        font-family: "Baloo Da 2", sans-serif; font-weight: 700; cursor: pointer;
+        border: 0; border-radius: 14px; padding: 14px 22px; font-size: 1.12rem;
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 52px; transition: transform .15s ease, filter .15s ease;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn-primary { background: linear-gradient(92deg, var(--violet), var(--coral)); color: #fff; width: 100%; box-shadow: 0 12px 26px rgba(225, 29, 72, .28); }
+      .btn-primary:hover { filter: brightness(1.07); }
+      .btn-ghost { background: var(--surface-2); color: var(--ink); border: 2px solid var(--line); }
+      .btn-gold { background: linear-gradient(92deg, var(--gold-bright), var(--gold)); color: #fff; }
+      .start-row { display: grid; gap: 10px; margin-top: 18px; }
+      @media (min-width: 640px) { .start-row { grid-template-columns: 1fr auto; } .btn-primary { width: auto; padding-inline: 34px; } }
+
+      .rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .rules span {
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 6px 12px; font-size: .85rem; font-weight: 600; color: var(--ink-soft);
+        display: inline-flex; align-items: center; gap: 7px;
+      }
+      .rules svg { width: 15px; height: 15px; color: var(--gold); flex: none; }
+
+      /* ---------- Leaderboard ---------- */
+      .board-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .board-list li {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 10px 14px; font-weight: 600;
+      }
+      .board-list .rank {
+        width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center;
+        background: var(--violet); color: #fff; font-family: "Baloo Da 2", sans-serif; font-weight: 700;
+      }
+      .board-list li:nth-child(1) .rank { background: var(--gold-bright); }
+      .board-list .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .board-list .meta { color: var(--ink-soft); font-size: .82rem; font-weight: 500; }
+      .board-list .pts { font-family: "Baloo Da 2", sans-serif; font-weight: 800; color: var(--violet); }
+      .empty-note { color: var(--ink-soft); text-align: center; padding: 14px 0 6px; }
+
+      /* ---------- Quiz screen ---------- */
+      .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+      .hud .chip {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 8px 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px;
+        font-size: .95rem;
+      }
+      .hud .chip svg { width: 16px; height: 16px; }
+      .hud .chip.score { color: var(--violet); }
+      .hud .chip.streak { color: var(--coral); }
+      .hud .chip.streak.hot { background: var(--bad-bg); border-color: var(--coral); }
+      .hud .spacer { flex: 1; }
+      .icon-btn {
+        width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line);
+        background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center;
+      }
+      .icon-btn svg { width: 20px; height: 20px; }
+
+      .timer-track { height: 12px; border-radius: 999px; background: var(--surface-2); border: 1.5px solid var(--line); overflow: hidden; margin-top: 14px; }
+      .timer-fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), var(--sky)); transition: width .1s linear; }
+      .timer-fill.low { background: linear-gradient(90deg, var(--coral), var(--gold-bright)); }
+
+      .qcard { margin-top: 16px; }
+      .qcard .qmeta { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); font-weight: 600; font-size: .9rem; margin-bottom: 10px; }
+      .qcard .qmeta .catname { color: var(--violet); font-weight: 700; }
+      .qtext { font-family: "Baloo Da 2", sans-serif; font-size: clamp(1.3rem, 4.6vw, 1.7rem); font-weight: 700; line-height: 1.35; margin: 0 0 20px; }
+      .opts { display: grid; gap: 12px; }
+      @media (min-width: 640px) { .opts { grid-template-columns: 1fr 1fr; } }
+      .opt {
+        font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px;
+        background: var(--surface-2); color: var(--ink); border: 2px solid var(--line);
+        border-radius: 14px; padding: 14px 16px; font-size: 1.03rem; font-weight: 600; min-height: 56px;
+        transition: border-color .15s ease, transform .15s ease, background .15s ease;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--violet); transform: translateY(-1px); }
+      .opt .letter {
+        width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center;
+        background: var(--surface); border: 1.5px solid var(--line);
+        font-family: "Baloo Da 2", sans-serif; font-weight: 800; color: var(--violet);
+      }
+      .opt.correct { background: var(--good-bg); border-color: var(--good); }
+      .opt.correct .letter { background: var(--good); color: #fff; border-color: var(--good); }
+      .opt.wrong { background: var(--bad-bg); border-color: var(--bad); animation: shake .4s ease; }
+      .opt.wrong .letter { background: var(--bad); color: #fff; border-color: var(--bad); }
+      .opt.hidden-opt { visibility: hidden; }
+      .opt:disabled { cursor: default; opacity: .92; }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+      .why {
+        margin-top: 16px; border-radius: 14px; padding: 14px 16px; font-size: .98rem; line-height: 1.55;
+        background: var(--surface-2); border: 1.5px dashed var(--violet); display: none;
+      }
+      .why.show { display: block; }
+      .why b { color: var(--violet); }
+
+      .lifelines { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+      .life {
+        flex: 1 1 140px; font: inherit; font-weight: 700; cursor: pointer; min-height: 48px;
+        border-radius: 12px; border: 2px solid var(--gold); color: var(--gold);
+        background: color-mix(in srgb, var(--gold-bright) 10%, var(--surface));
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px;
+      }
+      .life svg { width: 18px; height: 18px; }
+      .life:disabled { opacity: .38; cursor: default; border-color: var(--line); color: var(--ink-soft); background: var(--surface-2); }
+      .next-row { margin-top: 16px; display: none; }
+      .next-row.show { display: block; }
+      .next-row .btn { width: 100%; }
+
+      /* ---------- Result ---------- */
+      .result-hero { text-align: center; }
+      .score-ring { position: relative; width: 168px; height: 168px; margin: 6px auto 10px; }
+      .score-ring svg { transform: rotate(-90deg); }
+      .score-ring .num {
+        position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+      }
+      .score-ring .num b { font-family: "Baloo Da 2", sans-serif; font-size: 2.5rem; line-height: 1; display: block; }
+      .score-ring .num span { color: var(--ink-soft); font-size: .85rem; font-weight: 600; }
+      .grade { font-family: "Baloo Da 2", sans-serif; font-size: 1.7rem; font-weight: 800; margin: 4px 0 2px; }
+      .grade-sub { color: var(--ink-soft); margin: 0; }
+      .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+      @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+      .stat { background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 10px; text-align: center; }
+      .stat b { font-family: "Baloo Da 2", sans-serif; font-size: 1.45rem; display: block; }
+      .stat span { color: var(--ink-soft); font-size: .83rem; font-weight: 600; }
+      .result-actions { display: grid; gap: 10px; margin-top: 20px; }
+      @media (min-width: 640px) { .result-actions { grid-template-columns: 1fr 1fr; } }
+
+      .review { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .review li { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--surface-2); }
+      .review .rq { font-weight: 700; margin: 0 0 6px; line-height: 1.45; }
+      .review .ra { margin: 0; font-size: .93rem; color: var(--ink-soft); line-height: 1.5; }
+      .review .ra .ok { color: var(--good); font-weight: 700; }
+      .review .ra .no { color: var(--bad); font-weight: 700; }
+      .review li.is-ok { border-color: var(--good); }
+      .review li.is-no { border-color: var(--bad); }
+
+      .hidden { display: none !important; }
+      footer { text-align: center; color: var(--ink-soft); font-size: .88rem; margin-top: 30px; }
+      #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation-duration: .001s !important; transition-duration: .001s !important; }
+      }
+    </style>
+      <link rel="stylesheet" href="./diamond-agent.css">
 </head>
+  <body>
+    <div class="dots" aria-hidden="true"></div>
+    <canvas id="confetti" class="hidden" aria-hidden="true"></canvas>
+    <div class="wrap">
 
-<body>
-<div class="container">
+      <header class="hero">
+        <span class="stage"><span class="dot"></span> লাইভ গেম শো &middot; থ্রি ইডিয়টস হোমটাউন</span>
+        <h1>কুইজ অ্যারেনা</h1>
+        <p>দশটা প্রশ্ন, টিকটিক ঘড়ি, আর তিনটা লাইফলাইন। ধারাবাহিক সঠিক উত্তরে স্ট্রিক বোনাস — দেখা যাক আজকের চ্যাম্পিয়ন কে হয়!</p>
+        <p class="crew">খেলোয়াড়: <b>Habib</b> &middot; <b>Gopal</b> &middot; <b>Kedu</b> &middot; <b>Partho Dada</b> — অথবা তুমি নিজে!</p>
+      </header>
 
-<header>
-<h1>THREE IDIOTS QUIZ</h1>
-<p>মাথা খাটান, উত্তর দিন, আর হাসতে থাকুন!</p>
-</header>
+      <!-- ============ HOME ============ -->
+      <section id="screen-home">
+        <div class="panel">
+          <h2>খেলা শুরু করো</h2>
+          <p class="sub">নাম লেখো, একটা বিভাগ বেছে নাও, তারপর মঞ্চে ওঠো। প্রতিটি রাউন্ডে ১০টি প্রশ্ন আসবে। এবারের প্রধান আকর্ষণ — নিজেদের গ্রুপ নিয়েই আলাদা <b>থ্রি ইডিয়টস</b> রাউন্ড!</p>
 
-<section class="panel" id="nameSection">
-<h2>আপনার নাম কী?</h2>
-<p class="muted">কুইজে অংশ নিতে নিজের নাম লিখুন</p>
-<input id="playerName" maxlength="30" placeholder="আপনার নাম লিখুন">
-<button class="primary" onclick="enterQuiz()">কুইজে প্রবেশ করুন</button>
-</section>
+          <label class="field-label" for="player-name">তোমার নাম</label>
+          <input type="text" id="player-name" placeholder="যেমন: Habib" maxlength="24" autocomplete="off" />
 
-<section class="panel hidden" id="categorySection">
-<h2 id="welcome"></h2>
-<p class="muted">আপনার পছন্দের কুইজ বেছে নিন</p>
+          <label class="field-label" style="margin-top:20px;">বিভাগ বেছে নাও</label>
+          <div class="cats" id="cats" role="group" aria-label="কুইজের বিভাগ">
+            <button type="button" class="cat" data-cat="idiots" aria-pressed="true">
+              <span style="display:flex; align-items:flex-start; width:100%;">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <span class="badge-new">প্রধান রাউন্ড</span>
+              </span>
+              <span class="t">থ্রি ইডিয়টস</span>
+              <span class="d">Habib, Gopal, Kedu আর Partho Dada — নিজেদের গ্রুপকে কতটা চেনো?</span>
+            </button>
+            <button type="button" class="cat" data-cat="mixed" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></span>
+              <span class="t">মিক্সড ব্যাগ</span>
+              <span class="d">সব বিভাগ থেকে মিলিয়ে — সবচেয়ে মজার রাউন্ড</span>
+            </button>
+            <button type="button" class="cat" data-cat="bangladesh" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4c4-2 8 2 16 0v10c-8 2-12-2-16 0"/></svg></span>
+              <span class="t">বাংলাদেশ</span>
+              <span class="d">নদী, সৈকত, জাতীয় সবকিছু — নিজের দেশকে কতটা চেনো?</span>
+            </button>
+            <button type="button" class="cat" data-cat="science" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7 15h10"/></svg></span>
+              <span class="t">বিজ্ঞান ও মহাকাশ</span>
+              <span class="d">গ্রহ, গ্যাস, আবিষ্কার আর শরীরের রহস্য</span>
+            </button>
+            <button type="button" class="cat" data-cat="sports" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+              <span class="t">খেলাধুলা</span>
+              <span class="d">ক্রিকেট, ফুটবল, অলিম্পিক — খেলার মাঠের জ্ঞান</span>
+            </button>
+            <button type="button" class="cat" data-cat="world" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+              <span class="t">বিশ্ব ও সাধারণ জ্ঞান</span>
+              <span class="d">মহাদেশ, রাজধানী, বিখ্যাত ছবি আর নদীর গল্প</span>
+            </button>
+            <button type="button" class="cat" data-cat="brain" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A5.5 5.5 0 0 0 4 7.5c0 2.2 1.3 3.4 2.3 4.6.7.9 1.2 1.7 1.2 2.9h4c0-1.2.5-2 1.2-2.9C13.7 10.9 15 9.7 15 7.5A5.5 5.5 0 0 0 9.5 2Z" transform="translate(2.5 0)"/><path d="M10 19h5"/><path d="M10.5 22h4"/></svg></span>
+              <span class="t">মগজ ধাঁধা</span>
+              <span class="d">চালাকি প্রশ্ন — সোজা মনে হলেও উত্তরটা প্যাঁচানো!</span>
+            </button>
+          </div>
 
-<button class="category" onclick="startQuiz('kedu')">
-<span class="art">👧🏻</span>
-<span><b>কেদুকে নিয়ে কুইজ</b><small>হাসি, ধাঁধা আর অদ্ভুত কাণ্ড!</small></span>
-</button>
+          <label class="field-label" style="margin-top:20px;">কঠিনতা</label>
+          <div class="seg" id="diff-seg" role="group" aria-label="কঠিনতার মাত্রা">
+            <button type="button" data-diff="easy" aria-pressed="false">সহজ<small>প্রশ্নে ৩০ সেকেন্ড</small></button>
+            <button type="button" data-diff="normal" aria-pressed="true">মাঝারি<small>প্রশ্নে ২০ সেকেন্ড</small></button>
+            <button type="button" data-diff="hard" aria-pressed="false">কঠিন<small>প্রশ্নে ১২ সেকেন্ড &middot; বেশি পয়েন্ট</small></button>
+          </div>
 
-<button class="category" onclick="startQuiz('sadi')">
-<span class="art">🧑🏻‍🎓</span>
-<span><b>সাদীকে নিয়ে কুইজ</b><small>বুদ্ধি, মজা আর উল্টাপাল্টা প্রশ্ন!</small></span>
-</button>
+          <div class="start-row">
+            <button type="button" class="btn btn-primary" id="btn-start">খেলা শুরু করো</button>
+            <button type="button" class="btn btn-gold" id="btn-challenge">চ্যালেঞ্জ মোড: ৫ প্রশ্ন &middot; ডবল পয়েন্ট</button>
+          </div>
 
-<button class="category" onclick="startQuiz('dada')">
-<span class="art">🧔🏻</span>
-<span><b>দাদাকে নিয়ে কুইজ</b><small>দাদার কাণ্ডকারখানা!</small></span>
-</button>
+          <div class="rules" aria-label="লাইফলাইন ও নিয়ম">
+            <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-4z"/></svg> ফিফটি-ফিফটি: ভুল অপশন দুটো মুছে যাবে</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg> +১০ সেকেন্ড: ঘড়িতে বাড়তি সময়</span>
+            <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4z"/><path d="M17 4h2v16h-2z"/></svg> স্কিপ: একটা প্রশ্ন এড়িয়ে যাও</span>
+            <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1-.5-1.8-1-2.5 2.8 1.2 4.5 3.6 4.5 6.5A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.5C5.5 9 10.5 6.5 12 2z"/></svg> টানা ৩টি সঠিক = স্ট্রিক বোনাস</span>
+          </div>
+        </div>
 
-<button class="category" onclick="startQuiz('three')">
-<span class="art">👨‍👩‍👧</span>
-<span><b>Three Idiots Quiz</b><small>তিনজনের আজব দুনিয়া!</small></span>
-</button>
-</section>
+        <div class="panel">
+          <h2>আজকের লিডারবোর্ড</h2>
+          <p class="sub">এই সেশনেই খেলা স্কোরগুলো এখানে জমা হয়। বন্ধুদের হারিয়ে শীর্ষে ওঠো!</p>
+          <ul class="board-list" id="board-home"></ul>
+          <p class="empty-note" id="board-home-empty">এখনো কেউ খেলেনি — প্রথম নামটা তোমারই হোক!</p>
+        </div>
+      </section>
 
-<section class="panel hidden" id="quizSection">
-<div id="categoryArt"></div>
-<div class="topline">
-<span id="categoryName"></span>
-<span id="progress"></span>
-</div>
-<h2 id="question"></h2>
-<div id="options"></div>
-<div id="feedback" class="hidden"></div>
-<button class="primary" id="nextButton" onclick="nextQuestion()" disabled>পরের প্রশ্ন</button>
-</section>
+      <!-- ============ QUIZ ============ -->
+      <section id="screen-quiz" class="hidden">
+        <div class="hud">
+          <span class="chip" id="hud-q">প্রশ্ন ১/১০</span>
+          <span class="chip score" id="hud-score">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
+            <span id="score-val">০</span>
+          </span>
+          <span class="chip streak" id="hud-streak">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1-.5-1.8-1-2.5 2.8 1.2 4.5 3.6 4.5 6.5A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.5C5.5 9 10.5 6.5 12 2z"/></svg>
+            স্ট্রিক <span id="streak-val">০</span>
+          </span>
+          <span class="spacer"></span>
+          <button type="button" class="icon-btn" id="btn-sound" aria-label="শব্দ চালু বা বন্ধ">
+            <svg id="ic-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+            <svg id="ic-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-quit" aria-label="খেলা ছেড়ে দাও">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
 
-<section class="panel hidden" id="resultSection">
-<h2>কুইজ শেষ!</h2>
-<h1 id="finalScore" style="color:#f5c542;text-align:center"></h1>
-<p id="resultMessage" style="text-align:center"></p>
-<button class="primary" onclick="showCategories()">অন্য কুইজ খেলুন</button>
-</section>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
 
-<section class="panel" id="leaderboard">
-<h2>🏆 Leaderboard</h2>
-<table>
-<thead><tr><th>স্থান</th><th>নাম</th><th>স্কোর</th></tr></thead>
-<tbody id="leaderRows"></tbody>
-</table>
-<p class="muted">এই ব্রাউজারে সংরক্ষিত স্কোর</p>
-</section>
+        <div class="panel qcard">
+          <div class="qmeta"><span class="catname" id="q-cat">মিক্সড ব্যাগ</span><span id="q-time">২০ সেকেন্ড বাকি</span></div>
+          <p class="qtext" id="q-text"></p>
+          <div class="opts" id="q-opts"></div>
+          <div class="why" id="q-why"></div>
+          <div class="lifelines" id="lifelines">
+            <button type="button" class="life" id="life-fifty">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-4z"/></svg>
+              ফিফটি-ফিফটি
+            </button>
+            <button type="button" class="life" id="life-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+              +১০ সেকেন্ড
+            </button>
+            <button type="button" class="life" id="life-skip">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4z"/><path d="M17 4h2v16h-2z"/></svg>
+              স্কিপ করো
+            </button>
+          </div>
+          <div class="next-row" id="next-row">
+            <button type="button" class="btn btn-primary" id="btn-next">পরের প্রশ্ন</button>
+          </div>
+        </div>
+      </section>
 
-</div>
+      <!-- ============ RESULT ============ -->
+      <section id="screen-result" class="hidden">
+        <div class="panel result-hero">
+          <div class="score-ring">
+            <svg width="168" height="168" viewBox="0 0 168 168">
+              <circle cx="84" cy="84" r="74" fill="none" stroke="var(--line)" stroke-width="12"/>
+              <circle id="ring-fill" cx="84" cy="84" r="74" fill="none" stroke="var(--violet)" stroke-width="12" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465"/>
+            </svg>
+            <div class="num"><div><b id="final-score">০</b><span>মোট পয়েন্ট</span></div></div>
+          </div>
+          <p class="grade" id="grade-title"></p>
+          <p class="grade-sub" id="grade-sub"></p>
+          <div class="stats">
+            <div class="stat"><b id="stat-correct">০/১০</b><span>সঠিক উত্তর</span></div>
+            <div class="stat"><b id="stat-acc">০%</b><span>নির্ভুলতা</span></div>
+            <div class="stat"><b id="stat-streak">০</b><span>সেরা স্ট্রিক</span></div>
+            <div class="stat"><b id="stat-time">০ সেকেন্ড</b><span>গড় সময় / প্রশ্ন</span></div>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="btn-again">আবার খেলো</button>
+            <button type="button" class="btn btn-ghost" id="btn-home">বিভাগ বদলাও</button>
+          </div>
+        </div>
 
-<script>
-const questions = {
+        <div class="panel">
+          <h2>লিডারবোর্ড</h2>
+          <p class="sub">তোমার স্কোর বোর্ডে জমা হয়েছে।</p>
+          <ul class="board-list" id="board-result"></ul>
+        </div>
 
-kedu: [
-["একদিন কেদু চাঁদে গেল। গিয়ে দেখল সেখানে Wi-Fi নেই। সে প্রথমে কী করবে?",["চাঁদে রাউটার বসাবে","চাঁদকে হটস্পট বানাবে","পৃথিবীতে ফিরে আসবে","চাঁদকে কল করবে"],1,"চাঁদও এখন নেটওয়ার্কের চিন্তায় অস্থির!"],
-["কেদু পরীক্ষার হলে গিয়ে কলম খুঁজে পেল না। তখন কী লিখবে?",["মুখে উত্তর বলবে","হাওয়ায় লিখবে","প্রশ্নপত্রকে কলম বানাবে","পরীক্ষককে কলম ধার দেবে"],3,"কলম না থাকলেও ধার নেওয়ার বুদ্ধি আছে!"],
-["কেদু যদি আয়নার সামনে দাঁড়িয়ে নিজের সঙ্গে ঝগড়া করে, কে জিতবে?",["কেদু","আয়না","দুজনেই","আয়না পালিয়ে যাবে"],2,"দুই পক্ষই একই মানুষ, তাই শান্তিচুক্তি!"],
-["কেদু এক কেজি তুলা আর এক কেজি লোহা তুলল। কোনটা ভারী?",["তুলা","লোহা","দুটো সমান","কেদুর অজুহাত"],2,"ওজন সমান, কিন্তু তুলা দেখতে বেশি!"],
-["কেদু যদি ঘুমানোর আগে অ্যালার্ম দেয়, অ্যালার্ম সকালে কী করবে?",["কেদুকে ডাকবে","নিজেই ঘুমাবে","ছুটি চাইবে","কেদুর অনুমতি নেবে"],2,"অ্যালার্মও বুঝেছে, আজ আর লাভ নেই!"],
-["কেদু একদিন মাছকে জিজ্ঞেস করল, তুমি পানিতে থাকো কেন? মাছ কী বলবে?",["বাসা ভাড়া কম","পানি ছাড়া Wi-Fi চলে না","সাঁতার শেখার জন্য","কেদুর প্রশ্ন এড়াতে"],3,"মাছও প্রশ্নের হাত থেকে বাঁচতে চায়!"],
-["কেদু যদি ফ্রিজ খুলে ঠান্ডা খুঁজে না পায়, কী করবে?",["ফ্রিজকে কম্বল দেবে","ঠান্ডাকে ফোন করবে","ফ্রিজের সঙ্গে ঝগড়া করবে","বরফকে জিজ্ঞেস করবে"],3,"বরফই ঠান্ডার আসল বিশেষজ্ঞ!"],
-["কেদু একদিন বই খুলে দেখল সব পৃষ্ঠা সাদা। কেন?",["বই ছুটি নিয়েছে","লেখাগুলো লুকিয়েছে","কেদু উল্টো দিক থেকে পড়ছে","প্রিন্টার ঘুমিয়েছে"],0,"বইয়েরও বিশ্রাম দরকার!"],
-["কেদু যদি নিজের ছায়াকে হারিয়ে ফেলে, কোথায় খুঁজবে?",["আলমারিতে","আয়নায়","রোদে","বালিশের নিচে"],2,"রোদ ছাড়া ছায়ার চাকরি চলে না!"],
-["কেদু একটি গোল রুটি বানাতে গিয়ে চৌকো বানাল। এখন কী করবে?",["কম্পাস দিয়ে গোল করবে","রুটিকে ঘুরাবে","চৌকো পৃথিবী ঘোষণা করবে","রুটিকে বৃত্তের নাম দেবে"],3,"নাম পাল্টালেই সব সমস্যার সমাধান!"],
-["কেদু যদি মশাকে বলে আমাকে কামড়িও না, মশা কী উত্তর দেবে?",["আমি চাকরি করি","আপনার রক্তে অফার আছে","আমি ভুল নম্বরে এসেছি","আমি শুধু দেখতে এসেছি"],1,"মশারও নাকি বিশেষ অফার চলছে!"],
-["কেদু একদিন ঘড়িকে জিজ্ঞেস করল সময় কত। ঘড়ি চুপ কেন?",["ব্যাটারি শেষ","সময় গোপন","কেদু নিজেই ঘড়ি","ঘড়ি লজ্জা পেয়েছে"],0,"ব্যাটারি ছাড়া সময়ও আটকে যায়!"],
-["কেদু যদি বৃষ্টির দিনে ছাতা নিয়ে বের হয়, কিন্তু ছাতার নিচে পানি পড়ে, কী সমস্যা?",["ছাতা ছিদ্রযুক্ত","মেঘ নিচে নেমেছে","ছাতা কাঁদছে","বৃষ্টি ছাতা চেনে না"],0,"ছাতারও সার্ভিসিং দরকার!"],
-["কেদু একদিন নিজের নাম ভুলে গেল। তখন কী করবে?",["নিজেকে পরিচয় দেবে","জাতীয় পরিচয়পত্র দেখবে","বন্ধুকে জিজ্ঞেস করবে","নতুন নাম রাখবে"],2,"বন্ধুরা না থাকলে পরিচয়ই বিপদে!"],
-["কেদু যদি পাখিকে বলে উড়তে শেখাও, পাখি কী বলবে?",["আগে ডানা কিনুন","আপনি আগে চেষ্টা করুন","ফ্লাইট বুক করুন","আমি শিক্ষক নই"],1,"শিক্ষকেরও সীমা আছে!"]
-],
+        <div class="panel">
+          <h2>উত্তরগুলো দেখে নাও</h2>
+          <p class="sub">কোনটা ভুল হলো, আর সঠিক উত্তরটা কী ছিল — সব এখানে।</p>
+          <ul class="review" id="review-list"></ul>
+        </div>
+      </section>
 
-sadi: [
-["সাদী ওয়েবসাইট বানিয়ে দেখল ওয়েবসাইট তাকে সালাম দিচ্ছে। কী হয়েছে?",["কোডে ভদ্রতা ঢুকেছে","কম্পিউটার বিয়ে করেছে","মাউস কথা শিখেছে","ইন্টারনেট ছুটি নিয়েছে"],0,"এখন ওয়েবসাইটও ভদ্রলোক!"],
-["সাদী যদি নিজের জন্য রোবট বানায়, রোবট প্রথমে কী চাইবে?",["বেতন","চার্জার","ছুটি","আরেকটা রোবট"],1,"চার্জ ছাড়া কোনো বিপ্লব হয় না!"],
-["সাদী একদিন Google-কে জিজ্ঞেস করল, আমি কে? Google কী বলবে?",["আপনি সাদী","সার্চ করে দেখুন","আমি জানি না","আপনার পাসওয়ার্ড দিন"],1,"নিজেকে জানতেও এখন সার্চ লাগে!"],
-["সাদী যদি এক মিনিটে ১০০টি কাজ করার পরিকল্পনা করে, প্রথম কাজ কী হবে?",["পরিকল্পনা করা","ঘড়ি বন্ধ করা","চা খাওয়া","কাজগুলোকে ছুটি দেওয়া"],0,"পরিকল্পনাই সবচেয়ে বড় কাজ!"],
-["সাদী কম্পিউটারকে বলল দ্রুত হও। কম্পিউটার কী বলল?",["আগে RAM দাও","আমি দৌড়াতে পারি না","আমাকে পানি দাও","আমি মানুষ নই"],0,"কম্পিউটারেরও নিজের দাবি আছে!"],
-["সাদী যদি নিজের ছবি দেখে বলে এই লোকটা কে, তখন কী হবে?",["আয়না উত্তর দেবে","ক্যামেরা ক্ষমা চাইবে","ছবি হাসবে","ফোন রিস্টার্ট হবে"],0,"আয়নার সামনে পরিচয় যাচাই!"],
-["সাদী একদিন ইন্টারনেট ছাড়া ওয়েবসাইট খুলল। কী দেখবে?",["নিজের ধৈর্য","সমুদ্র","টেলিভিশন","চাঁদ"],0,"ইন্টারনেট না থাকলে ধৈর্যের পরীক্ষা!"],
-["সাদী যদি ক্যালকুলেটরকে ২+২ জিজ্ঞেস করে আর উত্তর আসে ৫, কী করবে?",["ক্যালকুলেটরকে ছুটি দেবে","৫ মেনে নেবে","গণিত বদলাবে","আরেকটি ক্যালকুলেটর আনবে"],3,"দ্বিতীয় মতামত নেওয়া জরুরি!"],
-["সাদী যদি নিজের ছুটির জন্য আবেদন করে, অনুমোদন কে দেবে?",["নিজেই","কেদু","দাদা","কম্পিউটার"],0,"নিজের বস নিজেই!"],
-["সাদী যদি ঘুমের মধ্যে স্বপ্নে কাজ করে, সকালে কী বলবে?",["আজ কাজ শেষ","ওভারটাইম চাই","স্বপ্নটা সেভ করো","আরেকটু ঘুমাই"],0,"স্বপ্নের অফিসে কাজ শেষ!"],
-["সাদী যদি মাউস হারিয়ে ফেলে, কম্পিউটার কী করবে?",["বিড়াল ডাকবে","কিবোর্ড দিয়ে খুঁজবে","মন খারাপ করবে","নিজেই হাঁটবে"],0,"মাউস হারালে বিড়ালই সন্দেহভাজন!"],
-["সাদী একদিন নিজের ওয়েবসাইটে ঢুকে নিজেকেই খুঁজে পেল না। কারণ কী?",["লগইন ভুল","সাইট তাকে চিনেনি","নাম ভুলে গেছে","ওয়েবসাইট লুকোচুরি খেলছে"],3,"ওয়েবসাইটও খেলায় মেতে উঠেছে!"],
-["সাদী যদি এক কাপ চায়ে চিনি না দিয়ে মিষ্টি আশা করে, কী হবে?",["চা মিষ্টি হবে","চা প্রতিবাদ করবে","চিনি নিজে আসবে","কাপ বদলাবে"],1,"চায়েরও অধিকার আছে!"],
-["সাদী যদি রোবটকে বলে আমাকে বস বলে ডাকো, রোবট কী বলবে?",["জি বস","আগে পরিচয় দিন","আপনি কে","বসের বেতন কত"],0,"রোবটও নিয়ম মেনে চলে!"],
-["সাদী যদি একদিন পৃথিবীর সব কাজ শেষ করে ফেলে, তারপর কী করবে?",["নতুন কাজ বানাবে","ঘুমাবে","কেদুকে ডাকবে","কাজের তালিকা হারাবে"],0,"কাজ শেষ? এবার নতুন কাজ বানাও!"]
-],
+      <footer>কুইজ অ্যারেনা — থ্রি ইডিয়টস হোমটাউনের বন্ধুদের জন্য ভালোবাসা দিয়ে বানানো।</footer>
+    </div>
 
-dada: [
-["দাদা যদি চশমা খুঁজতে গিয়ে চশমা চোখে দেখতে পান, তখন কী হবে?",["চশমা লজ্জা পাবে","দাদা জিতে যাবেন","চশমা ছুটি নেবে","সবাই হাততালি দেবে"],1,"খোঁজার অভিযান সফল!"],
-["দাদা যদি এক কাপ চা বানিয়ে চামচ দিয়ে চা খেতে চান, কী সমস্যা?",["চামচ ছোট","চা পালিয়েছে","কাপ নেই","চামচ ছুটি নিয়েছে"],0,"চামচ দিয়ে চা খাওয়া কঠিন!"],
-["দাদা যদি মোবাইলকে বালিশ ভেবে মাথার নিচে রাখেন, কী হবে?",["মোবাইল ঘুমাবে","অ্যালার্ম মাথায় বাজবে","ফোন স্বপ্ন দেখবে","চার্জ বাড়বে"],1,"অ্যালার্মের নতুন ঠিকানা!"],
-["দাদা যদি মাছ ধরতে গিয়ে জালেই আটকে যান, মাছ কী করবে?",["উদ্ধার করবে","হাসবে","জাল কাটবে","পুলিশ ডাকবে"],1,"মাছের কাছে আজ দাদা বিনোদন!"],
-["দাদা যদি একদিন নিজের সঙ্গে দাবা খেলেন, কে জিতবে?",["দাদা","দাদার অন্য পক্ষ","দাবার বোর্ড","ঘুঁটি"],2,"বোর্ডের ওপরই সব নির্ভর!"],
-["দাদা যদি রান্না করতে গিয়ে লবণের বদলে চিনি দেন, খাবারের নাম কী হবে?",["মিষ্টি বিরিয়ানি","লবণ চা","চিনির তরকারি","নতুন আবিষ্কার"],3,"রান্নার জগতে নতুন অধ্যায়!"],
-["দাদা যদি ঘড়ির কাঁটা থামিয়ে বলেন সময় থেমে গেছে, কী উত্তর দেবেন?",["ঘড়ি ঠিক আছে","সময় ছুটি নিয়েছে","কাঁটা ক্লান্ত","সবাই অপেক্ষা করছে"],0,"ঘড়ির ব্যাটারি দেখুন আগে!"],
-["দাদা যদি দরজায় নক করে নিজেই ভেতর থেকে উত্তর দেন, কী হয়েছে?",["দুই দাদা","দরজা কথা বলে","দাদা নিজের সঙ্গে কথা বলেন","বাড়িতে মিটিং"],2,"নিজের সঙ্গেই বৈঠক!"],
-["দাদা যদি বালিশকে জিজ্ঞেস করেন আজ ঘুম কেমন হলো, বালিশ কী বলবে?",["আপনিই বলুন","আমি তো জেগে ছিলাম","স্বপ্ন ভালো ছিল","আমারও ছুটি চাই"],1,"বালিশের ঘুম নেই!"],
-["দাদা যদি জুতা পরে ঘরের ভেতর হাঁটেন আর বাইরে যেতে ভুলে যান, কী হবে?",["জুতা রাগ করবে","বাইরের রাস্তা মিস করবে","ঘরটাই ভ্রমণ হবে","কোনোটিই নয়"],2,"ঘরেই বিশ্বভ্রমণ!"],
-["দাদা যদি একদিন নিজের নাম Google-এ সার্চ করেন, কী পাবেন?",["নিজের নাম","চায়ের দোকান","চাঁদের ছবি","কেদুর রিপোর্ট"],0,"নাম সার্চে নামই আসার কথা!"],
-["দাদা যদি ছাতা নিয়ে রোদে দাঁড়ান, কী বলবেন?",["বৃষ্টি আসুক","রোদকে ভয় পাই","ছাতা পরীক্ষা করছি","মেঘ কোথায়"],2,"ছাতার ফিটনেস টেস্ট!"],
-["দাদা যদি টিভির রিমোট ফ্রিজে রেখে দেন, কোথায় খুঁজবেন?",["ফ্রিজে","টিভির নিচে","বালিশে","চাঁদে"],0,"ঠান্ডা মাথায় খুঁজলেই পাওয়া যায়!"],
-["দাদা যদি ক্যালেন্ডারের পাতা ছিঁড়ে বলেন সময় কমিয়ে দিলাম, কী হবে?",["সময় কমবে","ক্যালেন্ডার পাতলা হবে","দিন বাড়বে","মাস পালাবে"],1,"সময় নয়, কাগজ কমল!"],
-["দাদা যদি নিজের ছায়াকে বলেন আমার পেছনে এসো না, ছায়া কী করবে?",["আলো বন্ধ হলে হারাবে","সামনে চলে যাবে","দৌড়াবে","উত্তর দেবে"],0,"আলো বন্ধ হলেই ছায়ার ছুটি!"]
-],
+    <script>
+    "use strict";
+    /* ================= প্রশ্ন ভাণ্ডার (সব প্রশ্ন এই পেজের জন্যই লেখা) ================= */
+    var BANK = {
+      idiots: { name: "থ্রি ইডিয়টস", items: [
+        { q: "থ্রি ইডিয়টস হোমটাউন গ্রুপে মোট কতজন সদস্য আছে?", o: ["৩ জন", "৪ জন", "৫ জন", "৭ জন"], a: 1, w: "Habib, Gopal, Kedu আর Partho Dada — এই চারজন মিলেই থ্রি ইডিয়টস হোমটাউন!" },
+        { q: "গ্রুপের সবচেয়ে প্রিমিয়াম VIP সদস্য কে — যার প্রোফাইল সোনালি রঙের?", o: ["Gopal", "Kedu", "Partho Dada", "Habib"], a: 3, w: "Habib — মানে আমাদের Boss! তার প্রোফাইলটাই সবার মধ্যে সবচেয়ে প্রিমিয়াম সোনালি VIP ডিজাইনের।" },
+        { q: "Kedu-র প্রোফাইল ছবিতে কোন প্রাণীটি আছে?", o: ["কালো বো পরা সাদা বিড়াল", "একটা কুকুর", "একটা খরগোশ", "একটা টিয়া পাখি"], a: 0, w: "কালো বো পরা সাদা বিড়ালটাই এখন Kedu-র প্রোফাইল ছবি — দেখলেই চেনা যায়!" },
+        { q: "Gopal-এর প্রোফাইল ছবিতে কোন লোগোটি দেখা যায়?", o: ["Google-এর লোগো", "Meta AI-এর লোগো", "YouTube-এর লোগো", "TikTok-এর লোগো"], a: 1, w: "Gopal-এর প্রোফাইলে নীল-সায়ান রঙের Meta AI লুপ লোগো — তার নীল থিমের সঙ্গে একদম মিলে গেছে।" },
+        { q: "Habib-এর জন্মদিন কবে?", o: ["৩১ ডিসেম্বর", "১৪ এপ্রিল", "১ জানুয়ারি", "২১ ফেব্রুয়ারি"], a: 2, w: "১ জানুয়ারি — নতুন বছরের প্রথম দিনেই Boss-এর জন্মদিন, মানে বছরটা শুরুই হয় পার্টি দিয়ে!" },
+        { q: "Kedu-র জন্মদিন কবে?", o: ["২৬ মে", "৪ জুন", "১ জানুয়ারি", "১৬ ডিসেম্বর"], a: 0, w: "Kedu-র জন্মদিন ২৬ মে — গ্রীষ্মের ঠিক মাঝখানে কেক কাটার দিন।" },
+        { q: "Partho Dada-র জন্মদিন কবে?", o: ["২৬ মে", "১ জানুয়ারি", "২৫ ডিসেম্বর", "৪ জুন"], a: 3, w: "Partho Dada-র জন্মদিন ৪ জুন — Kedu-র জন্মদিনের ঠিক কয়েক দিন পরেই!" },
+        { q: "ওয়েবসাইটে কথা বলা যায় এমন ভয়েস এজেন্টটির নাম কী?", o: ["রুবি এজেন্ট", "ডায়মন্ড এজেন্ট", "স্যাফায়ার এজেন্ট", "পার্ল এজেন্ট"], a: 1, w: "ডায়মন্ড এজেন্ট — তাকে বললেই সে সাইট ঘুরিয়ে দেখায়, স্টোরের পণ্যের দাম বলে, এমনকি কার্টেও যোগ করে দেয়!" },
+        { q: "Habib থ্রি ইডিয়টস হোমটাউন ওয়েবসাইটটি মূলত কী দিয়ে বানিয়েছিলেন?", o: ["ল্যাপটপ দিয়ে", "ডেস্কটপ কম্পিউটার দিয়ে", "শুধু মোবাইল ফোন দিয়ে", "ট্যাবলেট দিয়ে"], a: 2, w: "ভাবা যায়! পুরো ওয়েবসাইটটা বানানো হয়েছে শুধু একটা মোবাইল ফোন দিয়ে — ল্যাপটপ বা পিসি ছাড়াই।" },
+        { q: "Habib-এর স্ত্রীর নাম কী — যাকে সবাই ভাবি বলে ডাকে?", o: ["Sadia", "Sumaiya", "Sharmin", "Sabrina"], a: 0, w: "Sadia ভাবি — তার কথাতেই Muse এই গ্রুপের জন্য আরেকটা সুযোগ পেয়েছিল!" }
+      ]},
+      bangladesh: { name: "বাংলাদেশ", items: [
+        { q: "বাংলাদেশের জাতীয় ফল কোনটি?", o: ["আম", "কাঁঠাল", "লিচু", "কলা"], a: 1, w: "কাঁঠাল বাংলাদেশের জাতীয় ফল — গ্রীষ্মে গাছে গাছে ঝুলে থাকে এই বিশাল ফল।" },
+        { q: "বিশ্বের দীর্ঘতম সমুদ্র সৈকত কোনটি?", o: ["পতেঙ্গা", "কুয়াকাটা", "কক্সবাজার", "সেন্ট মার্টিন"], a: 2, w: "কক্সবাজার সৈকত প্রায় ১২০ কিলোমিটার লম্বা — বিশ্বের দীর্ঘতম অবিচ্ছিন্ন বালুকাময় সৈকত।" },
+        { q: "বাংলাদেশের জাতীয় মাছ কোনটি?", o: ["রুই", "কাতলা", "ইলিশ", "পাবদা"], a: 2, w: "ইলিশ জাতীয় মাছ — পদ্মার ইলিশের স্বাদ নিয়ে তো কথাই নেই!" },
+        { q: "বাংলাদেশের স্বাধীনতা দিবস কবে পালিত হয়?", o: ["২১ ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "১৪ এপ্রিল"], a: 1, w: "১৯৭১ সালের ২৬ মার্চ স্বাধীনতার ঘোষণা আসে; ১৬ ডিসেম্বর বিজয় দিবস।" },
+        { q: "জাতীয় সংগীত 'আমার সোনার বাংলা' কার লেখা?", o: ["কাজী নজরুল ইসলাম", "জসীমউদ্দীন", "রবীন্দ্রনাথ ঠাকুর", "সুকান্ত ভট্টাচার্য"], a: 2, w: "রবীন্দ্রনাথ ঠাকুরের লেখা গানের প্রথম দশ লাইন জাতীয় সংগীত হিসেবে গাওয়া হয়।" },
+        { q: "ঢাকার পুরনো নাম কী ছিল?", o: ["জাহাঙ্গীরনগর", "সোনারগাঁও", "বিক্রমপুর", "ঢাকেশ্বরী"], a: 0, w: "মোগল আমলে সম্রাট জাহাঙ্গীরের নামে ঢাকার নাম হয়েছিল জাহাঙ্গীরনগর।" },
+        { q: "বাংলাদেশের জাতীয় পাখি কোনটি?", o: ["ময়না", "দোয়েল", "টিয়া", "শালিক"], a: 1, w: "সাদা-কালো দোয়েল জাতীয় পাখি — দুই টাকার নোটেও তার ছবি দেখা যায়।" },
+        { q: "সুন্দরবন সবচেয়ে বেশি বিখ্যাত কোন প্রাণীর জন্য?", o: ["হাতি", "রয়েল বেঙ্গল টাইগার", "হরিণ", "কুমির"], a: 1, w: "ম্যানগ্রোভ বন সুন্দরবন রয়েল বেঙ্গল টাইগারের বিখ্যাত আবাস।" },
+        { q: "বাংলাদেশের মুদ্রার নাম কী?", o: ["রুপি", "দিনার", "টাকা", "রিয়াল"], a: 2, w: "বাংলাদেশের মুদ্রা টাকা — প্রতীক ৳।" },
+        { q: "কোন নদীকে 'বাংলাদেশের প্রাণ' বলা হয়?", o: ["পদ্মা", "তিস্তা", "কর্ণফুলী", "ধলেশ্বরী"], a: 0, w: "পদ্মা নদী দেশের সবচেয়ে বড় ও প্রাণবন্ত নদীগুলোর একটি।" }
+      ]},
+      science: { name: "বিজ্ঞান ও মহাকাশ", items: [
+        { q: "পানির রাসায়নিক সংকেত কোনটি?", o: ["CO2", "O2", "H2O", "NaCl"], a: 2, w: "দুটি হাইড্রোজেন আর একটি অক্সিজেন পরমাণু মিলে পানি — H2O।" },
+        { q: "সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?", o: ["শুক্র", "বুধ", "মঙ্গল", "পৃথিবী"], a: 1, w: "বুধ সূর্যের সবচেয়ে কাছে — মাত্র ৮৮ দিনে সূর্যকে একবার ঘুরে আসে।" },
+        { q: "প্রাপ্তবয়স্ক মানুষের শরীরে মোট কয়টি হাড় থাকে?", o: ["১৮৬", "২০৬", "২২৬", "৩০৬"], a: 1, w: "জন্মের সময় হাড় থাকে প্রায় ৩০০, বড় হলে জোড়া লেগে দাঁড়ায় ২০৬-এ।" },
+        { q: "আলোর গতি প্রতি সেকেন্ডে প্রায় কত?", o: ["৩০০ কিমি", "৩,০০০ কিমি", "৩০ হাজার কিমি", "৩ লাখ কিমি"], a: 3, w: "আলো সেকেন্ডে প্রায় ৩ লাখ কিলোমিটার যায় — পৃথিবী সাড়ে সাতবার ঘোরা যায়!" },
+        { q: "গাছপালা বাতাস থেকে কোন গ্যাস শোষণ করে?", o: ["অক্সিজেন", "নাইট্রোজেন", "কার্বন ডাই অক্সাইড", "হাইড্রোজেন"], a: 2, w: "সালোকসংশ্লেষণে গাছ কার্বন ডাই অক্সাইড নিয়ে অক্সিজেন ছাড়ে।" },
+        { q: "সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?", o: ["শনি", "নেপচুন", "বৃহস্পতি", "ইউরেনাস"], a: 2, w: "বৃহস্পতি এত বড় যে তার ভেতরে ১,৩০০টি পৃথিবী ঢুকে যাবে!" },
+        { q: "মাধ্যাকর্ষণ শক্তির ধারণা দিয়ে বিখ্যাত বিজ্ঞানী কে?", o: ["আইনস্টাইন", "নিউটন", "গ্যালিলিও", "এডিসন"], a: 1, w: "আপেল পড়া দেখে নিউটনের মাথায় মাধ্যাকর্ষণের ভাবনা আসে — এমনটাই গল্প।" },
+        { q: "নিচের কোনটি ধাতু নয়?", o: ["লোহা", "তামা", "সালফার", "অ্যালুমিনিয়াম"], a: 2, w: "সালফার একটি অধাতু — হলুদ রঙের এই মৌল আগ্নেয়গিরির আশেপাশে পাওয়া যায়।" },
+        { q: "চাঁদে প্রথম পা রাখা মানুষ কে?", o: ["ইউরি গ্যাগারিন", "নীল আর্মস্ট্রং", "বাজ অলড্রিন", "মাইকেল কলিন্স"], a: 1, w: "১৯৬৯ সালে অ্যাপোলো-১১ মিশনে নীল আর্মস্ট্রং প্রথম চাঁদে পা রাখেন।" },
+        { q: "গাছ যে প্রক্রিয়ায় নিজের খাবার তৈরি করে তাকে কী বলে?", o: ["শ্বসন", "বাষ্পীভবন", "সালোকসংশ্লেষণ", "পরাগায়ণ"], a: 2, w: "সূর্যের আলো, পানি আর কার্বন ডাই অক্সাইড দিয়ে গাছ সালোকসংশ্লেষণে খাবার বানায়।" }
+      ]},
+      sports: { name: "খেলাধুলা", items: [
+        { q: "বাংলাদেশের জাতীয় খেলা কোনটি?", o: ["ফুটবল", "ক্রিকেট", "কাবাডি", "হকি"], a: 2, w: "কাবাডি বাংলাদেশের জাতীয় খেলা — 'রেইড' দিলেই শুরু হয় আসল উত্তেজনা!" },
+        { q: "ফুটবল ম্যাচে এক দলে মাঠে কতজন খেলোয়াড় থাকে?", o: ["৯", "১০", "১১", "১২"], a: 2, w: "গোলরক্ষকসহ এক দলে ১১ জন খেলোয়াড় মাঠে থাকে।" },
+        { q: "অলিম্পিক গেমস কত বছর পর পর অনুষ্ঠিত হয়?", o: ["২ বছর", "৩ বছর", "৪ বছর", "৫ বছর"], a: 2, w: "গ্রীষ্মকালীন অলিম্পিক প্রতি চার বছরে একবার বসে।" },
+        { q: "২০১৯ ক্রিকেট বিশ্বকাপ জিতেছিল কোন দল?", o: ["ভারত", "অস্ট্রেলিয়া", "নিউজিল্যান্ড", "ইংল্যান্ড"], a: 3, w: "রোমাঞ্চকর ফাইনালে সুপার ওভারের পর ইংল্যান্ড প্রথমবার বিশ্বকাপ জেতে।" },
+        { q: "ক্রিকেটে এক ওভারে কয়টি বল থাকে?", o: ["৪", "৫", "৬", "৮"], a: 2, w: "এক ওভার মানে ৬টি বৈধ বল।" },
+        { q: "ম্যারাথন দৌড়ের দূরত্ব প্রায় কত?", o: ["১০ কিমি", "২১ কিমি", "৪২ কিমি", "১০০ কিমি"], a: 2, w: "পূর্ণ ম্যারাথন ৪২.১৯৫ কিলোমিটার — পা দুটোর জন্য সত্যিকারের পরীক্ষা!" },
+        { q: "টেনিসে শূন্য পয়েন্টকে কী বলা হয়?", o: ["ডিউস", "লাভ", "এস", "সেট"], a: 1, w: "টেনিসে ০ পয়েন্টকে বলা হয় 'লাভ' — নামটা শুনতে রোমান্টিক হলেও পয়েন্ট শূন্য!" },
+        { q: "প্রথম আধুনিক অলিম্পিক অনুষ্ঠিত হয় কত সালে?", o: ["১৮৯৬", "১৯০০", "১৯১২", "১৯২৪"], a: 0, w: "১৮৯৬ সালে গ্রিসের এথেন্সে প্রথম আধুনিক অলিম্পিক বসে।" },
+        { q: "দাবা খেলায় রাজা একবারে সর্বোচ্চ কয় ঘর যেতে পারে?", o: ["১ ঘর", "২ ঘর", "৪ ঘর", "যত খুশি"], a: 0, w: "রাজা যেকোনো দিকে মাত্র এক ঘর করে এগোয় — তাই তাকে বাঁচানোই খেলার প্রাণ।" },
+        { q: "'মাস্টার ব্লাস্টার' নামে বিখ্যাত ক্রিকেটার কে?", o: ["ব্রায়ান লারা", "শচীন তেন্ডুলকার", "রিকি পন্টিং", "জ্যাক ক্যালিস"], a: 1, w: "শচীন তেন্ডুলকারকে 'মাস্টার ব্লাস্টার' ও 'লিটল মাস্টার' দুই নামেই ডাকা হয়।" }
+      ]},
+      world: { name: "বিশ্ব ও সাধারণ জ্ঞান", items: [
+        { q: "বিশ্বের সবচেয়ে বড় মহাদেশ কোনটি?", o: ["আফ্রিকা", "এশিয়া", "ইউরোপ", "উত্তর আমেরিকা"], a: 1, w: "এশিয়া আয়তন ও জনসংখ্যা — দুই দিকেই বিশ্বের সবচেয়ে বড় মহাদেশ।" },
+        { q: "জাপানের মুদ্রার নাম কী?", o: ["ইউয়ান", "ওন", "ইয়েন", "রিংগিত"], a: 2, w: "জাপানের মুদ্রা ইয়েন — প্রতীক ¥।" },
+        { q: "'মোনালিসা' ছবিটি এঁকেছেন কে?", o: ["ভ্যান গঘ", "পাবলো পিকাসো", "লিওনার্দো দা ভিঞ্চি", "মাইকেল অ্যাঞ্জেলো"], a: 2, w: "লিওনার্দো দা ভিঞ্চির আঁকা মোনালিসা প্যারিসের লুভর জাদুঘরে রাখা আছে।" },
+        { q: "বিশ্বের দীর্ঘতম নদী কোনটি?", o: ["আমাজন", "নীল", "ইয়াংসি", "মিসিসিপি"], a: 1, w: "নীল নদ প্রায় ৬,৬৫০ কিলোমিটার লম্বা — আফ্রিকার ১১টি দেশ ছুঁয়ে গেছে।" },
+        { q: "অস্ট্রেলিয়ার রাজধানী কোনটি?", o: ["সিডনি", "মেলবোর্ন", "ক্যানবেরা", "পার্থ"], a: 2, w: "অনেকে সিডনি ভাবে, কিন্তু অস্ট্রেলিয়ার রাজধানী আসলে ক্যানবেরা।" },
+        { q: "পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?", o: ["আটলান্টিক", "ভারত মহাসাগর", "প্রশান্ত", "উত্তর মেরু"], a: 2, w: "প্রশান্ত মহাসাগর পৃথিবীর মোট জলভাগের প্রায় অর্ধেক জুড়ে আছে।" },
+        { q: "বিখ্যাত পিরামিডগুলো কোন দেশে অবস্থিত?", o: ["গ্রিস", "মিশর", "মেক্সিকো", "ইতালি"], a: 1, w: "মিশরের গিজার পিরামিড প্রায় সাড়ে চার হাজার বছর ধরে দাঁড়িয়ে আছে।" },
+        { q: "সূর্য কোন দিকে ওঠে?", o: ["পশ্চিমে", "উত্তরে", "পূর্বে", "দক্ষিণে"], a: 2, w: "পৃথিবী পশ্চিম থেকে পূর্বে ঘোরে বলেই সূর্য পূর্বে ওঠে বলে মনে হয়।" },
+        { q: "বিশ্বের সবচেয়ে ছোট মহাদেশ কোনটি?", o: ["ইউরোপ", "অস্ট্রেলিয়া", "আফ্রিকা", "অ্যান্টার্কটিকা"], a: 1, w: "অস্ট্রেলিয়া সবচেয়ে ছোট মহাদেশ — একই সঙ্গে একটি দেশও।" },
+        { q: "কোন প্রাণীকে 'মরুভূমির জাহাজ' বলা হয়?", o: ["ঘোড়া", "গাধা", "উট", "হাতি"], a: 2, w: "পানি ছাড়া অনেক দিন চলতে পারে বলে উটকে মরুভূমির জাহাজ বলা হয়।" }
+      ]},
+      brain: { name: "মগজ ধাঁধা", items: [
+        { q: "ধারা: ২, ৬, ১২, ২০, ৩০, … এর পরের সংখ্যা কত?", o: ["৩৬", "৪০", "৪২", "৪৪"], a: 2, w: "প্রতিটি সংখ্যা n × (n+1): ১×২, ২×৩, ৩×৪… তাই পরেরটি ৬×৭ = ৪২।" },
+        { q: "তিনটি আপেল ছিল। তুমি দুটি নিয়ে নিলে — তোমার কাছে এখন কয়টি আপেল?", o: ["০টি", "১টি", "২টি", "৩টি"], a: 2, w: "তুমি যেই দুটি নিয়েছ, সেই দুটিই তোমার কাছে — উত্তর ২টি!" },
+        { q: "কোন জিনিস ভাঙলেই তবেই কাজে লাগে?", o: ["ঘড়ি", "ডিম", "আয়না", "তালা"], a: 1, w: "ডিম না ভাঙলে রান্নাই করা যায় না — ভাঙলেই সে কাজের!" },
+        { q: "১ কেজি তুলা আর ১ কেজি লোহার মধ্যে কোনটা বেশি ভারী?", o: ["লোহা", "তুলা", "দুটোই সমান", "বলা যাবে না"], a: 2, w: "দুটোই ১ কেজি — আয়তনে তুলা বড়, কিন্তু ওজন একদম সমান।" },
+        { q: "কোন মাসে ২৮ দিন থাকে?", o: ["শুধু ফেব্রুয়ারি", "সব মাসেই", "শুধু লিপ ইয়ারে", "কোনোটিতেই না"], a: 1, w: "সব মাসেই অন্তত ২৮ দিন থাকে — ফেব্রুয়ারিতে ঠিক ২৮ (বা ২৯) দিনই শেষ।" },
+        { q: "ধারা: ১, ১, ২, ৩, ৫, ৮, … এর পরের সংখ্যা কত?", o: ["১১", "১২", "১৩", "১৫"], a: 2, w: "ফিবোনাচ্চি ধারা — প্রতিটি সংখ্যা আগের দুটির যোগফল: ৫+৮ = ১৩।" },
+        { q: "এক কৃষকের ১৭টি ভেড়া ছিল। ৯টি ছাড়া সব মারা গেল। বেঁচে রইল কয়টি?", o: ["০টি", "৮টি", "৯টি", "১৭টি"], a: 2, w: "'৯টি ছাড়া সব' মানে ওই ৯টিই বেঁচে আছে — উত্তর ৯টি।" },
+        { q: "কোন জিনিস যত বেশি নেওয়া হয়, তত বড় হয়?", o: ["ব্যাগ", "গর্ত", "বেলুন", "ছায়া"], a: 1, w: "গর্ত থেকে মাটি নিলেই গর্ত বড় হয় — নেওয়া মানেই বাড়া!" },
+        { q: "৫টি মোমবাতি জ্বলছিল। ২টি নিভিয়ে দিলে শেষ পর্যন্ত কয়টি মোমবাতি থাকবে?", o: ["৫টি", "৩টি", "২টি", "০টি"], a: 2, w: "জ্বলন্ত ৩টি গলে শেষ হয়ে যাবে; নেভানো ২টিই অক্ষত থাকবে।" },
+        { q: "বাবার একজন ছেলে আছে, কিন্তু সে কারো ভাই নয়। এটা কীভাবে সম্ভব?", o: ["ছেলেটি আসলে তার মেয়ে", "সে একমাত্র সন্তান — তার কোনো ভাইবোনই নেই", "বাবা ভুল বলছেন", "এটা শুধু স্বপ্নে সম্ভব"], a: 1, w: "ভাইবোনই না থাকলে সে কারো ভাই হবেই বা কীভাবে! একমাত্র সন্তান মানেই কারো ভাই নয়।" }
+      ]}
+    };
+    var CAT_KEYS = ["mixed", "idiots", "bangladesh", "science", "sports", "world", "brain"];
+    var CAT_NAMES = { mixed: "মিক্সড ব্যাগ", idiots: "থ্রি ইডিয়টস", bangladesh: "বাংলাদেশ", science: "বিজ্ঞান ও মহাকাশ", sports: "খেলাধুলা", world: "বিশ্ব ও সাধারণ জ্ঞান", brain: "মগজ ধাঁধা" };
+    var DIFFS = {
+      easy:   { label: "সহজ",   secs: 30, base: 100 },
+      normal: { label: "মাঝারি", secs: 20, base: 100 },
+      hard:   { label: "কঠিন",  secs: 12, base: 150 }
+    };
+    var BN = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+    function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[+d]; }); }
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    function $(id) { return document.getElementById(id); }
 
-three: [
-["তিন বন্ধু একসঙ্গে রেস্টুরেন্টে গিয়ে একটি প্লেট খাবার অর্ডার করল। কে আগে খাবে?",["যে আগে বসেছে","যে বিল দেবে","যে দ্রুত হাত চালাবে","প্লেট"],2,"বন্ধুত্ব থাক, খাবারের সময় প্রতিযোগিতা!"],
-["তিনজন মিলে লুকোচুরি খেলছে। একজন লুকানোর বদলে নিজের নাম বলে দিল। কে?",["কেদু","সাদী","দাদা","তিনজনই"],3,"লুকোচুরি না, পরিচয় পর্ব!"],
-["তিনজনের কাছে একটি ছাতা। বৃষ্টি শুরু হলে কী হবে?",["একজন ছাতা ধরবে","তিনজন একসঙ্গে ঢুকবে","ছাতা পদত্যাগ করবে","বৃষ্টি থামবে"],2,"ছাতার ওপর অতিরিক্ত চাপ!"],
-["তিন বন্ধু একসঙ্গে ছবি তুলতে গেল। ক্যামেরা কার ছবি তুলবে?",["যে সামনে","যে হাসবে","তিনজনের","ক্যামেরাম্যানের"],2,"গ্রুপ ছবি, গ্রুপেরই হবে!"],
-["তিনজন একসঙ্গে সিদ্ধান্ত নিল আজ কেউ কথা বলবে না। প্রথমে কে কথা বলবে?",["কেদু","সাদী","দাদা","যে সিদ্ধান্ত ঘোষণা করেছে"],3,"সিদ্ধান্ত জানাতেও তো কথা লাগে!"],
-["তিনজনের কাছে দুইটি চেয়ার। চতুর্থ চেয়ার কোথা থেকে আসবে?",["আলমারি","কল্পনা","পাশের বাড়ি","কেউ দাঁড়িয়ে থাকবে"],3,"একজনের জন্য দাঁড়ানোর অভিজ্ঞতা!"],
-["তিন বন্ধু একটি ঘড়ির দিকে তাকিয়ে আছে। ঘড়ি বন্ধ। সময় কত?",["বারোটা","একটা","যে সময় থেমেছে","জানা যাবে না"],2,"ঘড়ি থামলে সময়ের খবরও থামে!"],
-["তিনজন মিলে পিৎজা অর্ডার করল। পিৎজা এলো না। এখন কী করবে?",["আবার অর্ডার","পিৎজাকে খুঁজবে","রেস্টুরেন্টে ফোন","তিনজন মিলে ক্ষুধার্ত থাকবে"],2,"ফোন করাই সবচেয়ে বাস্তবসম্মত!"],
-["তিন বন্ধু নদীর ধারে দাঁড়িয়ে। একজন বলল পানি শুকিয়ে গেছে। কীভাবে বুঝবে?",["নদীতে নামবে","মাছকে জিজ্ঞেস করবে","পানি দেখবে","ছবি তুলবে"],2,"চোখের সামনে পানি, তবু পরীক্ষা!"],
-["তিনজন একটি গাড়িতে উঠল, কিন্তু গাড়ির চাকা নেই। গাড়িটি কী?",["খেলনা গাড়ি","বাস","ট্রেন","বিমান"],0,"চাকা নেই, খেলনা হতে পারে!"],
-["তিন বন্ধু একই স্বপ্ন দেখল। সকালে কে আগে গল্প বলবে?",["যে আগে উঠবে","যে বেশি মনে রাখবে","যে জোরে বলবে","তিনজন একসঙ্গে"],1,"স্বপ্ন মনে রাখাই আসল ব্যাপার!"],
-["তিনজন মিলে একটি গোপন কথা রাখল। চতুর্থজন কীভাবে জানল?",["দেয়াল বলেছে","কেউ বলে দিয়েছে","বাতাস শুনেছে","কোনোটিই নয়"],1,"গোপন কথা ফাঁসের পুরোনো নিয়ম!"],
-["তিন বন্ধু একসঙ্গে পরীক্ষা দিতে গেল। একজন প্রশ্নপত্র উল্টো করে ধরেছে। কী করবে?",["সোজা করবে","উল্টোই লিখবে","পরীক্ষককে ডাকবে","ছবি তুলবে"],0,"প্রথমে প্রশ্নপত্র সোজা করুন!"],
-["তিনজন একসঙ্গে চাঁদ দেখতে গেল। একজন বলল চাঁদ হারিয়ে গেছে। কী সমস্যা?",["মেঘে ঢাকা","দিনের আলো","চাঁদ ছুটি নিয়েছে","চোখ বন্ধ"],0,"মেঘের আড়ালে চাঁদ লুকিয়েছে!"],
-["তিন বন্ধু মিলে পৃথিবী ঘুরতে বের হলো। প্রথমে কোথায় যাবে?",["চাঁদে","নিজেদের বাড়ির বাইরে","মঙ্গল গ্রহে","সমুদ্রের নিচে"],1,"বিশ্বভ্রমণের প্রথম ধাপ দরজা পার হওয়া!"]
-]
+    /* ---------- শব্দ (WebAudio) ---------- */
+    var audioCtx = null, soundOn = true;
+    function beep(freq, dur, type, delay) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var t = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type || "sine"; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur);
+      } catch (e) { /* শব্দ না বাজলেও খেলা চলবে */ }
+    }
+    function sndClick() { beep(520, .07, "triangle"); }
+    function sndGood() { beep(660, .12, "sine"); beep(880, .18, "sine", .1); }
+    function sndBad() { beep(220, .22, "sawtooth"); beep(160, .28, "sawtooth", .08); }
+    function sndWin() { [523, 659, 784, 1046].forEach(function (f, i) { beep(f, .2, "triangle", i * .12); }); }
 
-};
+    /* ---------- অবস্থা ---------- */
+    var state = {
+      screen: "home", cat: "idiots", diff: "normal", challenge: false,
+      deck: [], idx: 0, score: 0, streak: 0, bestStreak: 0, correct: 0,
+      totalTime: 0, answered: 0, locked: false,
+      timeLeft: 0, timeLimit: 20, timerId: null, qStart: 0,
+      life: { fifty: true, time: true, skip: true },
+      records: [], board: []
+    };
 
-const categoryInfo={
-kedu:{name:"কেদুকে নিয়ে কুইজ",art:"👧🏻"},
-sadi:{name:"সাদীকে নিয়ে কুইজ",art:"🧑🏻‍🎓"},
-dada:{name:"দাদাকে নিয়ে কুইজ",art:"🧔🏻"},
-three:{name:"Three Idiots Quiz",art:"👨‍👩‍👧"}
-};
+    function show(screen) {
+      state.screen = screen;
+      $("screen-home").classList.toggle("hidden", screen !== "home");
+      $("screen-quiz").classList.toggle("hidden", screen !== "quiz");
+      $("screen-result").classList.toggle("hidden", screen !== "result");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-let player="";
-let activeQuestions=[];
-let current=0;
-let score=0;
-let answered=false;
-let activeCategory="";
+    /* ---------- হোম: বিভাগ ও কঠিনতা বাছাই ---------- */
+    $("cats").addEventListener("click", function (e) {
+      var btn = e.target.closest(".cat"); if (!btn) return;
+      state.cat = btn.getAttribute("data-cat");
+      Array.prototype.forEach.call($("cats").querySelectorAll(".cat"), function (c) {
+        c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+      });
+      sndClick();
+    });
+    $("diff-seg").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-diff]"); if (!btn) return;
+      state.diff = btn.getAttribute("data-diff");
+      Array.prototype.forEach.call($("diff-seg").querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      sndClick();
+    });
 
-function show(id){
-document.querySelectorAll("#nameSection,#categorySection,#quizSection,#resultSection")
-.forEach(el=>el.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-}
+    /* ---------- ডেক তৈরি ---------- */
+    function buildDeck() {
+      var pool = [];
+      if (state.cat === "mixed") {
+        CAT_KEYS.slice(1).forEach(function (k) {
+          shuffle(BANK[k].items).slice(0, 3).forEach(function (it) { pool.push({ item: it, cat: k }); });
+        });
+        pool = shuffle(pool).slice(0, 10);
+      } else {
+        pool = shuffle(BANK[state.cat].items).map(function (it) { return { item: it, cat: state.cat }; });
+      }
+      var n = state.challenge ? 5 : Math.min(10, pool.length);
+      return pool.slice(0, n).map(function (entry) {
+        var order = shuffle([0, 1, 2, 3]);
+        return {
+          q: entry.item.q, why: entry.item.w, cat: entry.cat,
+          opts: order.map(function (i) { return entry.item.o[i]; }),
+          a: order.indexOf(entry.item.a)
+        };
+      });
+    }
 
-function enterQuiz(){
-const name=document.getElementById("playerName").value.trim();
-if(!name){alert("আগে আপনার নাম লিখুন!");return;}
-player=name;
-document.getElementById("welcome").textContent="স্বাগতম, "+player+"!";
-show("categorySection");
-}
+    /* ---------- খেলা শুরু ---------- */
+    function startGame(challenge) {
+      state.challenge = !!challenge;
+      state.deck = buildDeck();
+      state.idx = 0; state.score = 0; state.streak = 0; state.bestStreak = 0;
+      state.correct = 0; state.totalTime = 0; state.answered = 0; state.records = [];
+      state.life = { fifty: true, time: true, skip: true };
+      $("life-fifty").disabled = false; $("life-time").disabled = false; $("life-skip").disabled = false;
+      show("quiz");
+      nextQuestion();
+    }
+    $("btn-start").addEventListener("click", function () { sndClick(); startGame(false); });
+    $("btn-challenge").addEventListener("click", function () { sndClick(); startGame(true); });
 
-function startQuiz(category){
-activeCategory=category;
-activeQuestions=[...questions[category]]
-.sort(()=>Math.random()-0.5).slice(0,5);
-current=0;
-score=0;
-document.getElementById("categoryName").textContent=categoryInfo[category].name;
-document.getElementById("categoryArt").textContent=categoryInfo[category].art;
-show("quizSection");
-showQuestion();
-}
+    /* ---------- টাইমার ---------- */
+    function startTimer() {
+      stopTimer();
+      state.qStart = Date.now();
+      var tick = function () {
+        var elapsed = (Date.now() - state.qStart) / 1000;
+        state.timeLeft = Math.max(0, state.timeLimit - elapsed);
+        var pct = (state.timeLeft / state.timeLimit) * 100;
+        var fill = $("timer-fill");
+        fill.style.width = pct + "%";
+        fill.classList.toggle("low", state.timeLeft <= 5);
+        $("q-time").textContent = bn(Math.ceil(state.timeLeft)) + " সেকেন্ড বাকি";
+        if (state.timeLeft <= 0) { stopTimer(); onTimeout(); }
+      };
+      tick();
+      state.timerId = setInterval(tick, 100);
+    }
+    function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
 
-function showQuestion(){
-answered=false;
-const q=activeQuestions[current];
-document.getElementById("progress").textContent="প্রশ্ন "+(current+1)+" / 5";
-document.getElementById("question").textContent=q[0];
-document.getElementById("feedback").classList.add("hidden");
-document.getElementById("nextButton").disabled=true;
-document.getElementById("nextButton").textContent=
-current===4?"ফলাফল দেখুন":"পরের প্রশ্ন";
+    /* ---------- প্রশ্ন দেখানো ---------- */
+    function nextQuestion() {
+      if (state.idx >= state.deck.length) { finishGame(); return; }
+      var cur = state.deck[state.idx];
+      state.locked = false;
+      var diff = DIFFS[state.diff];
+      state.timeLimit = state.challenge ? 10 : diff.secs;
+      state.timeLeft = state.timeLimit;
 
-const box=document.getElementById("options");
-box.innerHTML="";
-q[1].forEach((answer,i)=>{
-const b=document.createElement("button");
-b.className="option";
-b.textContent=String.fromCharCode(65+i)+". "+answer;
-b.onclick=()=>chooseAnswer(i,b);
-box.appendChild(b);
-});
-}
+      $("hud-q").textContent = "প্রশ্ন " + bn(state.idx + 1) + "/" + bn(state.deck.length) + (state.challenge ? " · চ্যালেঞ্জ" : "");
+      $("score-val").textContent = bn(state.score);
+      $("streak-val").textContent = bn(state.streak);
+      $("hud-streak").classList.toggle("hot", state.streak >= 3);
+      $("q-cat").textContent = CAT_NAMES[cur.cat];
+      $("q-text").textContent = cur.q;
+      $("q-why").className = "why"; $("q-why").innerHTML = "";
+      $("next-row").className = "next-row";
+      $("btn-next").textContent = state.idx === state.deck.length - 1 ? "ফলাফল দেখো" : "পরের প্রশ্ন";
 
-function chooseAnswer(index,button){
-if(answered)return;
-answered=true;
-const q=activeQuestions[current];
-const correct=q[2];
-const buttons=document.querySelectorAll(".option");
-buttons.forEach((b,i)=>{
-b.disabled=true;
-if(i===correct)b.classList.add("correct");
-});
-if(index===correct){
-score++;
-}else{
-button.classList.add("wrong");
-}
-const feedback=document.getElementById("feedback");
-feedback.textContent=(index===correct?"✅ সঠিক উত্তর! ":"❌ ভুল উত্তর! ")+q[3];
-feedback.classList.remove("hidden");
-document.getElementById("nextButton").disabled=false;
-}
+      var box = $("q-opts"); box.innerHTML = "";
+      var letters = ["ক", "খ", "গ", "ঘ"];
+      cur.opts.forEach(function (text, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "opt";
+        var l = document.createElement("span"); l.className = "letter"; l.textContent = letters[i];
+        var s = document.createElement("span"); s.textContent = text;
+        b.appendChild(l); b.appendChild(s);
+        b.addEventListener("click", function () { answer(i); });
+        box.appendChild(b);
+      });
+      startTimer();
+    }
 
-function nextQuestion(){
-if(!answered)return;
-if(current<4){
-current++;
-showQuestion();
-}else{
-finishQuiz();
-}
-}
+    function lockOptions(revealIdx) {
+      var opts = $("q-opts").querySelectorAll(".opt");
+      Array.prototype.forEach.call(opts, function (o, i) {
+        o.disabled = true;
+        if (i === revealIdx) o.classList.add("correct");
+      });
+    }
+    function showWhy(prefix) {
+      var cur = state.deck[state.idx];
+      var w = $("q-why");
+      w.innerHTML = "<b>" + prefix + "</b> " + cur.why;
+      w.classList.add("show");
+      $("next-row").classList.add("show");
+    }
 
-function finishQuiz(){
-show("resultSection");
-document.getElementById("finalScore").textContent=score+" / 5";
-let msg=score===5?"অসাধারণ! আপনি কুইজ মাস্টার! 🏆":
-score>=3?"বেশ ভালো! আপনার বুদ্ধি কাজ করছে! 😎":
-"আরেকবার চেষ্টা করুন! হাসতে হাসতে শিখুন! 😂";
-document.getElementById("resultMessage").textContent=msg;
-saveScore();
-}
+    function answer(i) {
+      if (state.locked) return;
+      state.locked = true; stopTimer();
+      var cur = state.deck[state.idx];
+      var usedSecs = state.timeLimit - state.timeLeft;
+      state.totalTime += usedSecs; state.answered++;
+      var opts = $("q-opts").querySelectorAll(".opt");
+      var ok = i === cur.a;
+      if (ok) {
+        opts[i].classList.add("correct");
+        state.correct++;
+        state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak);
+        var diff = DIFFS[state.diff];
+        var pts = diff.base + Math.round(state.timeLeft) * 5;
+        if (state.streak >= 3) pts += 25;
+        if (state.challenge) pts *= 2;
+        state.score += pts;
+        sndGood();
+        showWhy("সঠিক! +" + bn(pts) + " পয়েন্ট।");
+      } else {
+        opts[i].classList.add("wrong");
+        lockOptions(cur.a);
+        state.streak = 0;
+        sndBad();
+        showWhy("ভুল হয়েছে। সঠিক উত্তর: " + cur.opts[cur.a] + "।");
+      }
+      $("score-val").textContent = bn(state.score);
+      $("streak-val").textContent = bn(state.streak);
+      $("hud-streak").classList.toggle("hot", state.streak >= 3);
+      state.records.push({ q: cur.q, opts: cur.opts, a: cur.a, picked: i, ok: ok });
+    }
 
-function saveScore(){
-let board=JSON.parse(localStorage.getItem("threeIdiotsLeaderboard")||"[]");
-board.push({
-name:player,
-score:score,
-category:categoryInfo[activeCategory].name,
-date:Date.now()
-});
-board.sort((a,b)=>b.score-a.score||a.date-b.date);
-board=board.slice(0,50);
-localStorage.setItem("threeIdiotsLeaderboard",JSON.stringify(board));
-renderLeaderboard();
-}
+    function onTimeout() {
+      if (state.locked) return;
+      state.locked = true;
+      var cur = state.deck[state.idx];
+      state.totalTime += state.timeLimit; state.answered++;
+      state.streak = 0;
+      lockOptions(cur.a);
+      $("streak-val").textContent = "০";
+      $("hud-streak").classList.remove("hot");
+      sndBad();
+      showWhy("সময় শেষ! সঠিক উত্তর: " + cur.opts[cur.a] + "।");
+      state.records.push({ q: cur.q, opts: cur.opts, a: cur.a, picked: -1, ok: false });
+    }
 
-function renderLeaderboard(){
-let board=JSON.parse(localStorage.getItem("threeIdiotsLeaderboard")||"[]");
-const tbody=document.getElementById("leaderRows");
-tbody.innerHTML="";
-if(board.length===0){
-tbody.innerHTML='<tr><td colspan="3">এখনো কেউ কুইজ খেলেনি</td></tr>';
-return;
-}
-board.forEach((item,i)=>{
-const tr=document.createElement("tr");
-[i+1,item.name,item.score+"/5"].forEach(value=>{
-const td=document.createElement("td");
-td.textContent=value;
-tr.appendChild(td);
-});
-tbody.appendChild(tr);
-});
-}
+    $("btn-next").addEventListener("click", function () { sndClick(); state.idx++; nextQuestion(); });
 
-function showCategories(){
-document.getElementById("welcome").textContent="আবার স্বাগতম, "+player+"!";
-show("categorySection");
-}
+    /* ---------- লাইফলাইন ---------- */
+    $("life-fifty").addEventListener("click", function () {
+      if (!state.life.fifty || state.locked) return;
+      state.life.fifty = false; this.disabled = true; sndClick();
+      var cur = state.deck[state.idx];
+      var wrongs = shuffle([0, 1, 2, 3].filter(function (i) { return i !== cur.a; })).slice(0, 2);
+      var opts = $("q-opts").querySelectorAll(".opt");
+      wrongs.forEach(function (i) { opts[i].classList.add("hidden-opt"); opts[i].disabled = true; });
+    });
+    $("life-time").addEventListener("click", function () {
+      if (!state.life.time || state.locked) return;
+      state.life.time = false; this.disabled = true; sndClick();
+      state.qStart += 10000; /* ঘড়ি ১০ সেকেন্ড পিছিয়ে দিলেই বাড়তি সময় */
+    });
+    $("life-skip").addEventListener("click", function () {
+      if (!state.life.skip || state.locked) return;
+      state.life.skip = false; this.disabled = true; sndClick();
+      stopTimer();
+      var cur = state.deck[state.idx];
+      state.records.push({ q: cur.q, opts: cur.opts, a: cur.a, picked: -2, ok: false });
+      state.idx++; nextQuestion();
+    });
 
-renderLeaderboard();
-</script>
-<script src="./diamond-agent.js" defer></script>
+    /* ---------- শব্দ ও ছেড়ে যাওয়া ---------- */
+    $("btn-sound").addEventListener("click", function () {
+      soundOn = !soundOn;
+      $("ic-sound-on").classList.toggle("hidden", !soundOn);
+      $("ic-sound-off").classList.toggle("hidden", soundOn);
+      if (soundOn) sndClick();
+    });
+    $("btn-quit").addEventListener("click", function () { stopTimer(); show("home"); renderBoard(); });
+
+    /* ---------- ফলাফল ---------- */
+    function gradeFor(pct) {
+      if (pct >= 90) return ["কুইজ সম্রাট!", "অসাধারণ! প্রায় সব উত্তরই একদম নির্ভুল।"];
+      if (pct >= 70) return ["মঞ্চের তারকা!", "দারুণ খেলেছ — আরেকটু হলেই শীর্ষে!"];
+      if (pct >= 50) return ["উঠতি খেলোয়াড়", "ভালো শুরু! অনুশীলন করলেই চ্যাম্পিয়ন হবে।"];
+      if (pct >= 30) return ["সাহসী প্রতিযোগী", "মঞ্চে ওঠার সাহসই আসল — আবার চেষ্টা করো!"];
+      return ["নতুন অভিযাত্রী", "প্রতিটা ভুলই একটা নতুন শেখা। আবার খেলো!"];
+    }
+
+    function finishGame() {
+      stopTimer();
+      var total = state.deck.length;
+      var pct = total ? Math.round((state.correct / total) * 100) : 0;
+      var name = ($("player-name").value || "").trim() || "অতিথি খেলোয়াড়";
+      state.board.push({
+        name: name, score: state.score, correct: state.correct, total: total,
+        mode: state.challenge ? "চ্যালেঞ্জ মোড" : CAT_NAMES[state.cat] + " · " + DIFFS[state.diff].label
+      });
+      state.board.sort(function (a, b) { return b.score - a.score; });
+      state.board = state.board.slice(0, 8);
+
+      $("final-score").textContent = bn(state.score);
+      var g = gradeFor(pct);
+      $("grade-title").textContent = g[0];
+      $("grade-sub").textContent = name + " — " + g[1];
+      $("stat-correct").textContent = bn(state.correct) + "/" + bn(total);
+      $("stat-acc").textContent = bn(pct) + "%";
+      $("stat-streak").textContent = bn(state.bestStreak);
+      var avg = state.answered ? Math.round(state.totalTime / state.answered) : 0;
+      $("stat-time").textContent = bn(avg) + " সেকেন্ড";
+
+      var ring = $("ring-fill");
+      ring.style.transition = "none"; ring.style.strokeDashoffset = "465";
+      requestAnimationFrame(function () {
+        ring.style.transition = "stroke-dashoffset 1s ease";
+        ring.style.strokeDashoffset = String(465 - (465 * pct) / 100);
+      });
+
+      var list = $("review-list"); list.innerHTML = "";
+      state.records.forEach(function (r, i) {
+        var li = document.createElement("li");
+        li.className = r.ok ? "is-ok" : "is-no";
+        var pickedText = r.picked === -1 ? "সময় শেষ — উত্তর দেওয়া হয়নি"
+          : r.picked === -2 ? "স্কিপ করা হয়েছে"
+          : "তোমার উত্তর: " + r.opts[r.picked];
+        li.innerHTML = "";
+        var pq = document.createElement("p"); pq.className = "rq";
+        pq.textContent = bn(i + 1) + ". " + r.q;
+        var pa = document.createElement("p"); pa.className = "ra";
+        var s1 = document.createElement("span"); s1.className = r.ok ? "ok" : "no"; s1.textContent = pickedText;
+        pa.appendChild(s1);
+        pa.appendChild(document.createTextNode(" · সঠিক উত্তর: " + r.opts[r.a]));
+        li.appendChild(pq); li.appendChild(pa);
+        list.appendChild(li);
+      });
+
+      renderBoard();
+      show("result");
+      if (pct >= 50) { sndWin(); confettiBurst(); }
+    }
+
+    $("btn-again").addEventListener("click", function () { sndClick(); startGame(state.challenge); });
+    $("btn-home").addEventListener("click", function () { sndClick(); show("home"); renderBoard(); });
+
+    /* ---------- লিডারবোর্ড ---------- */
+    function renderBoard() {
+      [["board-home", "board-home-empty"], ["board-result", null]].forEach(function (pair) {
+        var ul = $(pair[0]); if (!ul) return;
+        ul.innerHTML = "";
+        state.board.forEach(function (row, i) {
+          var li = document.createElement("li");
+          var rank = document.createElement("span"); rank.className = "rank"; rank.textContent = bn(i + 1);
+          var who = document.createElement("span"); who.className = "who";
+          who.textContent = row.name;
+          var meta = document.createElement("span"); meta.className = "meta";
+          meta.textContent = row.mode + " · " + bn(row.correct) + "/" + bn(row.total) + " সঠিক";
+          who.appendChild(document.createElement("br")); who.appendChild(meta);
+          var pts = document.createElement("span"); pts.className = "pts"; pts.textContent = bn(row.score);
+          li.appendChild(rank); li.appendChild(who); li.appendChild(pts);
+          ul.appendChild(li);
+        });
+        if (pair[1]) $(pair[1]).style.display = state.board.length ? "none" : "block";
+      });
+    }
+
+    /* ---------- কনফেটি ---------- */
+    function confettiBurst() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var cv = $("confetti"), ctx = cv.getContext("2d");
+      cv.width = window.innerWidth; cv.height = window.innerHeight;
+      cv.classList.remove("hidden");
+      var colors = ["#6d28d9", "#e11d48", "#f59e0b", "#0d9488", "#0284c7"];
+      var parts = [];
+      for (var i = 0; i < 130; i++) {
+        parts.push({
+          x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.3,
+          w: 6 + Math.random() * 7, h: 8 + Math.random() * 9,
+          vy: 2 + Math.random() * 3.4, vx: -1.4 + Math.random() * 2.8,
+          rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+          c: colors[i % colors.length]
+        });
+      }
+      var start = Date.now();
+      (function frame() {
+        var t = Date.now() - start;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        parts.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (t < 2600) requestAnimationFrame(frame);
+        else { ctx.clearRect(0, 0, cv.width, cv.height); cv.classList.add("hidden"); }
+      })();
+    }
+
+    renderBoard();
+    </script>
+      <script src="./diamond-agent.js" defer></script>
 </body>
-  </html>
+</html>
