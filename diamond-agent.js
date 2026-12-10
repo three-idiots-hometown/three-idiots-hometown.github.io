@@ -1,4 +1,4 @@
-/* Diamond Agent v2 — Three Idiots Hometown website voice agent.
+/* Diamond Agent v3 — Three Idiots Hometown website voice agent.
    Self-contained, on-site assistant. Uses ONLY the browser Web Speech API
    (SpeechRecognition + speechSynthesis) for voice, plus its built-in
    rule-based site knowledge for navigation and store answers.
@@ -19,7 +19,7 @@
      deploys it and sends the URL. Until then keep it empty: "". */
   var PROXY_URL = 'https://script.google.com/macros/s/AKfycbzMQ882GMpSOR7CbgEPPplAbYvP3JmBB4bc9Ol64pS34EqQLQoUEYT8w6oVyzjphTQFHQ/exec';
   var PROXY_TIMEOUT_MS = 20000;
-  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent, the voice agent of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). Answer in Bengali (Bangla script). Keep answers short: 1-3 sentences, unless the user asks for a list. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). The store has exactly 10 products, all 61% OFF, all in stock: Three Idiots Hoodie 01/02/03 and Black Hoodie 1099 taka each, TIH Zipper Jacket 950 taka, TIH Button Jacket 1050 taka, TIH Premium Cap 399 taka, TIH Winter Muffler 450 taka, TIH Premium T-Shirt 500 taka, TIH Premium Polo T-Shirt 699 taka. Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website. If asked about Sadi/Sadia, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people, birthdays or facts you do not know. If you do not know, say so in Bengali. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself.';
+  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent, the voice agent of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). Answer in Bengali (Bangla script). Keep answers short: 1-3 sentences, unless the user asks for a list. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). The store has exactly 10 products, all 61% OFF, all in stock: Three Idiots Hoodie 01/02/03 and Black Hoodie 1099 taka each, TIH Zipper Jacket 950 taka, TIH Button Jacket 1050 taka, TIH Premium Cap 399 taka, TIH Winter Muffler 450 taka, TIH Premium T-Shirt 500 taka, TIH Premium Polo T-Shirt 699 taka. Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website. If asked about Sadi/Sadia, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people, birthdays or facts you do not know. If you do not know, say so in Bengali. If the user asks to add something to the cart without naming a product, use the last product mentioned in the conversation if any; otherwise ask ONCE with the numbered product list and remember the answer — never ask which product twice in a row. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself.';
 
   /* ---------- Verified site data (do not invent beyond this) ---------- */
   var SITE = {
@@ -36,16 +36,16 @@
   };
   /* Store: exactly the 10 products listed on store.html, all 61% OFF, in stock. */
   var PRODUCTS = [
-    { id: 1, name: 'Three Idiots Hoodie 01', keys: ['hoodie 01', 'hoodie 1', 'হুডি ০১', 'হুডি 01', 'হুডি ১'], price: 1099, oldPrice: 2800 },
-    { id: 2, name: 'Three Idiots Hoodie 02', keys: ['hoodie 02', 'hoodie 2', 'হুডি ০২', 'হুডি 02', 'হুডি ২'], price: 1099, oldPrice: 2800 },
-    { id: 3, name: 'Three Idiots Hoodie 03', keys: ['hoodie 03', 'hoodie 3', 'হুডি ০৩', 'হুডি 03', 'হুডি ৩'], price: 1099, oldPrice: 2800 },
-    { id: 4, name: 'Three Idiots Black Hoodie', keys: ['black hoodie', 'কালো হুডি', 'black hoodi'], price: 1099, oldPrice: 2800 },
-    { id: 5, name: 'TIH Zipper Jacket', keys: ['zipper', 'জিপার', 'zipper jacket'], price: 950, oldPrice: 2436 },
+    { id: 1, name: 'Three Idiots Hoodie 01', keys: ['hoodie 01', 'hoodie 1', 'হুডি ০১', 'হুডি 01', 'হুডি ১', 'hudi 01', 'hudi 1', 'hoodi 01', 'hoodi 1', 'hudi 01', '01 hoodie', '1 hoodie'], price: 1099, oldPrice: 2800 },
+    { id: 2, name: 'Three Idiots Hoodie 02', keys: ['hoodie 02', 'hoodie 2', 'হুডি ০২', 'হুডি 02', 'হুডি ২', 'hudi 02', 'hudi 2', 'hoodi 02', 'hoodi 2', 'hudi 02', '02 hoodie', '2 hoodie'], price: 1099, oldPrice: 2800 },
+    { id: 3, name: 'Three Idiots Hoodie 03', keys: ['hoodie 03', 'hoodie 3', 'হুডি ০৩', 'হুডি 03', 'হুডি ৩', 'hudi 03', 'hudi 3', 'hoodi 03', 'hoodi 3', 'hudi 03', '03 hoodie', '3 hoodie'], price: 1099, oldPrice: 2800 },
+    { id: 4, name: 'Three Idiots Black Hoodie', keys: ['black hoodie', 'কালো হুডি', 'black hoodi', 'black hudi', 'কালো হুডি ৪', 'black hoodie 4'], price: 1099, oldPrice: 2800 },
+    { id: 5, name: 'TIH Zipper Jacket', keys: ['zipper', 'জিপার', 'zipper jacket', 'জিপার জ্যাকেট'], price: 950, oldPrice: 2436 },
     { id: 6, name: 'TIH Button Jacket', keys: ['button jacket', 'বাটন জ্যাকেট', 'button', 'বাটন'], price: 1050, oldPrice: 2692 },
-    { id: 7, name: 'TIH Premium Cap', keys: ['cap', 'ক্যাপ', 'টুপি'], price: 399, oldPrice: 1023 },
-    { id: 8, name: 'TIH Winter Muffler', keys: ['muffler', 'মাফলার'], price: 450, oldPrice: 1154 },
-    { id: 9, name: 'TIH Premium T-Shirt', keys: ['t-shirt', 'tshirt', 'টি-শার্ট', 'টি শার্ট', 't shirt'], price: 500, oldPrice: 1282 },
-    { id: 10, name: 'TIH Premium Polo T-Shirt', keys: ['polo', 'পোলো'], price: 699, oldPrice: 1792 }
+    { id: 7, name: 'TIH Premium Cap', keys: ['cap', 'ক্যাপ', 'টুপি', 'premium cap'], price: 399, oldPrice: 1023 },
+    { id: 8, name: 'TIH Winter Muffler', keys: ['muffler', 'মাফলার', 'winter muffler', 'মাফলার ৮'], price: 450, oldPrice: 1154 },
+    { id: 9, name: 'TIH Premium T-Shirt', keys: ['t-shirt', 'tshirt', 'টি-শার্ট', 'টি শার্ট', 't shirt', 't-shirt 9', 'টি-শার্ট ৯'], price: 500, oldPrice: 1282 },
+    { id: 10, name: 'TIH Premium Polo T-Shirt', keys: ['polo', 'পোলো', 'polo t-shirt', 'polo tshirt', 'পোলো টি-শার্ট'], price: 699, oldPrice: 1792 }
   ];
   var BN_DIGITS = { '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯' };
   function bnNum(n) { return String(n).split('').map(function (c) { return BN_DIGITS[c] || c; }).join(''); }
@@ -58,6 +58,10 @@
   var recognition = null;
   var greeted = false;
   var micDenied = false;
+  var lastProduct = null;
+  var askedWhichProduct = false;
+  var voiceSpeed = 'normal';
+  var bnVoiceWarned = false;
   var MIC_DENIED_MSG = 'মাইকের অনুমতি দেওয়া হয়নি, তাই মাইক দিয়ে শোনা যাচ্ছে না — লিখে কথা বলো, ওটা ঠিকই চলবে। মাইক চালু করতে: Chrome-এ সাইটটা খুলে উপরের তালা আইকন > Site settings > Microphone > Allow করো, আর ফোনের Settings > Apps > Chrome > Permissions > Microphone > Allow করো, তারপর পেজটা রিফ্রেশ করো।';
 
   function el(tag, cls, html) {
@@ -86,6 +90,7 @@
       '<button type="button" class="da-mic" id="da-mic" title="মাইক দিয়ে কথা বলো">🎙️</button>' +
       '<input id="da-input" type="text" placeholder="বলো… যেমন: Birthday Corner-এ নিয়ে চলো" autocomplete="off" />' +
       '<button type="button" id="da-voice" title="ভয়েস উত্তর চালু/বন্ধ">🔊</button>' +
+      '<button type="button" id="da-speed" class="da-speed" title="ভয়েস গতি: স্বাভাবিক / ধীরে">1×</button>' +
       '<button type="button" id="da-send" title="পাঠাও">➤</button>' +
       '</div>' +
       '<div class="da-status" id="da-status">লেখা বা মাইক — যেভাবে খুশি কথা বলো।</div>';
@@ -97,6 +102,13 @@
     micBtn = document.getElementById('da-mic');
     sendBtn = document.getElementById('da-send');
     voiceBtn = document.getElementById('da-voice');
+    var speedBtn = document.getElementById('da-speed');
+    if (speedBtn) speedBtn.addEventListener('click', function () {
+      voiceSpeed = voiceSpeed === 'normal' ? 'slow' : 'normal';
+      speedBtn.textContent = voiceSpeed === 'slow' ? '0.75×' : '1×';
+      speedBtn.title = voiceSpeed === 'slow' ? 'ভয়েস গতি: ধীরে (আবার চাপলে স্বাভাবিক)' : 'ভয়েস গতি: স্বাভাবিক (আবার চাপলে ধীরে)';
+      setStatus(voiceSpeed === 'slow' ? 'ভয়েস গতি ধীরে করা হয়েছে — কথা আরও পরিষ্কার শোনাবে।' : 'ভয়েস গতি স্বাভাবিক করা হয়েছে।');
+    });
     statusEl = document.getElementById('da-status');
     btn.addEventListener('click', togglePanel);
     document.getElementById('da-close').addEventListener('click', closePanel);
@@ -150,16 +162,113 @@
   }
 
   /* ---------- Speech ---------- */
+  /* Spoken text is NOT the written text. Browser TTS mangles mixed
+     English/Bengali, so before speaking we convert English words to
+     Bengali phonetic forms (Three Idiots Hometown -> থ্রি ইডিয়টস
+     হোমটাউন, Hoodie -> হুডি, ...), strip emojis/URLs/markdown, and
+     speak prices in Bengali words. Written text on screen is unchanged. */
+  var BN_ONES = ['', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়'];
+  var BN_TENS = ['', 'দশ', 'বিশ', 'ত্রিশ', 'চল্লিশ', 'পঞ্চাশ', 'ষাট', 'সত্তর', 'আশি', 'নব্বই'];
+  var BN_TEENS = { 11: 'এগারো', 12: 'বারো', 13: 'তেরো', 14: 'চৌদ্দ', 15: 'পনেরো', 16: 'ষোলো', 17: 'সতেরো', 18: 'আঠারো', 19: 'উনিশ' };
+  var BN_21_99 = { 21: 'একুশ', 22: 'বাইশ', 23: 'তেইশ', 24: 'চব্বিশ', 25: 'পঁচিশ', 26: 'ছাব্বিশ', 27: 'সাতাশ', 28: 'আঠাশ', 29: 'ঊনত্রিশ', 31: 'একত্রিশ', 32: 'বত্রিশ', 33: 'তেত্রিশ', 34: 'চৌত্রিশ', 35: 'পঁয়ত্রিশ', 36: 'ছত্রিশ', 37: 'সাঁইত্রিশ', 38: 'আটত্রিশ', 39: 'ঊনচল্লিশ', 41: 'একচল্লিশ', 42: 'বিয়াল্লিশ', 43: 'তেতাল্লিশ', 44: 'চুয়াল্লিশ', 45: 'পঁয়তাল্লিশ', 46: 'ছেচল্লিশ', 47: 'সাতচল্লিশ', 48: 'আটচল্লিশ', 49: 'ঊনপঞ্চাশ', 51: 'একান্ন', 52: 'বায়ান্ন', 53: 'তিপ্পান্ন', 54: 'চুয়ান্ন', 55: 'পঞ্চান্ন', 56: 'ছাপ্পান্ন', 57: 'সাতান্ন', 58: 'আটান্ন', 59: 'ঊনষাট', 61: 'একষট্টি', 62: 'বাষট্টি', 63: 'তেষট্টি', 64: 'চৌষট্টি', 65: 'পঁয়ষট্টি', 66: 'ছেষট্টি', 67: 'সাতষট্টি', 68: 'আটষট্টি', 69: 'ঊনসত্তর', 71: 'একাত্তর', 72: 'বাহাত্তর', 73: 'তিয়াত্তর', 74: 'চুয়াত্তর', 75: 'পঁচাত্তর', 76: 'ছিয়াত্তর', 77: 'সাতাত্তর', 78: 'আটাত্তর', 79: 'ঊনআশি', 81: 'একাশি', 82: 'বিরাশি', 83: 'তিরাশি', 84: 'চুরাশি', 85: 'পঁচাশি', 86: 'ছিয়াশি', 87: 'সাতাশি', 88: 'আটাশি', 89: 'ঊননব্বই', 91: 'একানব্বই', 92: 'বিরানব্বই', 93: 'তিরানব্বই', 94: 'চুরানব্বই', 95: 'পঁচানব্বই', 96: 'ছিয়ানব্বই', 97: 'সাতানব্বই', 98: 'আটানব্বই', 99: 'নিরানব্বই' };
+  function bnWords(n) {
+    n = parseInt(n, 10);
+    if (isNaN(n)) return '';
+    if (n === 0) return 'শূন্য';
+    if (n === 100) return 'একশো';
+    var out = '';
+    var th = Math.floor(n / 1000);
+    var rem = n % 1000;
+    if (th > 0) { out += (th === 1 ? 'এক হাজার' : bnWords(th) + ' হাজার'); if (rem) out += ' '; }
+    var h = Math.floor(rem / 100);
+    rem = rem % 100;
+    if (h > 0) { out += (h === 1 ? 'একশো' : BN_ONES[h] + 'শো'); if (rem) out += ' '; }
+    if (rem > 0) {
+      if (rem < 10) out += BN_ONES[rem];
+      else if (rem === 10) out += 'দশ';
+      else if (rem < 20) out += BN_TEENS[rem];
+      else if (BN_21_99[rem]) out += BN_21_99[rem];
+      else { var t = Math.floor(rem / 10), o = rem % 10; out += BN_TENS[t]; if (o) out += ' ' + BN_ONES[o]; }
+    }
+    return out;
+  }
+  function speakText(text) {
+    var t = String(text || '');
+    t = t.replace(/NAVIGATE\s*:\s*\w+/gi, '');
+    t = t.replace(/https?:\/\/\S+/g, '');
+    t = t.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/[*_`#]/g, '');
+    t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '');
+    t = t.replace(/\u09F3\s*([\d,]+)/g, function (m, n) { return bnWords(n.replace(/,/g, '')) + ' টাকা'; });
+    t = t.replace(/\u09F3\s*([০-৯,]+)/g, function (m, n) { return bnWords(n.replace(/,/g, '').replace(/[০-৯]/g, function (c) { return BN_TO_ASCII[c]; })) + ' টাকা'; });
+    t = t.replace(/%/g, ' শতাংশ ');
+    t = t.split('TIH').join('').split('Premium').join('প্রিমিয়াম');
+    t = t.replace(/(\d[\d,]*)\s*(taka|টাকা)/gi, function (m, n) { return bnWords(n.replace(/,/g, '')) + ' টাকা'; });
+    var pairs = [
+      ['Three Idiots Hometown', 'থ্রি ইডিয়টস হোমটাউন'],
+      ['Three Idiots', 'থ্রি ইডিয়টস'],
+      ['Diamond Agent', 'ডায়মন্ড এজেন্ট'],
+      ['Birthday Corner', 'বার্থডে কর্নার'],
+      ['Birthday', 'বার্থডে'],
+      ['Black Hoodie', 'ব্ল্যাক হুডি'],
+      ['Hoodie', 'হুডি'], ['hoodie', 'হুডি'],
+      ['T-Shirt', 'টি-শার্ট'], ['Tshirt', 'টি-শার্ট'], ['t-shirt', 'টি-শার্ট'], ['tshirt', 'টি-শার্ট'],
+      ['Zipper Jacket', 'জিপার জ্যাকেট'], ['Jacket', 'জ্যাকেট'], ['jacket', 'জ্যাকেট'],
+      ['Muffler', 'মাফলার'], ['muffler', 'মাফলার'],
+      ['Polo', 'পোলো'], ['polo', 'পোলো'],
+      ['Cap', 'ক্যাপ'], ['cap', 'ক্যাপ'],
+      ['Winter', 'উইন্টার'], ['winter', 'উইন্টার'], ['View Details', 'ভিউ ডিটেইলস'],
+      ['Button', 'বাটন'], ['button', 'বাটন'],
+      ['Zipper', 'জিপার'], ['zipper', 'জিপার'],
+      ['Store', 'স্টোর'], ['store', 'স্টোর'],
+      ['Games', 'গেমস'], ['games', 'গেমস'],
+      ['Quiz', 'কুইজ'], ['quiz', 'কুইজ'],
+      ['Community', 'কমিউনিটি'],
+      ['Members', 'মেম্বাররা'], ['Member', 'মেম্বার'],
+      ['Idiots', 'ইডিয়টস'], ['idiots', 'ইডিয়টস'], ['Idiot', 'ইডিয়ট'], ['idiot', 'ইডিয়ট']
+    ];
+    pairs.forEach(function (pr) { t = t.split(pr[0]).join(pr[1]); });
+    t = t.replace(/[০-৯]/g, function (c) { return BN_TO_ASCII[c]; });
+    t = t.replace(/\d+/g, function (m) { return m.split('').map(function (c) { return BN_DIGITS[c] || c; }).join(''); });
+    t = t.replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/•/g, ', ');
+    t = t.replace(/\s+([,।])/g, '$1').replace(/\s+/g, ' ').trim();
+    return t;
+  }
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+    var i, v;
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (v.lang && v.lang.toLowerCase().indexOf('bn') === 0 && /google|bengali|বাংলা/i.test(v.name || '')) return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (v.lang && v.lang.toLowerCase() === 'bn-bd') return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (v.lang && v.lang.toLowerCase() === 'bn-in') return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (v.lang && v.lang.toLowerCase().indexOf('bn') === 0) return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (v.lang && v.lang.toLowerCase() === 'en-in') return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (v.lang && v.lang.toLowerCase() === 'en-gb') return v; }
+    return voices.length ? voices[0] : null;
+  }
+  function hasBnVoice() {
+    if (!('speechSynthesis' in window)) return false;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return false; }
+    for (var i = 0; i < voices.length; i++) { if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('bn') === 0) return true; }
+    return false;
+  }
   function speak(text) {
     if (!voiceOn || !('speechSynthesis' in window)) return;
+    var spoken = speakText(text);
+    if (!spoken) return;
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
+      var u = new SpeechSynthesisUtterance(spoken);
       u.lang = 'bn-BD';
-      u.rate = 1;
-      var voices = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('bn') === 0) { u.voice = voices[i]; break; }
+      u.rate = voiceSpeed === 'slow' ? 0.75 : 0.9;
+      u.pitch = 1.0;
+      u.volume = 1;
+      var v = pickVoice();
+      if (v) u.voice = v;
+      if (!hasBnVoice() && !bnVoiceWarned) {
+        bnVoiceWarned = true;
+        setStatus('এই ফোনে বাংলা ভয়েস পাওয়া যায়নি, তাই উচ্চারণ একটু অন্যরকম শোনাতে পারে — লেখাটা প্যানেলে ঠিকই দেখাবে।');
       }
       window.speechSynthesis.speak(u);
     } catch (e) { /* voice is best-effort; text answer already shown */ }
@@ -216,8 +325,26 @@
   }
 
   /* ---------- Helpers ---------- */
+  var BN_TO_ASCII = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
   function norm(s) {
-    return (s || '').toLowerCase().replace(/[?!।,.;:()"'’‘]/g, ' ').replace(/\s+/g, ' ').trim();
+    return (s || '').toLowerCase().replace(/[০-৯]/g, function (c) { return BN_TO_ASCII[c]; }).replace(/[?!।,.;:()"'’‘]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function rememberProduct(p) {
+    if (!p) return;
+    lastProduct = p;
+    try { sessionStorage.setItem('diamondLastProduct', String(p.id)); } catch (e) {}
+  }
+  function restoreLastProduct() {
+    try {
+      var id = parseInt(sessionStorage.getItem('diamondLastProduct') || '', 10);
+      if (!id || isNaN(id)) return;
+      PRODUCTS.forEach(function (x) { if (x.id === id) lastProduct = x; });
+    } catch (e) {}
+  }
+  function productListText() {
+    var list = 'কোন পণ্যটা? নম্বরসহ বলো:\n';
+    PRODUCTS.forEach(function (p, i) { list += (i + 1) + '. ' + p.name + ' — ' + taka(p.price) + '\n'; });
+    return list;
   }
   function has(text, words) {
     for (var i = 0; i < words.length; i++) { if (text.indexOf(words[i]) !== -1) return true; }
@@ -227,7 +354,8 @@
     var best = null, bestLen = 0;
     PRODUCTS.forEach(function (p) {
       p.keys.forEach(function (k) {
-        if (text.indexOf(k) !== -1 && k.length > bestLen) { best = p; bestLen = k.length; }
+        var nk = norm(k);
+        if (text.indexOf(nk) !== -1 && nk.length > bestLen) { best = p; bestLen = nk.length; }
       });
     });
     return best;
@@ -378,15 +506,52 @@
     if (member && has(text, ['kothay', 'কোথায়'])) {
       return member.bn + ' সাইটের Members সেকশনে আছে — ' + member.role + '। প্রোফাইল দেখতে বলো "প্রোফাইল দেখাও"।';
     }
-    /* Store: product details / add to cart */
+    /* Store: add to cart / view details — with conversation memory.
+       Never ask "which product?" twice in a row. */
+    var cartWords = has(text, ['cart', 'কার্ট', 'add koro', 'অ্যাড করো', 'add to cart', 'add karo', 'যোগ করো', 'যোগ কর']);
+    var detailsWords = has(text, ['details', 'ডিটেইলস', 'view details', 'বিস্তারিত', 'dekhaw', 'দেখাও', 'khulo', 'খুলো', 'khul']);
     var product = findProduct(text);
-    if (product && has(text, ['details', 'ডিটেইলস', 'view details', 'বিস্তারিত', 'dekhaw', 'দেখাও', 'khulo', 'খুলো', 'khul'])) {
+    if (product) rememberProduct(product);
+    if (cartWords && !product && lastProduct) {
+      var lp = lastProduct; askedWhichProduct = false;
+      addProductToCart(lp);
+      return lp.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(lp.price) + '।';
+    }
+    if (cartWords && !product && !lastProduct) {
+      if (!askedWhichProduct) {
+        askedWhichProduct = true;
+        return productListText() + 'নাম বা নম্বরটা বলো, আমি কার্টে যোগ করে দেবো।';
+      }
+      return 'পণ্যের নামটা বলো — যেমন Hoodie 01, Cap, বা Polo — আমি কার্টে যোগ করে দেবো।';
+    }
+    if (detailsWords && !product && lastProduct) {
+      var dp = lastProduct;
+      openProduct(dp);
+      return dp.name + '-এর ডিটেইলস খুলে দিচ্ছি। দাম ' + taka(dp.price) + ', আগে ছিল ' + taka(dp.oldPrice) + ' — ৬১% ছাড়।';
+    }
+    if (detailsWords && !product && !lastProduct) {
+      if (!askedWhichProduct) {
+        askedWhichProduct = true;
+        return 'কোন পণ্যের ডিটেইলস দেখবে?\n' + productListText();
+      }
+      return 'পণ্যের নামটা বলো — যেমন Hoodie 01, Cap, বা Polo।';
+    }
+    /* Store: product details / add to cart */
+    if (product && detailsWords) {
+      askedWhichProduct = false;
       openProduct(product);
       return product.name + '-এর ডিটেইলস খুলে দিচ্ছি। দাম ' + taka(product.price) + ', আগে ছিল ' + taka(product.oldPrice) + ' — ৬১% ছাড়।';
     }
-    if (product && has(text, ['cart', 'কার্ট', 'add koro', 'অ্যাড করো', 'buy', 'কিনবো', 'kinbo', 'order'])) {
+    if (product && (cartWords || has(text, ['buy', 'কিনবো', 'kinbo', 'order']))) {
+      askedWhichProduct = false;
       addProductToCart(product);
-      return product.name + ' কার্টে যোগ করার ব্যবস্থা করছি। দাম ' + taka(product.price) + '।';
+      return product.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(product.price) + '।';
+    }
+    if (product && askedWhichProduct) {
+      /* User just named the product after being asked once: add it. */
+      askedWhichProduct = false;
+      addProductToCart(product);
+      return product.name + ' কার্টে যোগ করে দিয়েছি। দাম ' + taka(product.price) + '।';
     }
     if (product && has(text, ['ache', 'আছে', 'available', 'dam', 'দাম', 'price', 'koto', 'কত', 'stock', 'স্টক'])) {
       return 'হ্যাঁ, ' + product.name + ' স্টোরে আছে। দাম ' + taka(product.price) + ' (আগে ' + taka(product.oldPrice) + ', ৬১% ছাড়)। ডিটেইলস দেখতে বলো "View Details দেখাও", কার্টে নিতে বলো "কার্টে অ্যাড করো"।';
@@ -472,6 +637,7 @@
         if (isAdd && typeof window.addToCart === 'function') { try { window.addToCart(pid); } catch (e) {} }
         else if (typeof window.openProductDetails === 'function') { try { window.openProductDetails(pid); } catch (e) {} }
         if (panel) { panel.classList.add('open'); label.style.display = 'none'; }
+        rememberProduct(p);
         say((isAdd ? p.name + ' কার্টে যোগ করা হয়েছে। দাম ' : p.name + '-এর ডিটেইলস খুলে দিলাম। দাম ') + taka(p.price) + '।');
       }, 800);
     } catch (e) {}
@@ -493,10 +659,14 @@
     try {
       if (!document.body) return;
       buildUI();
+      restoreLastProduct();
       handlePendingStoreAction();
       handlePendingProfile();
       if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.getVoices(); } catch (e) {}
+        try {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = function () { try { window.speechSynthesis.getVoices(); } catch (e) {} };
+        } catch (e) {}
       }
     } catch (e) {
       /* Diamond Agent must never break the existing site. */

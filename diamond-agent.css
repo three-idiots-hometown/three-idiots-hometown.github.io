@@ -9,14 +9,14 @@
   z-index: 99990;
   width: 60px;
   height: 60px;
-  border: 2px solid #f5d778;
+  border: 2px solid #d4af37;
   border-radius: 18px;
-  background: linear-gradient(135deg, #7c39c9, #2b1055 55%, #b8860b);
-  color: #fff;
+  background: linear-gradient(135deg, #2b1055, #120a24 55%, #8c641b);
+  color: #f5d778;
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .55), 0 0 0 3px rgba(245, 215, 120, .25);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .65), 0 0 18px rgba(212, 175, 55, .35), 0 0 0 3px rgba(245, 215, 120, .18);
   transform: rotate(45deg);
   display: flex;
   align-items: center;
@@ -42,9 +42,10 @@
   left: 84px;
   bottom: 122px;
   z-index: 99990;
-  background: rgba(20, 13, 34, .95);
+  background: linear-gradient(135deg, #1a1030, #120a24);
   color: #f5d778;
-  border: 1px solid rgba(212, 175, 55, .55);
+  border: 1px solid rgba(212, 175, 55, .65);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
   border-radius: 20px;
   padding: 6px 12px;
   font-size: 12px;
@@ -63,11 +64,11 @@
   max-width: calc(100vw - 32px);
   height: 500px;
   max-height: calc(100vh - 220px);
-  background: #171323;
-  border: 1px solid #9565d8;
-  border-radius: 18px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
-  color: #fff;
+  background: linear-gradient(180deg, #1a1030 0%, #120a24 100%);
+  border: 1px solid #d4af37;
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .7), 0 0 24px rgba(212, 175, 55, .22);
+  color: #ffffff;
   font-family: Arial, sans-serif;
   display: none;
   flex-direction: column;
@@ -75,15 +76,16 @@
 }
 #diamond-agent-panel.open { display: flex; }
 #diamond-agent-panel .da-header {
-  background: linear-gradient(135deg, #5420a0, #8c641b);
+  background: linear-gradient(135deg, #2b1055 0%, #5420a0 55%, #8c641b 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, .55);
   padding: 14px 15px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
 }
-#diamond-agent-panel .da-header b { font-size: 16px; display: block; }
-#diamond-agent-panel .da-header small { font-size: 11px; opacity: .85; display: block; margin-top: 3px; line-height: 1.4; }
+#diamond-agent-panel .da-header b { font-size: 16px; display: block; color: #f5d778; }
+#diamond-agent-panel .da-header small { font-size: 11px; opacity: .9; display: block; margin-top: 3px; line-height: 1.4; color: #e8dcf5; }
 #diamond-agent-panel .da-header button {
   background: transparent; border: 0; color: #fff;
   font-size: 22px; cursor: pointer; padding: 0 2px; line-height: 1;
@@ -93,43 +95,48 @@
   display: flex; flex-direction: column; gap: 10px;
 }
 .da-msg {
-  padding: 10px 12px; border-radius: 12px; font-size: 14px;
-  line-height: 1.6; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 11px 13px; border-radius: 14px; font-size: 15px;
+  line-height: 1.65; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.da-msg.bot { background: #302344; margin-right: auto; }
+.da-msg.bot { background: #241a3d; border: 1px solid rgba(212, 175, 55, .35); color: #ffffff; margin-right: auto; }
 .da-msg.thinking { opacity: .65; font-style: italic; }
-.da-msg.user { background: #6336a1; margin-left: auto; }
+.da-msg.user { background: linear-gradient(135deg, #7c39c9, #5420a0); border: 1px solid rgba(245, 215, 120, .35); color: #ffffff; margin-left: auto; }
 .da-msg .da-link { color: #f5d778; }
 #diamond-agent-panel .da-chips {
   display: flex; gap: 6px; flex-wrap: wrap; padding: 0 13px 10px;
 }
 #diamond-agent-panel .da-chips button {
-  background: #241c32; color: #e5d9f2; border: 1px solid #554268;
+  background: #241a3d; color: #f0e6c8; border: 1px solid rgba(212, 175, 55, .45);
   border-radius: 20px; padding: 6px 10px; font-size: 12px; cursor: pointer;
 }
 #diamond-agent-panel .da-chips button:hover { border-color: #f5d778; color: #f5d778; }
 #diamond-agent-panel .da-input {
-  display: flex; gap: 7px; padding: 10px; background: #241c32;
-  border-top: 1px solid #393044; align-items: center;
+  display: flex; gap: 7px; padding: 10px; background: #17102a;
+  border-top: 1px solid rgba(212, 175, 55, .4); align-items: center;
 }
 #diamond-agent-panel .da-input input {
   flex: 1; min-width: 0; padding: 11px 12px; margin: 0;
-  border: 1px solid #76549a; border-radius: 20px;
-  background: #120e1b; color: #fff; font-size: 14px; outline: none;
+  border: 1px solid #d4af37; border-radius: 20px;
+  background: #0f0a1e; color: #fff; font-size: 15px; outline: none;
 }
 #diamond-agent-panel .da-input button {
   width: 42px; min-width: 42px; height: 42px; padding: 0;
-  border: 0; border-radius: 50%; cursor: pointer;
-  background: #8c55d8; color: #fff; font-size: 18px;
+  border: 1px solid rgba(212, 175, 55, .5); border-radius: 50%; cursor: pointer;
+  background: linear-gradient(135deg, #7c39c9, #5420a0); color: #fff; font-size: 18px;
 }
-#diamond-agent-panel .da-input button.da-mic { background: #b8860b; font-size: 20px; }
+#diamond-agent-panel .da-input button.da-speed {
+  background: #241a3d; color: #f5d778; font-size: 13px; font-weight: 700;
+}
+#diamond-agent-panel .da-input button.da-mic {
+  background: linear-gradient(135deg, #f5d778, #d4af37); color: #171021; font-size: 20px;
+}
 #diamond-agent-panel .da-input button.da-mic.listening {
   background: #d81b60; animation: diamond-pulse 1s infinite;
 }
 #diamond-agent-panel .da-input button:disabled { opacity: .4; cursor: not-allowed; }
 #diamond-agent-panel .da-status {
-  padding: 6px 14px; font-size: 11px; color: #c8bddf;
-  background: #1b1428; border-top: 1px solid #393044; min-height: 26px;
+  padding: 6px 14px; font-size: 11px; color: #d9c9f2;
+  background: #120a24; border-top: 1px solid rgba(212, 175, 55, .35); min-height: 26px;
 }
 #diamond-agent-panel .da-status .da-wave { display: inline-block; color: #ff5b5b; font-weight: 700; }
 .da-wave span { display: inline-block; animation: da-wave 0.9s infinite ease-in-out; }
