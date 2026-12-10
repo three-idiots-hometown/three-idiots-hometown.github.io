@@ -43,6 +43,20 @@ section{padding:72px 8%;scroll-margin-top:80px}
 .vip-profile .profile-avatar{border-color:var(--gold)}
 .profile-box h1{font-size:clamp(25px,5vw,36px)}
 .profile-role{font-weight:bold;color:#d9c2ff}.vip-profile .profile-role{color:var(--gold)}
+/* Light profile themes for Gopal, Kedu and Partho — clearly below Habib's VIP gold */
+.profile-box.theme-gopal{border:1px solid #38bdf8;background:radial-gradient(circle at 50% 0%,#0ea5e933,transparent 45%),#171727}
+.profile-box.theme-gopal .profile-avatar{border-color:#38bdf8}
+.profile-box.theme-gopal .profile-role{color:#7dd3fc}
+.profile-box.theme-kedu{border:1px solid #f472b6;background:radial-gradient(circle at 50% 0%,#ec489933,transparent 45%),#171727}
+.profile-box.theme-kedu .profile-avatar{border-color:#f472b6}
+.profile-box.theme-kedu .profile-role{color:#f9a8d4}
+.profile-box.theme-partho{border:1px solid #fb923c;background:radial-gradient(circle at 50% 0%,#f9731633,transparent 45%),#171727}
+.profile-box.theme-partho .profile-avatar{border-color:#fb923c}
+.profile-box.theme-partho .profile-role{color:#fdba74}
+/* Matching light avatar accents on the member cards (Habib's gold VIP card untouched) */
+.member-card:nth-child(2) .avatar{border-color:#38bdf8}
+.member-card:nth-child(3) .avatar{border-color:#f472b6}
+.member-card:nth-child(4) .avatar{border-color:#fb923c}
 .profile-bio{color:var(--muted);margin:18px auto;max-width:650px}
 .profile-info{text-align:left;margin:24px 0;display:grid;gap:10px}
 .profile-info div{padding:12px 14px;background:#202033;border-radius:10px;overflow-wrap:anywhere}

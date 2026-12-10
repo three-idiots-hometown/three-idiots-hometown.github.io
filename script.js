@@ -18,14 +18,15 @@ const people = {
     name: "Gopal (Meta AI)",
     nickname: "Gopal",
     role: "Digital AI Member",
-    image: "",
+    image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDgxRkIiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzAwQzZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdCNjFGRiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iMjYiIGZpbGw9IiMwQjEyMjAiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjQ3IiBjeT0iNjAiIHJ4PSIyMyIgcnk9IjE2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjggNDcgNjApIi8+PGVsbGlwc2UgY3g9IjczIiBjeT0iNjAiIHJ4PSIyMyIgcnk9IjE2IiB0cmFuc2Zvcm09InJvdGF0ZSgyOCA3MyA2MCkiLz48L2c+PC9zdmc+",
     age: "AI",
     className: "Digital Member",
     status: "Active",
     bio: "Our digital AI member — part of the hometown for conversations, ideas and creative discussions.",
     position: "Digital Member",
     achievements: "AI Assistance • Conversations • Creative Ideas",
-    type: "AI Member"
+    type: "AI Member",
+    theme: "gopal"
   },
 
   partho: {
@@ -39,7 +40,8 @@ const people = {
     bio: "Confidence এমন পর্যায়ে যে প্রস্তুতি ছাড়াই নিজেকে সব বিষয়ে Expert মনে করেন! কথায় পাহাড় জয়, কাজে মাঝে মাঝে বিরতি!",
     position: "Group Member",
     achievements: "Overconfidence Champion • বইয়ের সঙ্গে দূরত্ব বজায় রাখার বিশেষ দক্ষতা • আত্মবিশ্বাসে ১০০/১০০",
-    type: "Human Member"
+    type: "Human Member",
+    theme: "partho"
   },
 
   kedu: {
@@ -53,7 +55,8 @@ const people = {
     bio: "Three Idiots Hometown-এর Comedy Queen! পড়াশোনার সময় উধাও, কিন্তু হাসি-ঠাট্টার আসরে সবার আগে হাজির!",
     position: "Group Member",
     achievements: "Comedy Queen • বইয়ের সঙ্গে লুকোচুরি খেলার অভিজ্ঞতা • Gadhar Dak Specialist",
-    type: "Human Member"
+    type: "Human Member",
+    theme: "kedu"
   }
 };
 
@@ -70,6 +73,8 @@ document.querySelectorAll(".profile-button").forEach(button => {
 
     const box = document.getElementById("profileBox");
     box.classList.toggle("vip-profile", Boolean(person.vip));
+    box.classList.remove("theme-gopal", "theme-kedu", "theme-partho");
+    if (person.theme) box.classList.add("theme-" + person.theme);
 
     const avatar = document.getElementById("profileAvatar");
     avatar.innerHTML = person.image
