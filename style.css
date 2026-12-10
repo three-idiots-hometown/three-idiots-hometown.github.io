@@ -313,18 +313,25 @@ body {
   padding: 13px 28px;
   border: 1px solid #d8b56d;
   border-radius: 30px;
-  background: linear-gradient(135deg, #35234f, #171329);
-  color: #f8dfaa;
+  background: linear-gradient(135deg, #ffe9a8, #e9ae37 55%, #ffe9a8);
+  background-size: 200% 100%;
+  color: #291b2b;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 5px 22px #d8b56d33;
+  box-shadow: 0 6px 24px rgba(233,174,55,.45), 0 0 18px rgba(255,214,107,.25);
   transition: .3s;
+  animation: birthdayShimmer 3s linear infinite;
+}
+
+@keyframes birthdayShimmer {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .birthday-open-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 28px #d8b56d55;
+  box-shadow: 0 10px 30px rgba(233,174,55,.55), 0 0 26px rgba(255,214,107,.35);
 }
 
 .birthday-popup {
@@ -332,7 +339,10 @@ body {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #05030ddd;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(212,175,55,.12) 0%, rgba(212,175,55,0) 40%),
+    radial-gradient(circle at 85% 85%, rgba(124,57,201,.18) 0%, rgba(124,57,201,0) 45%),
+    #05030ddd;
   justify-content: center;
   align-items: center;
   padding: 18px;
@@ -348,10 +358,13 @@ body {
   max-width: 390px;
   padding: 35px 22px 25px;
   text-align: center;
-  border: 1px solid #d8b56d88;
+  border: 2px solid #d8b56d;
   border-radius: 24px;
-  background: linear-gradient(145deg, #251b3b, #0d1020);
-  box-shadow: 0 15px 50px #0009;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212,175,55,.25) 0%, rgba(212,175,55,0) 55%),
+    radial-gradient(circle at 90% 100%, rgba(124,57,201,.25) 0%, rgba(124,57,201,0) 50%),
+    linear-gradient(145deg, #251b3b, #0d1020);
+  box-shadow: 0 0 40px rgba(212,175,55,.28), 0 15px 50px #0009;
   animation: birthdayPop .35s ease;
 }
 
@@ -366,17 +379,28 @@ body {
   right: 15px;
   border: none;
   background: none;
-  color: #fff;
+  color: #f5d58e;
   font-size: 30px;
   cursor: pointer;
+  text-shadow: 0 0 12px rgba(245,213,142,.6);
+}
+
+.birthday-close:hover {
+  color: #ffe9a8;
+  transform: scale(1.12);
 }
 
 .birthday-icon {
   font-size: 38px;
   margin-bottom: 12px;
+  filter: drop-shadow(0 0 14px rgba(255,214,107,.55));
 }
 
 .birthday-box h2 {
+  background: linear-gradient(90deg, #ffe9a8, #f5d778 40%, #d4af37 75%, #ffe9a8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: #f5d58e;
   font-size: 27px;
   margin: 5px 0;
@@ -394,14 +418,21 @@ body {
   gap: 10px;
   padding: 15px;
   margin: 12px 0;
-  border: 1px solid #b99be455;
+  border: 1px solid rgba(212,175,55,.55);
   border-radius: 13px;
-  background: #ffffff0b;
+  background: linear-gradient(135deg, rgba(212,175,55,.10), rgba(255,255,255,.04));
   color: #fff;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.birthday-person:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(212,175,55,.25);
 }
 
 .birthday-person strong {
-  color: #f3d99f;
+  color: #ffd66b;
 }
 
 .birthday-person span {

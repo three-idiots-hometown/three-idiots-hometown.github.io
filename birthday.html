@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -10,47 +9,110 @@
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#101323;
+ background:
+  radial-gradient(circle at 85% 8%, rgba(212,175,55,.14) 0%, rgba(212,175,55,0) 42%),
+  radial-gradient(circle at 8% 90%, rgba(124,57,201,.20) 0%, rgba(124,57,201,0) 48%),
+  radial-gradient(circle at 50% -10%, rgba(84,32,160,.28) 0%, rgba(84,32,160,0) 55%),
+  linear-gradient(180deg,#150d2b 0%,#101323 55%,#0c0f1e 100%);
  color:#fff;
  font-family:Arial,sans-serif;
+ min-height:100vh;
 }
 header{
  padding:22px 15px;
  text-align:center;
- background:linear-gradient(135deg,#24143d,#40245d,#171d38);
- border-bottom:1px solid #57416d;
+ background:linear-gradient(135deg,#2b1055,#40245d 55%,#171d38);
+ border-bottom:1px solid rgba(212,175,55,.55);
+ box-shadow:0 6px 30px rgba(0,0,0,.45), 0 1px 0 rgba(245,215,120,.25) inset;
 }
-header h1{color:#ffd66b;margin:8px 0;font-size:27px}
+header h1{
+ color:#ffd66b;
+ margin:8px 0;
+ font-size:27px;
+ text-shadow:0 0 18px rgba(255,214,107,.45);
+}
 header p{color:#d6c8e9;margin:5px}
 .clock{
  position:fixed;
  top:10px;
  right:10px;
  z-index:10;
- background:#242039;
- border:1px solid #8063a7;
+ background:linear-gradient(145deg,#2b1a4d,#171029);
+ border:1px solid rgba(212,175,55,.6);
  border-radius:12px;
  padding:9px 12px;
  text-align:center;
- box-shadow:0 4px 18px #0007;
+ box-shadow:0 4px 18px #0007, 0 0 16px rgba(212,175,55,.18);
 }
 .clock small{display:block;color:#e9c978;font-size:10px}
 .clock strong{font-size:16px;color:#fff}
 .container{max-width:950px;margin:30px auto;padding:15px}
 .hero{
+ position:relative;
+ overflow:hidden;
  text-align:center;
- padding:30px 15px;
- background:linear-gradient(135deg,#34204c,#1d2947);
+ padding:38px 15px 34px;
+ background:
+  radial-gradient(circle at 50% 0%, rgba(212,175,55,.22) 0%, rgba(212,175,55,0) 55%),
+  radial-gradient(circle at 12% 100%, rgba(124,57,201,.28) 0%, rgba(124,57,201,0) 50%),
+  linear-gradient(135deg,#34204c,#1d2947);
  border-radius:22px;
- border:1px solid #67517d;
+ border:1px solid rgba(212,175,55,.5);
+ box-shadow:0 12px 40px rgba(0,0,0,.5), 0 0 30px rgba(212,175,55,.12);
 }
-.hero .emoji{font-size:55px}
-.hero h2{color:#ffd66b;font-size:28px;margin:12px 0}
-.hero p{color:#d5d5e6}
+.hero .emoji{font-size:55px;position:relative;z-index:1}
+.hero h2{
+ background:linear-gradient(90deg,#ffe9a8,#f5d778 40%,#d4af37 75%,#ffe9a8);
+ -webkit-background-clip:text;
+ background-clip:text;
+ -webkit-text-fill-color:transparent;
+ color:#ffd66b;
+ font-size:30px;
+ margin:12px 0;
+ text-shadow:0 0 26px rgba(245,215,120,.25);
+ position:relative;
+ z-index:1;
+}
+.hero p{color:#d5d5e6;position:relative;z-index:1}
+.balloon{
+ position:absolute;
+ font-size:30px;
+ opacity:.85;
+ animation:floatBalloon 5s ease-in-out infinite;
+ pointer-events:none;
+ z-index:0;
+}
+.balloon.b1{left:7%;top:16%;animation-delay:0s}
+.balloon.b2{right:8%;top:24%;font-size:24px;animation-delay:1.2s}
+.balloon.b3{left:16%;bottom:12%;font-size:22px;animation-delay:2.1s}
+.balloon.b4{right:15%;bottom:18%;font-size:26px;animation-delay:.6s}
+@keyframes floatBalloon{
+ 0%,100%{transform:translateY(0) rotate(-3deg)}
+ 50%{transform:translateY(-14px) rotate(4deg)}
+}
+.sparkle{
+ position:absolute;
+ width:6px;height:6px;border-radius:50%;
+ background:#ffe9a8;
+ box-shadow:0 0 10px #ffd66b, 0 0 18px #ffd66b;
+ animation:twinkle 2.4s ease-in-out infinite;
+ pointer-events:none;
+ z-index:0;
+}
+.sparkle.s1{left:22%;top:20%}
+.sparkle.s2{right:24%;top:14%;animation-delay:.8s}
+.sparkle.s3{left:38%;bottom:16%;animation-delay:1.4s}
+.sparkle.s4{right:36%;bottom:22%;animation-delay:.4s}
+.sparkle.s5{left:50%;top:10%;width:4px;height:4px;animation-delay:1.9s}
+@keyframes twinkle{
+ 0%,100%{opacity:.25;transform:scale(.7)}
+ 50%{opacity:1;transform:scale(1.15)}
+}
 .section-title{
  text-align:center;
  color:#ffd66b;
  margin:38px 0 20px;
+ text-shadow:0 0 16px rgba(255,214,107,.35);
 }
 .grid{
  display:grid;
@@ -58,16 +120,54 @@ header p{color:#d6c8e9;margin:5px}
  gap:17px;
 }
 .card{
- background:#20243a;
+ background:linear-gradient(160deg,#232744,#1a1e33);
  border:1px solid #414765;
  border-radius:18px;
  padding:22px 15px;
  text-align:center;
+ box-shadow:0 10px 28px rgba(0,0,0,.45);
+ transition:transform .25s ease, box-shadow .25s ease;
 }
+.card:hover{transform:translateY(-4px)}
 .avatar{font-size:42px}
 .card h3{font-size:21px;margin:10px}
 .card p{color:#c4c5d6}
 .date{color:#ffd66b;font-weight:bold}
+.card-vip{
+ border:1px solid #d4af37;
+ background:
+  radial-gradient(circle at 50% 0%, rgba(212,175,55,.28) 0%, rgba(212,175,55,0) 55%),
+  linear-gradient(160deg,#2b2140,#171727);
+ box-shadow:0 0 32px rgba(212,175,55,.28), 0 12px 30px rgba(0,0,0,.5);
+}
+.card-vip:hover{box-shadow:0 0 42px rgba(212,175,55,.4), 0 14px 32px rgba(0,0,0,.5)}
+.card-vip .vip-tag{
+ display:inline-block;
+ margin-top:2px;
+ padding:4px 12px;
+ border-radius:20px;
+ font-size:11px;
+ font-weight:900;
+ letter-spacing:1.2px;
+ color:#211708;
+ background:linear-gradient(90deg,#f8df9d,#c99b43);
+}
+.card-kedu{
+ border:1px solid rgba(244,114,182,.65);
+ background:
+  radial-gradient(circle at 50% 0%, rgba(236,72,153,.20) 0%, rgba(236,72,153,0) 55%),
+  linear-gradient(160deg,#2a2038,#1a1e33);
+ box-shadow:0 0 24px rgba(244,114,182,.16), 0 10px 28px rgba(0,0,0,.45);
+}
+.card-kedu .date{color:#f9a8d4}
+.card-partho{
+ border:1px solid rgba(251,146,60,.65);
+ background:
+  radial-gradient(circle at 50% 0%, rgba(249,115,22,.20) 0%, rgba(249,115,22,0) 55%),
+  linear-gradient(160deg,#2b2118,#1a1e33);
+ box-shadow:0 0 24px rgba(251,146,60,.16), 0 10px 28px rgba(0,0,0,.45);
+}
+.card-partho .date{color:#fdba74}
 .timer{
  display:grid;
  grid-template-columns:repeat(4,1fr);
@@ -78,6 +178,7 @@ header p{color:#d6c8e9;margin:5px}
  background:#14182a;
  padding:10px 3px;
  border-radius:10px;
+ border:1px solid rgba(212,175,55,.28);
 }
 .time-box strong{
  display:block;
@@ -87,14 +188,29 @@ header p{color:#d6c8e9;margin:5px}
 .time-box small{font-size:11px;color:#c7c7d8}
 .status{margin-top:15px;color:#9fe6bd;font-size:13px}
 .gift-section{
+ position:relative;
+ overflow:hidden;
  margin-top:35px;
- padding:25px 15px;
- background:linear-gradient(135deg,#282044,#202a46);
- border:1px solid #65517e;
+ padding:32px 15px 28px;
+ background:
+  radial-gradient(circle at 50% 0%, rgba(212,175,55,.26) 0%, rgba(212,175,55,0) 60%),
+  radial-gradient(circle at 90% 100%, rgba(124,57,201,.22) 0%, rgba(124,57,201,0) 50%),
+  linear-gradient(135deg,#282044,#202a46);
+ border:1px solid rgba(212,175,55,.6);
  border-radius:20px;
  text-align:center;
+ box-shadow:0 0 36px rgba(212,175,55,.18), 0 12px 34px rgba(0,0,0,.5);
 }
-.gift-icon{font-size:75px;margin:12px}
+.gift-icon{
+ font-size:75px;
+ margin:12px;
+ animation:giftFloat 3s ease-in-out infinite;
+ filter:drop-shadow(0 0 22px rgba(255,214,107,.55));
+}
+@keyframes giftFloat{
+ 0%,100%{transform:translateY(0) rotate(-2deg)}
+ 50%{transform:translateY(-10px) rotate(2deg)}
+}
 button{
  border:0;
  border-radius:12px;
@@ -104,17 +220,28 @@ button{
  cursor:pointer;
 }
 .gold-btn{
- background:linear-gradient(135deg,#ffe18a,#e9ae37);
+ background:linear-gradient(135deg,#ffe9a8,#e9ae37 55%,#ffe9a8);
+ background-size:200% 100%;
  color:#291b2b;
+ box-shadow:0 6px 22px rgba(233,174,55,.4), 0 0 18px rgba(255,214,107,.25);
+ animation:shimmer 3s linear infinite;
+ transition:transform .2s ease, box-shadow .2s ease;
+}
+.gold-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(233,174,55,.55), 0 0 26px rgba(255,214,107,.35)}
+@keyframes shimmer{
+ 0%{background-position:0% 0}
+ 100%{background-position:200% 0}
 }
 .gift-result{
  display:none;
  margin:20px auto;
  padding:18px;
- background:#171c30;
+ background:linear-gradient(160deg,#241d3a,#171c30);
  border-radius:15px;
  max-width:420px;
- border:1px solid #9b7bba;
+ border:1px solid rgba(212,175,55,.7);
+ box-shadow:0 0 28px rgba(212,175,55,.25);
+ animation:appear .5s ease;
 }
 footer{
  text-align:center;
@@ -134,14 +261,17 @@ footer{
 .popup-box{
  width:100%;
  max-width:430px;
- background:linear-gradient(145deg,#39204d,#1e2947);
+ background:
+  radial-gradient(circle at 50% 0%, rgba(212,175,55,.25) 0%, rgba(212,175,55,0) 55%),
+  linear-gradient(145deg,#39204d,#1e2947);
  border:2px solid #d8b65e;
  border-radius:22px;
  padding:25px;
  text-align:center;
+ box-shadow:0 0 40px rgba(212,175,55,.3), 0 18px 50px rgba(0,0,0,.6);
  animation:appear .5s ease;
 }
-.popup-box h2{color:#ffda79}
+.popup-box h2{color:#ffda79;text-shadow:0 0 16px rgba(255,218,121,.4)}
 .popup-box .big{font-size:65px}
 .close{
  float:right;
@@ -158,6 +288,7 @@ footer{
  .clock{position:relative;top:auto;right:auto;margin:10px auto;width:max-content}
  header{padding-top:12px}
  .hero h2{font-size:23px}
+ .balloon.b3,.balloon.b4{display:none}
 }
 </style>
 <link rel="stylesheet" href="./diamond-agent.css">
@@ -178,6 +309,15 @@ footer{
 <main class="container">
 
  <section class="hero">
+  <span class="balloon b1" aria-hidden="true">🎈</span>
+  <span class="balloon b2" aria-hidden="true">🎈</span>
+  <span class="balloon b3" aria-hidden="true">🎈</span>
+  <span class="balloon b4" aria-hidden="true">🎈</span>
+  <span class="sparkle s1" aria-hidden="true"></span>
+  <span class="sparkle s2" aria-hidden="true"></span>
+  <span class="sparkle s3" aria-hidden="true"></span>
+  <span class="sparkle s4" aria-hidden="true"></span>
+  <span class="sparkle s5" aria-hidden="true"></span>
   <div class="emoji">🎉🎂🎈</div>
   <h2>Birthday Celebration</h2>
   <p>Three Special People • Three Special Days</p>
@@ -188,16 +328,17 @@ footer{
 
  <div class="grid">
 
-  <div class="card">
+  <div class="card card-vip">
    <div class="avatar">👑</div>
    <h3>Habib</h3>
    <p>Founder • The Guru</p>
+   <span class="vip-tag">★ VIP FOUNDER ★</span>
    <div class="date">🎂 01 January</div>
    <div class="timer" id="timer-habib"></div>
    <div class="status" id="status-habib"></div>
   </div>
 
-  <div class="card">
+  <div class="card card-kedu">
    <div class="avatar">🎀</div>
    <h3>Kedu</h3>
    <p>Comedy Queen</p>
@@ -206,7 +347,7 @@ footer{
    <div class="status" id="status-kedu"></div>
   </div>
 
-  <div class="card">
+  <div class="card card-partho">
    <div class="avatar">😎</div>
    <h3>Partho Dada</h3>
    <p>Over Confidence Expert</p>
@@ -376,9 +517,9 @@ function openGift(){
  }
 
  const messages={
-  habib:"আজকের বিশেষ উপহার: The Founder of Hometown! 👑 আপনার জন্য রইল একটি Golden Legend Award! 🏆",
-  kedu:"আজকের বিশেষ উপহার: Comedy Queen Crown! 👑 হাসির রাজ্য আপনার দখলে! 😂",
-  partho:"আজকের বিশেষ উপহার: Over Confidence Champion Trophy! 🏆 আত্মবিশ্বাসের সম্রাটকে অভিনন্দন! 😎"
+  habib:"👑 আজকের বিশেষ উপহার: The Golden Legend of Hometown! আপনার জন্য রইল একটি সোনালি মুকুট আর Hometown-এর সর্বোচ্চ সম্মাননা — The Diamond Founder Award! 💎🏆",
+  kedu:"👑 আজকের বিশেষ উপহার: The Royal Comedy Queen Crown! হাসির রানি হিসেবে আপনার জন্য রইল একটি হীরের মুকুট আর সারাজীবনের হাসির রাজ্য! 😂💎",
+  partho:"🏆 আজকের বিশেষ উপহার: The Supreme Confidence Champion Trophy! আত্মবিশ্বাসের সম্রাট হিসেবে আপনার জন্য রইল একটি সোনালি ট্রফি আর Hometown-এর সর্বোচ্চ সম্মান! 😎👑"
  };
 
  document.getElementById("giftIcon").textContent="✨🎉🎁";
@@ -399,4 +540,3 @@ setInterval(updateEverything,1000);
 <script src="./diamond-agent.js" defer></script>
 </body>
 </html>
-
