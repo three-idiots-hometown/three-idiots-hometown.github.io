@@ -220,16 +220,10 @@
     });
     return found;
   }
-  function highlight(elm) {
-    if (!elm) return;
-    elm.classList.add('da-highlight');
-    setTimeout(function () { elm.classList.remove('da-highlight'); }, 2500);
-  }
   function scrollToId(id) {
     var elm = document.getElementById(id);
     if (!elm) return false;
     elm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    highlight(elm);
     return true;
   }
   function goPage(page, hash) {
