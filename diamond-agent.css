@@ -97,6 +97,7 @@
   line-height: 1.6; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .da-msg.bot { background: #302344; margin-right: auto; }
+.da-msg.thinking { opacity: .65; font-style: italic; }
 .da-msg.user { background: #6336a1; margin-left: auto; }
 .da-msg .da-link { color: #f5d778; }
 #diamond-agent-panel .da-chips {

@@ -1,14 +1,25 @@
-/* Diamond Agent — Three Idiots Hometown website voice agent.
+/* Diamond Agent v2 — Three Idiots Hometown website voice agent.
    Self-contained, on-site assistant. Uses ONLY the browser Web Speech API
-   (SpeechRecognition + speechSynthesis). No API keys, no server calls,
-   no external AI service. All answers come from the verified site data
-   built into this file. Never invents facts it does not know.
+   (SpeechRecognition + speechSynthesis) for voice, plus its built-in
+   rule-based site knowledge for navigation and store answers.
+   SMART MODE (Gemini): when PROXY_URL below is set to the Google Apps
+   Script proxy URL, questions the rule engine cannot answer are sent
+   to that proxy, which forwards them to Gemini (model
+   gemini-3.5-flash-lite) and returns the reply. The Gemini API key is
+   NEVER in this file: it lives only in the proxy's Script Properties.
+   When PROXY_URL is empty (""), the agent behaves exactly as v1.
    The existing BotPress webchat is left untouched — Diamond Agent is an
    additional floating agent, bottom-left, above the app download bar. */
 (function () {
   'use strict';
   if (window.__diamondAgentLoaded) return;
   window.__diamondAgentLoaded = true;
+
+  /* Set this to the Google Apps Script proxy /exec URL when Habib
+     deploys it and sends the URL. Until then keep it empty: "". */
+  var PROXY_URL = '';
+  var PROXY_TIMEOUT_MS = 20000;
+  var SITE_SYSTEM_PROMPT = 'You are Diamond Agent, the voice agent of the Three Idiots Hometown website (https://three-idiots-hometown.github.io). Answer in Bengali (Bangla script). Keep answers short: 1-3 sentences, unless the user asks for a list. Members: Habib (The Guru, Group Admin & Creator, born 01 January), Gopal (Meta AI digital member), Kedu (Comedy Queen, born 26 May), Partho Dada (born 04 June). The store has exactly 10 products, all 61% OFF, all in stock: Three Idiots Hoodie 01/02/03 and Black Hoodie 1099 taka each, TIH Zipper Jacket 950 taka, TIH Button Jacket 1050 taka, TIH Premium Cap 399 taka, TIH Winter Muffler 450 taka, TIH Premium T-Shirt 500 taka, TIH Premium Polo T-Shirt 699 taka. Contact phone / WhatsApp: 01928074636. There is NO Sadi or Sadia profile page on the website. If asked about Sadi/Sadia, say so honestly and offer Habib, Gopal, Kedu or Partho Dada instead. Never invent products, prices, people, birthdays or facts you do not know. If you do not know, say so in Bengali. If the user asks to go somewhere on the site (Birthday Corner, Store, Games, Quiz, Members, Home), reply with ONLY this exact format and nothing else: NAVIGATE:<destination> where destination is one of birthday, store, games, quiz, members, home. The website will do the navigation itself.';
 
   /* ---------- Verified site data (do not invent beyond this) ---------- */
   var SITE = {
@@ -46,6 +57,8 @@
   var listening = false;
   var recognition = null;
   var greeted = false;
+  var micDenied = false;
+  var MIC_DENIED_MSG = 'মাইকের অনুমতি দেওয়া হয়নি, তাই মাইক দিয়ে শোনা যাচ্ছে না — লিখে কথা বলো, ওটা ঠিকই চলবে। মাইক চালু করতে: Chrome-এ সাইটটা খুলে উপরের তালা আইকন > Site settings > Microphone > Allow করো, আর ফোনের Settings > Apps > Chrome > Permissions > Microphone > Allow করো, তারপর পেজটা রিফ্রেশ করো।';
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -153,6 +166,7 @@
   }
   function toggleListening() {
     if (listening) { stopListening(); return; }
+    if (micDenied) { say(MIC_DENIED_MSG, false); setStatus('মাইকের অনুমতি দেওয়া হয়নি — লিখে কথা বলো।'); return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { setStatus('এই ব্রাউজারে ভয়েস শোনা যায় না — লিখে কথা বলো।'); return; }
     try {
@@ -168,9 +182,16 @@
       recognition.onerror = function (ev) {
         stopListening();
         if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-          say('মাইকের অনুমতি দেওয়া হয়নি। ব্রাউজারের মাইক অনুমতি দাও, অথবা লিখে কথা বলো।');
+          /* Permission denied: stop retrying. Do NOT auto-restart the
+             mic — that was the endless "Try Again" loop. Tell the user
+             once, clearly, how to allow the mic, and keep text chat. */
+          micDenied = true;
+          say(MIC_DENIED_MSG, false);
+          setStatus('মাইকের অনুমতি দেওয়া হয়নি — লিখে কথা বলো।');
         } else if (ev.error === 'no-speech') {
           setStatus('কিছু শোনা গেল না — আবার বলো, বা লিখে পাঠাও।');
+        } else if (ev.error === 'aborted') {
+          setStatus('মাইক বন্ধ করা হয়েছে — লিখে কথা বলো।');
         } else {
           setStatus('ভয়েস শোনা গেল না (' + ev.error + ') — লিখে কথা বলো।');
         }
@@ -264,7 +285,73 @@
     addMsg(raw, 'user');
     var text = norm(raw);
     var reply = respond(text);
-    if (reply) say(reply);
+    if (reply) { say(reply); return; }
+    /* Rule engine could not answer: try Gemini via the proxy (if set),
+       otherwise give the honest fallback. Navigation and store actions
+       are always handled locally first, inside respond(), above. */
+    askGemini(raw);
+  }
+
+  /* ---------- Gemini via proxy (smart mode, PROXY_URL set only) ---------- */
+  function askGemini(raw) {
+    if (!PROXY_URL) {
+      say('সরি, এটা আমি জানি না — আমি আন্দাজে উত্তর দেবো না। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", "Hoodie 01-এর দাম কত?", অথবা "কী কী করতে পারো?"');
+      return;
+    }
+    setStatus('ভাবছি… 💎');
+    var thinking = el('div', 'da-msg bot thinking', '');
+    thinking.textContent = 'ভাবছি…';
+    msgs.appendChild(thinking);
+    msgs.scrollTop = msgs.scrollHeight;
+    var controller = null;
+    var timer = null;
+    try {
+      if ('AbortController' in window) {
+        controller = new AbortController();
+        timer = setTimeout(function () { try { controller.abort(); } catch (e) {} }, PROXY_TIMEOUT_MS);
+      }
+    } catch (e) {}
+    var opts = {
+      method: 'POST',
+      /* text/plain avoids a CORS preflight against the Apps Script proxy. */
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ question: raw, systemPrompt: SITE_SYSTEM_PROMPT })
+    };
+    if (controller) opts.signal = controller.signal;
+    fetch(PROXY_URL, opts).then(function (resp) { return resp.json(); }).then(function (data) {
+      if (timer) clearTimeout(timer);
+      if (thinking.parentNode) thinking.parentNode.removeChild(thinking);
+      if (data && data.reply) {
+        handleGeminiReply(String(data.reply));
+      } else if (data && data.error) {
+        say('সরি, Gemini-র সাথে যোগাযোগ করা যাচ্ছে না (' + data.error + ')। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", অথবা "কী কী করতে পারো?"');
+      } else {
+        say('সরি, Gemini থেকে উত্তর এলো না। আবার চেষ্টা করো, অথবা বলো "কী কী করতে পারো?"');
+      }
+      setStatus('লেখা বা মাইক — যেভাবে খুশি কথা বলো।');
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      if (thinking.parentNode) thinking.parentNode.removeChild(thinking);
+      say('সরি, Gemini-র সাথে যোগাযোগ করা যাচ্ছে না — নেট বা proxy-তে সমস্যা হতে পারে। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", অথবা "কী কী করতে পারো?"');
+      setStatus('লেখা বা মাইক — যেভাবে খুশি কথা বলো।');
+    });
+  }
+  function handleGeminiReply(reply) {
+    /* Gemini navigation intent: the system prompt tells Gemini to reply
+       with ONLY "NAVIGATE:<destination>" for navigation requests.
+       Local code does the navigation — Gemini never navigates itself. */
+    var m = reply.match(/^\s*NAVIGATE\s*:\s*(birthday|store|games|quiz|members|home)\s*$/i);
+    if (m) {
+      var dest = m[1].toLowerCase();
+      if (dest === 'birthday') { goPage('birthday.html', ''); say('Birthday পেজে নিয়ে যাচ্ছি। Habib-এর জন্মদিন ০১ জানুয়ারি, Kedu-র ২৬ মে, Partho Dada-র ০৪ জুন।'); }
+      else if (dest === 'store') { goPage('store.html', 'products'); say('স্টোরে নিয়ে যাচ্ছি — ১০টা পণ্য আছে, সব ৬১% ছাড়ে।'); }
+      else if (dest === 'games') { goPage('games.html', ''); say('Games পেজে নিয়ে যাচ্ছি।'); }
+      else if (dest === 'quiz') { goPage('quiz.html', ''); say('Quiz পেজে নিয়ে যাচ্ছি।'); }
+      else if (dest === 'members') { goPage('index.html', 'members'); say('Members সেকশনে নিয়ে যাচ্ছি — Habib, Gopal, Kedu আর Partho Dada।'); }
+      else { goPage('index.html', 'home'); say('হোমে নিয়ে যাচ্ছি।'); }
+      return;
+    }
+    say(reply);
   }
 
   function respond(text) {
@@ -349,7 +436,9 @@
     }
     if (has(text, ['dhonnobad', 'ধন্যবাদ', 'thanks', 'thank'])) { return 'তোমাকেও ধন্যবাদ! আর কিছু লাগলে বলো — আমি এখানেই আছি।'; }
     if (has(text, ['bye', 'বিদায়', 'alvida'])) { return 'বিদায়! আবার এসো — Diamond Agent সবসময় এখানে থাকবে।'; }
-    return 'সরি, এটা আমি জানি না — আমি আন্দাজে উত্তর দেবো না। তুমি বলতে পারো "Birthday Corner-এ নিয়ে চলো", "Store-এ কী আছে?", "Hoodie 01-এর দাম কত?", অথবা "কী কী করতে পারো?"';
+    /* Unknown to the rule engine: return null so handleUserText can
+       try Gemini via the proxy (if configured), instead of guessing. */
+    return null;
   }
 
   function openProduct(p) {
