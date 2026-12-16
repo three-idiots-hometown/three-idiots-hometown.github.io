@@ -1,109 +1,406 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Rajshahi 3D Game</title>
-<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#87ceeb}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;color:#fff}#top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto;pointer-events:auto;padding-bottom:4px}.chip{flex:0 0 auto;border:0;border-radius:999px;padding:8px 12px;background:rgba(0,60,35,.85);color:#fff;font-weight:700;cursor:pointer}.chip:hover{background:#c62828}#title{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:12px;font-weight:800}#help{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:12px;font-size:13px}#map{position:absolute;right:10px;top:52px;width:130px;height:130px;border:2px solid #fff;border-radius:12px;background:#9ccc65}#joy{position:absolute;left:22px;bottom:70px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.7);pointer-events:auto;touch-action:none}#stick{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff}#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(0,77,40,.88),rgba(183,28,28,.82));pointer-events:auto;text-align:center;padding:20px}#start div{max-width:560px}#start h1{font-size:clamp(34px,7vw,64px);margin:0}#start button{font-size:22px;font-weight:900;padding:14px 34px;border:0;border-radius:999px;background:#ffca28;cursor:pointer}@media(max-width:700px){#help{display:none}#map{width:92px;height:92px}}</style></head>
-<body><div id="ui"><div id="top"></div><canvas id="map" width="260" height="260"></canvas><div id="title">🇧🇩 Rajshahi 3D</div><div id="help">WASD / Arrow = hata &nbsp; Mouse drag = ghora &nbsp; Shift = dour</div><div id="joy"><div id="stick"></div></div>
-<div id="start"><div><h1>🇧🇩 Rajshahi 3D</h1><p>Mohila College theke Lakshmipur, Saheb Bazar, Rail Station, Padma par — pura Rajshahi ghure dekho!</p><p>Computer: WASD + mouse drag &nbsp;•&nbsp; Phone: joystick + drag</p><button id="go">▶ Khela Suru</button></div></div></div>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Rajshahi 3D Game — Boro Map</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#87ceeb}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;color:#fff;z-index:5}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto;pointer-events:auto;padding-bottom:4px}.chip{flex:0 0 auto;border:0;border-radius:999px;padding:8px 12px;background:rgba(0,60,35,.88);color:#fff;font-weight:700;cursor:pointer}.chip:hover{background:#c62828}
+#title{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px;font-weight:800}#help{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px;font-size:13px}
+#map{position:absolute;right:10px;top:52px;width:150px;height:150px;border:2px solid #fff;border-radius:12px;background:#9ccc65}
+#joy{position:absolute;left:22px;bottom:76px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.7);pointer-events:auto;touch-action:none}#stick{position:absolute;left:38px;top:38px;width:42px;height:42px;border-radius:50%;background:#fff}
+#carBtn{position:absolute;right:22px;bottom:86px;pointer-events:auto;border:0;border-radius:999px;padding:16px 20px;background:#ffca28;color:#222;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#speed{position:absolute;right:22px;bottom:150px;background:rgba(0,0,0,.65);padding:8px 14px;border-radius:12px;font-weight:900;font-size:20px;display:none}
+#near{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:rgba(0,60,35,.85);padding:7px 16px;border-radius:999px;font-weight:800;white-space:nowrap}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(0,77,40,.9),rgba(183,28,28,.85));pointer-events:auto;text-align:center;padding:20px}#start h1{font-size:clamp(34px,7vw,64px);margin:0}#start button{font-size:22px;font-weight:900;padding:14px 34px;border:0;border-radius:999px;background:#ffca28;cursor:pointer}
+@media(max-width:700px){#help{display:none}#map{width:96px;height:96px}#near{bottom:200px;font-size:13px}}</style></head>
+<body><div id="ui"><div id="top"></div><canvas id="map" width="300" height="300"></canvas>
+<div id="title">🇧🇩 Rajshahi 3D — Boro Map</div><div id="help">WASD = hata/gari &nbsp; Mouse drag = ghora &nbsp; Shift = dour &nbsp; <b>E = gari te otha/nama</b></div>
+<div id="near"></div><div id="speed">0 km/h</div><button id="carBtn">🚗 Gari te Otho (E)</button>
+<div id="joy"><div id="stick"></div></div>
+<div id="start"><div><h1>🇧🇩 Rajshahi 3D</h1><p><b>Onek boro map!</b> Mohila College theke Lakshmipur, Saheb Bazar, Rail Station, Talaimari, Binodpur, Padma par — jayga gula asol durotte, lomba rasta.</p><p>🚶 Hete gele somoy lagbe &nbsp;•&nbsp; 🚗 Gari te uthle dure jawa jabe (E chap dao)</p><p>Computer: WASD + mouse &nbsp;•&nbsp; Phone: joystick + drag</p><button id="go">▶ Khela Suru</button></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,180,520);
-const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1000);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,1.8));ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x4a7c59,1.15));
-const sun=new THREE.DirectionalLight(0xfff2cc,2.2);sun.position.set(120,180,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;scene.add(sun);
-const M=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-function box(x,y,z,w,h,d,c,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
-function cyl(x,y,z,r,h,c,seg=14){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),M(c));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-// ground + Padma
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(560,560),M(0x7cb342));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const river=new THREE.Mesh(new THREE.PlaneGeometry(560,90),new THREE.MeshStandardMaterial({color:0x1976d2,roughness:.25,metalness:.1}));river.rotation.x=-Math.PI/2;river.position.set(0,.06,245);scene.add(river);
-// roads: main east-west avenues + north-south
-const roadC=0x37474f;
-[-150,-80,0,80,150].forEach(z=>box(0,.08,z,540,.16,14,roadC));
-[-200,-120,-40,40,120,200].forEach(x=>box(x,.09,0,14,.16,430,roadC));
-box(0,.1,198,540,.18,16,0x455a64); // Padma embankment road
-// lane dashes
-for(let x=-260;x<270;x+=16){[-150,-80,0,80,150,198].forEach(z=>box(x,.2,z,7,.05,.7,0xffeb3b))}
-for(let z=-205;z<205;z+=16){[-200,-120,-40,40,120,200].forEach(x=>box(x,.21,z,.7,.05,7,0xffffff))}
-// label sprite
-function label(text,x,y,z,scale=1){const c=document.createElement('canvas');c.width=512;c.height=112;const g=c.getContext('2d');g.fillStyle='rgba(0,60,35,.92)';g.beginPath();g.roundRect(6,14,500,84,22);g.fill();g.strokeStyle='#ffca28';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='bold 40px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,58);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.position.set(x,y,z);s.scale.set(34*scale,7.4*scale,1);scene.add(s);return s}
-const places=[
-['Mohila College',-200,-150,0xf8bbd0],['Lakshmipur Mintu Chottor',-120,-80,0xffca28],['Medical College',-40,-150,0xffffff],['C&B Mor',40,-80,0x90caf9],['Rail Station',120,-150,0xffab91],['Rajshahi College',-40,0,0xb71c1c],['Saheb Bazar Zero Point',40,0,0xffd54f],['Moni Chottor',120,0,0xa5d6a7],['Bhadra Mor',-120,80,0xce93d8],['Binodpur RU Gate',200,80,0x80cbc4],['Talaimari Shaheed Minar',200,150,0xeeeeee],['Padma Garden / T-Badh',0,198,0x81d4fa]];
-// landmark buildings + chottor monuments
-places.forEach(([name,x,z,c],i)=>{
-  if(name.includes('Chottor')||name.includes('Mor')||name.includes('Zero')){
-    cyl(x,1,z,11,2,0x9e9e9e,24);cyl(x,7,z,1.2,12,0xffca28);const orb=new THREE.Mesh(new THREE.SphereGeometry(3.4,20,16),M(0xc62828,.4));orb.position.set(x,15,z);orb.castShadow=true;scene.add(orb);
-    for(let a=0;a<8;a++)cyl(x+Math.cos(a/8*6.283)*9,2.5,z+Math.sin(a/8*6.283)*9,.5,5,0x2e7d32);
-  }else{
-    box(x,11,z-16,34,22,18,c);box(x,23.5,z-16,38,3,22,0x6d4c41);box(x,5,z-6,10,10,3,0x4e342e);
-    for(let r=0;r<3;r++)for(let col=-2;col<=2;col++)box(x+col*6,7+r*6,z-6.8,3.4,3.6,.3,0x263238);
-    if(name.includes('College')||name.includes('Medical')){cyl(x+14,17,z-16,.25,14,0xffffff);box(x+17,22,z-16,6,3.6,.2,0x006a4e);const disc=new THREE.Mesh(new THREE.CircleGeometry(1.1,20),M(0xf42a41));disc.position.set(x+17,22,z-15.8);scene.add(disc)}
-    if(name.includes('Shaheed')){box(x,14,z,3,28,3,0xf5f5f5);box(x-6,10,z,2.4,20,2.4,0xe0e0e0);box(x+6,10,z,2.4,20,2.4,0xe0e0e0)}
-    if(name.includes('RU Gate')){box(x-9,8,z,4,16,4,0x8d6e63);box(x+9,8,z,4,16,4,0x8d6e63);box(x,17,z,24,4,5,0x006a4e)}
-    if(name.includes('Rail')){box(x,1,z+14,90,.5,4,0x795548);box(x,1.4,z+12.6,90,.4,.5,0xbdbdbd);box(x,1.4,z+15.4,90,.4,.5,0xbdbdbd)}
-    if(name.includes('Padma')){for(let k=-3;k<=3;k++){cyl(x+k*16,4,z+8,.5,8,0x5d4037);const lamp=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),new THREE.MeshStandardMaterial({color:0xfff59d,emissive:0xffca28,emissiveIntensity:.7}));lamp.position.set(x+k*16,8.6,z+8);scene.add(lamp)}}
-  }
-  label(name,x,30,z);
-});
-// generic city buildings (seeded, off roads)
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8ec9e8);scene.fog=new THREE.Fog(0x8ec9e8,500,2200);
+const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,5000);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,1.6));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xdff3ff,0x5a7a4a,1.15));
+const sun=new THREE.DirectionalLight(0xfff2d8,2.1);sun.position.set(500,800,300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-350;sun.shadow.camera.right=350;sun.shadow.camera.top=350;sun.shadow.camera.bottom=-350;scene.add(sun);scene.add(sun.target);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function box(w,h,d,c,x=0,y=0,z=0,parent=scene,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:M(c));m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cyl(rt,rb,h,c,x=0,y=0,z=0,parent=scene,seg=14){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),typeof c==='object'?c:M(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sph(r,c,x,y,z,parent=scene,sy=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M(c));m.position.set(x,y,z);m.scale.y=sy;m.castShadow=true;parent.add(m);return m}
+function plane(w,d,c,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),typeof c==='object'?c:M(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;parent.add(m);return m}
+// ---------- canvas textures: signs & facades ----------
+function tex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function signMesh(text,w,h,bg='#006a4e',fg='#fff',sub=''){const t=tex(1024,Math.round(1024*h/w),(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=10;g.strokeRect(12,12,W-24,H-24);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let fs=sub?H*.42:H*.55;g.font=`900 ${fs}px sans-serif`;while(g.measureText(text).width>W-70&&fs>20){fs-=6;g.font=`900 ${fs}px sans-serif`}g.fillText(text,W/2,sub?H*.36:H/2);if(sub){g.font=`700 ${H*.24}px sans-serif`;g.fillText(sub,W/2,H*.74)}});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.7}));return m}
+function putSign(text,w,h,x,y,z,ry=0,bg,fg,sub,parent=scene){const s=signMesh(text,w,h,bg,fg,sub);s.position.set(x,y,z);s.rotation.y=ry;parent.add(s);return s}
+// facade: brick/plaster wall, arched or rectangular windows, trim bands, cornice
+function facadeTex({wall='#9e2b25',trim='#f5eeda',band='#e8b93c',floors=2,cols=10,arch=true,brick=true,door=true}={}){
+ return tex(1024,512,(g,W,H)=>{g.fillStyle=wall;g.fillRect(0,0,W,H);
+  if(brick){g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=2;for(let y=0;y<H;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let x=(y/18%2)*30;x<W;x+=60){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+18);g.stroke()}}}
+  g.fillStyle=trim;g.fillRect(0,0,W,26);g.fillRect(0,H-22,W,22);
+  for(let f=1;f<floors;f++){g.fillStyle=band;g.fillRect(0,H*f/floors-9,W,18)}
+  const cw=W/cols,fh=H/floors;
+  for(let f=0;f<floors;f++)for(let i=0;i<cols;i++){const cx=cw*(i+.5),top=f*fh+fh*.2,ww=cw*.44,hh=fh*.58;
+   if(door&&f===floors-1&&i===Math.floor(cols/2)){g.fillStyle='#3a2415';g.beginPath();g.moveTo(cx-ww*.8,H);g.lineTo(cx-ww*.8,top);g.arc(cx,top,ww*.8,Math.PI,0);g.lineTo(cx+ww*.8,H);g.fill();g.strokeStyle=trim;g.lineWidth=8;g.stroke();continue}
+   g.fillStyle=trim;g.beginPath();if(arch){g.moveTo(cx-ww/2-7,top+hh);g.lineTo(cx-ww/2-7,top+ww/2);g.arc(cx,top+ww/2,ww/2+7,Math.PI,0);g.lineTo(cx+ww/2+7,top+hh)}else g.rect(cx-ww/2-7,top-7,ww+14,hh+14);g.fill();
+   const gr=g.createLinearGradient(0,top,0,top+hh);gr.addColorStop(0,'#bfe3f2');gr.addColorStop(.5,'#4a6b7a');gr.addColorStop(1,'#22343e');g.fillStyle=gr;g.beginPath();
+   if(arch){g.moveTo(cx-ww/2,top+hh);g.lineTo(cx-ww/2,top+ww/2);g.arc(cx,top+ww/2,ww/2,Math.PI,0);g.lineTo(cx+ww/2,top+hh)}else g.rect(cx-ww/2,top,ww,hh);g.fill();
+   g.strokeStyle=trim;g.lineWidth=5;g.beginPath();g.moveTo(cx,top);g.lineTo(cx,top+hh);g.moveTo(cx-ww/2,top+hh*.55);g.lineTo(cx+ww/2,top+hh*.55);g.stroke();
+   g.fillStyle='rgba(255,255,255,.85)';g.fillRect(cx+ww*.18,top+hh+4,ww*.5,16); // AC unit
+  }})}
+function building(w,h,d,x,z,ry,facadeOpts,roofC=0x6d4c41,parent=scene){
+ const ft=facadeTex(facadeOpts);const side=new THREE.MeshStandardMaterial({map:ft,roughness:.9});
+ const plain=M(new THREE.Color(facadeOpts.wall||'#9e2b25').getHex());
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[plain,plain,M(roofC),plain,side,side]);
+ m.position.set(x,h/2,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;parent.add(m);
+ // cornice + parapet
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;parent.add(g);
+ box(w+2,1.6,d+2,0xf5eeda,0,h+.6,0,g);box(w+3,1,d+3,roofC,0,h+1.7,0,g);
+ return m}
+function tree(x,z,s=1,parent=scene){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);cyl(.45*s,.65*s,7*s,0x5d4037,0,3.5*s,0,g);sph(4.6*s,0x2e7d32,0,10*s,0,g,.9);sph(3.4*s,0x388e3c,2.6*s,8*s,1*s,g);sph(3*s,0x43a047,-2.6*s,8.4*s,-1*s,g);return g}
+function palm(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t=cyl(.35,.55,15*s,0x8d6e63,0,7.5*s,0,g);t.rotation.z=.08;for(let i=0;i<8;i++){const leaf=box(9*s,.18,1.4*s,0x2e7d32,0,15.4*s,0,g);leaf.position.x=Math.cos(i/8*6.28)*4*s;leaf.position.z=Math.sin(i/8*6.28)*4*s;leaf.rotation.y=-i/8*6.28;leaf.rotation.z=.5}return g}
+function flag(x,y,z,parent=scene,s=1){cyl(.16,.16,20*s,0xeeeeee,x,y+10*s,z,parent);const f=new THREE.Group();f.position.set(x,y+17.5*s,z);parent.add(f);
+ const cloth=new THREE.Mesh(new THREE.PlaneGeometry(7*s,4.2*s,12,1),new THREE.MeshStandardMaterial({color:0x006a4e,side:THREE.DoubleSide}));cloth.position.x=3.5*s;f.add(cloth);
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(1.55*s,24),new THREE.MeshStandardMaterial({color:0xf42a41,side:THREE.DoubleSide}));disc.position.set(3.2*s,0,.06);f.add(disc);
+ flags.push({f,cloth});return f}
+const flags=[];
+// ---------- ground & long roads ----------
+plane(2800,2800,0x7cb35c,0,0,0);
+const roadX=[0],roadZ=[-850,-520,-200,80,330,580,820];
+function road(w,d,x,z){plane(w,d,0x3c4147,x,.06,z);
+ // lane dashes
+ const horiz=w>d;const len=horiz?w:d;for(let i=-len/2+14;i<len/2-10;i+=26)plane(horiz?13:1.1,horiz?1.1:13,0xf5f5f5,horiz?x+i:x,.12,horiz?z:z+i);
+ // footpaths
+ if(horiz){plane(w,5,0xbdbdbd,x,.09,z-d/2-2.5);plane(w,5,0xbdbdbd,x,.09,z+d/2+2.5)}else{plane(5,d,0xbdbdbd,x-w/2-2.5,.09,z);plane(5,d,0xbdbdbd,x+w/2+2.5,.09,z)}}
+road(34,2300,0,0);roadZ.forEach(z=>road(1900,30,0,z));
+// main-road median: pink flowers + yellow railing (like screenshots)
+for(let z=-1000;z<1000;z+=16){if(roadZ.some(rz=>Math.abs(z-rz)<24))continue;
+ box(3.4,1.1,15,0x8d6e63,0,.55,z);sph(1.5,0x43a047,0,1.7,z-4,scene,.7);sph(1.5,0x43a047,0,1.7,z+4,scene,.7);
+ for(let i=0;i<5;i++)sph(.55,[0xec407a,0xf48fb1,0xe91e63][i%3],(i%2?1:-1)*.9,2.3,z-6+i*3,scene);
+ [-2.6,2.6].forEach(x=>{box(.35,2.6,.35,0xffc107,x,1.3,z-7);box(.3,.3,15,0xffc107,x,2.5,z);box(.3,.3,15,0xffc107,x,1.4,z)})}
+// street lights + trees along main road
+for(let z=-1050;z<=1050;z+=95){[-24,24].forEach(x=>{cyl(.22,.22,13,0x546e7a,x,6.5,z);box(4,.35,.35,0x546e7a,x+(x<0?2:-2),13,z);sph(.7,0xfff9c4,x+(x<0?4:-4),12.8,z)});tree(-34,z+40,1.05);tree(34,z-30,.95)}
+// filler city buildings along roads (sparse, smooth)
+const shopCols=['#efebe9','#ffe0b2','#d7ccc8','#cfd8dc','#f8bbd0','#c5e1a5','#bbdefb'];
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-const palette=[0xffe0b2,0xbbdefb,0xf8bbd0,0xc8e6c9,0xfff9c4,0xd1c4e9,0xffccbc,0xb2dfdb];
-const roadX=[-200,-120,-40,40,120,200],roadZ=[-150,-80,0,80,150,198];
-for(let i=0;i<260;i++){const x=-260+rnd()*520,z=-215+rnd()*400;
- if(roadX.some(r=>Math.abs(x-r)<15)||roadZ.some(r=>Math.abs(z-r)<15))continue;
- if(places.some(p=>Math.hypot(x-p[1],z-p[2])<30))continue;
- const h=8+rnd()*30;box(x,h/2,z,10+rnd()*12,h,10+rnd()*12,palette[i%palette.length]);}
-// trees + rickshaws
-for(let i=0;i<220;i++){const x=-265+rnd()*530,z=-220+rnd()*425;if(roadX.some(r=>Math.abs(x-r)<10)||roadZ.some(r=>Math.abs(z-r)<10))continue;cyl(x,2.5,z,.45,5,0x5d4037,7);const t=new THREE.Mesh(new THREE.SphereGeometry(2.6+rnd()*1.6,10,8),M(0x2e7d32));t.position.set(x,7,z);t.castShadow=true;scene.add(t)}
-const vehicles=[];
-for(let i=0;i<16;i++){const g=new THREE.Group();const body=box(0,1.2,0,3.4,1.6,1.8,[0xffca28,0x26a69a,0xef5350,0x42a5f5][i%4],g);box(0,2.6,-.2,2.6,1.4,1.7,0x263238,g);
- [[-1.2,.95],[1.2,.95],[-1.2,-.95],[1.2,-.95]].forEach(p=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.35,12),M(0x212121));w.rotation.x=Math.PI/2;w.position.set(p[0],.55,p[1]);g.add(w)});
- const horiz=i%2===0;g.position.set(horiz?-250+rnd()*500:roadX[i%6]+3,.2,horiz?roadZ[i%5]+3:-200+rnd()*380);if(!horiz)g.rotation.y=Math.PI/2;scene.add(g);vehicles.push({g,horiz,s:(8+rnd()*10)*(i%3?1:-1)})}
-// player
-const player=new THREE.Group();
-const legs=box(0,1,0,1.1,2,.7,0x1565c0,player),torso=box(0,3,0,1.5,2.2,.8,0x006a4e,player);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.75,18,14),M(0xffcc99));head.position.y=4.9;head.castShadow=true;player.add(head);
-box(0,5.55,0,1.5,.35,1.5,0xc62828,player);player.position.set(-200,0,-128);scene.add(player);
-let yaw=0,pitch=.32,started=false;const keys={},joy={x:0,y:0};
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+roadZ.forEach(z=>{for(let x=-900;x<=900;x+=78){if(Math.abs(x)<70)continue;[-42,42].forEach(dz=>{if(rnd()<.35)return;const h=18+rnd()*42;
+ building(46,h,34,x+rnd()*16-8,z+dz,dz<0?0:Math.PI,{wall:shopCols[Math.floor(rnd()*shopCols.length)],floors:Math.max(2,Math.round(h/13)),cols:6,arch:false,brick:false,door:false},0x78909c)})}});
+// ---------- SHAHEED MINAR (real form) ----------
+function shaheedMinar(x,z,ry=0,scale=1,label='শহীদ মিনার'){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(scale);scene.add(g);
+ box(90,3,44,0xe8e2d4,0,1.5,0,g);box(76,3,34,0xf3eee0,0,4.5,0,g);box(62,3,26,0xe8e2d4,0,7.5,0,g);
+ const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(17,40),new THREE.MeshStandardMaterial({color:0xd32f2f,side:THREE.DoubleSide}));sunDisc.position.set(0,34,-9);g.add(sunDisc);
+ // central tall tapered pillar + side pillars (iconic curved row)
+ const pillar=(px,h,w,lean)=>{const p=box(w,h,4.5,0xf7f3e8,px,9+h/2,0,g);p.rotation.z=lean;
+  const cap=box(w+.8,2.2,5.2,0xe0d8c4,px-Math.sin(lean)*h/2,9+h+1,0,g);cap.rotation.z=lean};
+ pillar(0,58,8,0);pillar(-13,44,6.5,.07);pillar(13,44,6.5,-.07);pillar(-24,32,5.5,.13);pillar(24,32,5.5,-.13);pillar(-33,21,4.5,.2);pillar(33,21,4.5,-.2);
+ putSign(label,34,6,0,5,23,0,'#37474f','#fff','',g);
+ for(let i=-3;i<=3;i++)sph(1.1,0xec407a,i*7,10,15,g); // flower offerings
+ return g}
+// ---------- RAJSHAHI COLLEGE (deep-red colonial, white arches, yellow band) ----------
+function rajshahiCollege(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ plane(340,240,0x66a04e,0,.05,20,g); // green campus lawn
+ // main admin building: long 2-storey deep red, arched veranda
+ building(190,42,46,0,-40,0,{wall:'#8e1f1f',trim:'#f7efdc',band:'#e8b93c',floors:2,cols:15,arch:true},0x5d2a20,g);
+ // central projecting bay + pediment + clock
+ building(44,52,54,0,-38,0,{wall:'#96231f',trim:'#f7efdc',band:'#e8b93c',floors:2,cols:4,arch:true},0x5d2a20,g);
+ const ped=new THREE.Mesh(new THREE.CylinderGeometry(0,30,15,4,1),M(0xf7efdc));ped.position.set(0,62,-38);ped.rotation.y=Math.PI/4;ped.scale.z=.55;g.add(ped);
+ const clock=new THREE.Mesh(new THREE.CircleGeometry(5,28),M(0xffffff));clock.position.set(0,47,-10.6);g.add(clock);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(5,.55,8,28),M(0x37474f));rim.position.copy(clock.position);g.add(rim);
+ box(.5,4,.3,0x222222,0,48.4,-10.2,g);const hand=box(.5,3.2,.3,0x222222,1.2,46.4,-10.2,g);hand.rotation.z=-1.1;
+ putSign('রাজশাহী কলেজ',64,11,0,36,-10.4,0,'#7f1616','#ffe082','RAJSHAHI COLLEGE • ESTD. 1873',g);
+ // side wings (other red buildings, same branding)
+ building(110,36,40,-150,-30,.35,{wall:'#8e1f1f',trim:'#f7efdc',band:'#e8b93c',floors:2,cols:9,arch:true},0x5d2a20,g);
+ building(110,36,40,150,-30,-.35,{wall:'#8e1f1f',trim:'#f7efdc',band:'#e8b93c',floors:2,cols:9,arch:true},0x5d2a20,g);
+ building(90,30,36,120,55,-.5,{wall:'#a52a24',trim:'#f7efdc',band:'#e8b93c',floors:2,cols:8,arch:true},0x5d2a20,g);
+ // white columns veranda front
+ for(let i=-7;i<=7;i++)cyl(1.1,1.3,20,0xf7efdc,i*12.5,10,-13,g);
+ box(196,2.4,8,0xf7efdc,0,21,-13,g);
+ flag(0,0,8,g,1.25);
+ // gate: red pillars, white arch sign, iron gate
+ [-26,26].forEach(px=>{box(7,30,7,0x8e1f1f,px,15,105,g);box(9,3,9,0xf7efdc,px,31.5,105,g);sph(2.6,0xe8b93c,px,35,105,g)});
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(26,2.6,10,32,Math.PI),M(0xf7efdc));arch.position.set(0,30,105);g.add(arch);
+ putSign('রাজশাহী কলেজ',52,9,0,40,106,0,'#8e1f1f','#ffffff','',g);
+ for(let i=-5;i<=5;i++)box(.5,17,.5,0x37474f,i*4.4,8.5,105,g);box(48,1,1,0x37474f,0,16,105,g);
+ // boundary wall + hedge
+ box(320,7,3,0x9e2b25,0,3.5,105,g);box(320,2,4,0x2e7d32,0,8,105,g);
+ // Padma pond with lily pads + pink lotus (screenshot)
+ const pond=new THREE.Mesh(new THREE.CircleGeometry(52,36),new THREE.MeshStandardMaterial({color:0x4d8f7a,roughness:.25,metalness:.1}));
+ pond.rotation.x=-Math.PI/2;pond.position.set(-95,.35,52);pond.scale.y=.62;g.add(pond);
+ for(let i=0;i<46;i++){const a=rnd()*6.28,r=rnd()*44;const pad=new THREE.Mesh(new THREE.CircleGeometry(2.6+rnd()*2.4,12),M(0x2e8b47));
+  pad.rotation.x=-Math.PI/2;pad.position.set(-95+Math.cos(a)*r,.55,52+Math.sin(a)*r*.62);g.add(pad);
+  if(i%5===0)sph(1.15,0xf48fb1,pad.position.x,1.5,pad.position.z,g,.8)}
+ palm(-150,30,1.15);palm(-40,78,1);tree(-160,80,1.5);tree(160,80,1.4);tree(70,30,1.3);tree(-70,95,1.2);
+ shaheedMinar(x+150,z+52,-.5,.62,'কলেজ শহীদ মিনার');
+ return g}
+// ---------- WOMEN'S COLLEGE GATE (white sweeping arch, beige brick pillars, RCC) ----------
+function womensCollege(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ plane(300,220,0x74a856,0,.05,-30,g);
+ building(170,48,48,0,-95,0,{wall:'#f3e5cf',trim:'#ffffff',band:'#b03a2e',floors:4,cols:13,arch:false,brick:false},0x8e3b2f,g);
+ building(100,38,42,-135,-70,.3,{wall:'#efe0c8',trim:'#fff',band:'#b03a2e',floors:3,cols:8,arch:false,brick:false},0x8e3b2f,g);
+ // beige brick pillars
+ const brickT=facadeTex({wall:'#cbb59a',floors:1,cols:1,arch:false,door:false});
+ [-34,34].forEach(px=>{const p=new THREE.Mesh(new THREE.BoxGeometry(13,40,13),new THREE.MeshStandardMaterial({map:brickT,roughness:.95}));
+  p.position.set(px,20,55);p.castShadow=true;g.add(p);box(16,3,16,0xffffff,px,41.5,55,g);
+  const logo=new THREE.Mesh(new THREE.CircleGeometry(6,28),new THREE.MeshStandardMaterial({map:tex(256,256,(c)=>{c.fillStyle='#006a4e';c.beginPath();c.arc(128,128,124,0,7);c.fill();c.strokeStyle='#f42a41';c.lineWidth=14;c.stroke();c.fillStyle='#fff';c.font='900 74px sans-serif';c.textAlign='center';c.fillText('RCC',128,150)}),transparent:true}));
+  logo.position.set(px,30,62);g.add(logo)});
+ // sweeping white concrete arch canopy
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(38,4.6,12,40,Math.PI),M(0xffffff));arch.position.set(0,38,55);arch.scale.y=.72;arch.castShadow=true;g.add(arch);
+ const arch2=new THREE.Mesh(new THREE.TorusGeometry(38,3.4,12,40,Math.PI),M(0xf3e5cf));arch2.position.set(0,38,47);arch2.scale.y=.72;g.add(arch2);
+ putSign('রাজশাহী সরকারি মহিলা কলেজ',86,13,0,52,57,0,'#ffffff','#8e1f1f','RAJSHAHI GOVT. WOMEN\'S COLLEGE • ESTD. 1955',g);
+ // silver decorative metal gate
+ for(let i=-7;i<=7;i++)box(.55,21,.55,0xb0bec5,i*4.3,10.5,55,g);box(64,1.2,1,0x90a4ae,0,20,55,g);box(64,1.2,1,0x90a4ae,0,3,55,g);
+ // red-brick guard booth + boundary + mural barricade panels
+ building(24,17,22,52,55,0,{wall:'#a8432f',trim:'#fff',band:'#fff',floors:1,cols:2,arch:true},0x6d2c1e,g);
+ box(300,8,3,0xcbb59a,0,4,55,g);
+ for(let i=0;i<6;i++){const cols=['#ef5350','#42a5f5','#66bb6a','#ffa726','#ab47bc','#26a69a'];
+  putSign(['শিক্ষা','শক্তি','নারী','স্বপ্ন','সাফল্য','রাজশাহী'][i],26,10,-125+i*27,7,58,0,cols[i],'#ffffff','',g)}
+ tree(-70,20,1.5);tree(75,15,1.4);palm(95,60,1.1);tree(-100,60,1.3);
+ return g}
+// ---------- FRUIT MARKET + FOOT OVERBRIDGE ----------
+function footbridge(x,z,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ box(120,3,13,0x90a4ae,0,24,0,g); // deck over road
+ [-6,6].forEach(dz=>{box(120,1,1,0x37474f,0,29,dz,g);for(let i=-14;i<=14;i++)box(.5,5,.5,0x607d8b,i*4.2,26.5,dz,g)});
+ const roof=new THREE.Mesh(new THREE.CylinderGeometry(9,9,118,18,1,true,0,Math.PI),new THREE.MeshStandardMaterial({color:0x26a69a,side:THREE.DoubleSide,roughness:.6}));
+ roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;roof.position.y=31;g.add(roof);
+ [-52,52].forEach(px=>{cyl(2.2,2.6,24,0x78909c,px,12,0,g);
+  for(let s=0;s<12;s++)box(16,1.1,4.4,0xb0bec5,px+(px<0?-1:1)*(8+s*3.4),22-s*1.85,0,g); // stairs
+  box(46,1,1,0xffc107,px+(px<0?-26:26),17,6.5,g);box(46,1,1,0xffc107,px+(px<0?-26:26),17,-6.5,g)});
+ putSign('ফুট ওভারব্রিজ',40,8,0,27,7.2,0,'#00695c','#ffffff','FOOT OVERBRIDGE',g);
+ return g}
+function fruitMarket(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ plane(300,190,0xcbbfa5,0,.08,0,g);
+ const umbCols=[0xe53935,0xfb8c00,0xfdd835,0x43a047,0x1e88e5,0x8e24aa,0xec407a];
+ const fruitCols=[0xff9800,0xe53935,0xfdd835,0x7cb342,0x8e24aa];
+ for(let row=0;row<3;row++)for(let i=0;i<8;i++){const sx=-105+i*30,sz=-48+row*46;
+  box(22,7,15,0x8d6e63,sx,3.5,sz,g); // stall table
+  for(let c=0;c<4;c++){box(4.6,2.6,4.6,0xa1887f,sx-7+c*4.8,8.2,sz-3,g);
+   for(let f=0;f<5;f++)sph(1.15,fruitCols[(i+c+f)%5],sx-8.4+c*4.8+f*1.7,10.2,sz-3+(f%2)*2-1,g)}
+  cyl(.35,.35,15,0x5d4037,sx,7.5,sz,g);
+  // rainbow umbrella: coloured cone segments
+  for(let sgm=0;sgm<8;sgm++){const seg=new THREE.Mesh(new THREE.ConeGeometry(15,5.5,4,1,true,sgm*Math.PI/4,Math.PI/4),
+    new THREE.MeshStandardMaterial({color:umbCols[(sgm+i)%7],side:THREE.DoubleSide,roughness:.8}));
+   seg.position.set(sx,17.5,sz);seg.castShadow=true;g.add(seg)}}
+ // green tower behind market (screenshot)
+ building(52,95,52,120,-78,0,{wall:'#2e7d6b',trim:'#e0f2f1',band:'#ffffff',floors:7,cols:5,arch:false,brick:false,door:false},0x1b4d3e,g);
+ putSign('ফলের বাজার',58,12,0,26,86,0,'#e65100','#ffffff','FRUIT MARKET • সাহেব বাজার',g);
+ [-70,70].forEach(px=>cyl(.6,.6,26,0x6d4c41,px,13,86,g));
+ footbridge(x,z+118,0);
+ return g}
+// ---------- MURAL WALL ----------
+function muralWall(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ const t=tex(2048,384,(c,W,H)=>{const cols=['#ef5350','#ffa726','#ffee58','#66bb6a','#42a5f5','#ab47bc','#26a69a','#ec407a'];
+  for(let i=0;i<10;i++){c.fillStyle=cols[i%8];c.fillRect(i*W/10,0,W/10,H);
+   c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(i*W/10+W/20,H*.36,52,0,7);c.fill(); // face
+   c.fillStyle='#263238';c.beginPath();c.arc(i*W/10+W/20-20,H*.32,7,0,7);c.arc(i*W/10+W/20+20,H*.32,7,0,7);c.fill();
+   c.strokeStyle='#263238';c.lineWidth=7;c.beginPath();c.arc(i*W/10+W/20,H*.42,26,.2,Math.PI-.2);c.stroke();
+   c.fillStyle='rgba(0,0,0,.35)';c.fillRect(i*W/10,H*.78,W/10,H*.22);
+   c.fillStyle='#fff';c.font='900 44px sans-serif';c.textAlign='center';c.fillText(['রাজশাহী','পদ্মা','আম','রেশম','শিক্ষা','সংস্কৃতি','মুক্তিযুদ্ধ','ভাষা','সবুজ','নগরী'][i],i*W/10+W/20,H*.93)}});
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(230,34,4),[M(0x8d6e63),M(0x8d6e63),M(0x6d4c41),M(0x8d6e63),
+  new THREE.MeshStandardMaterial({map:t,roughness:.85}),M(0x8d6e63)]);
+ wall.position.y=17;wall.castShadow=wall.receiveShadow=true;g.add(wall);
+ box(236,3,7,0x37474f,0,35.5,0,g);
+ for(let i=-5;i<=5;i++)tree(x+Math.cos(ry)*i*22-Math.sin(ry)*16,z-Math.sin(ry)*i*22-Math.cos(ry)*16,1);
+ return g}
+// ---------- CHOTTOR / ROUNDABOUT ----------
+function chottor(x,z,name,monument='pillar'){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(26,58,44),M(0x3c4147));ring.rotation.x=-Math.PI/2;ring.position.y=.1;ring.receiveShadow=true;g.add(ring);
+ const island=new THREE.Mesh(new THREE.CircleGeometry(26,40),M(0x66a04e));island.rotation.x=-Math.PI/2;island.position.y=.22;g.add(island);
+ cyl(27,28,1.6,0xe8e2d4,0,.8,0,g,40);
+ for(let i=0;i<22;i++){const a=i/22*6.28;sph(1.25,[0xec407a,0xffc107,0xe53935][i%3],Math.cos(a)*22,2.2,Math.sin(a)*22,g,.75);sph(2.2,0x388e3c,Math.cos(a)*17,2.4,Math.sin(a)*17,g,.7)}
+ if(monument==='pillar'){cyl(3.2,5.5,44,0xf3eee0,0,24,0,g,10);sph(6,0xd32f2f,0,50,0,g);cyl(.4,.4,16,0xeeeeee,0,60,0,g);flag(0,52,0,g,.8)}
+ else if(monument==='mango'){cyl(2.4,4,20,0x8d6e63,0,12,0,g);sph(11,0xffb300,0,32,0,g,1.25);sph(5,0x43a047,4,43,0,g,.5)}
+ else{box(10,34,10,0x006a4e,0,19,0,g);const d=new THREE.Mesh(new THREE.CircleGeometry(7,28),M(0xf42a41));d.position.set(0,27,5.4);g.add(d)}
+ putSign(name,54,10,0,9,30,0,'#006a4e','#ffffff','',g);
+ [-40,40].forEach(px=>{cyl(.4,.4,15,0x37474f,px,7.5,34,g);sph(1.1,0xfff59d,px,15.5,34,g)});
+ return g}
+// ---------- other landmarks ----------
+function railStation(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ building(220,44,52,0,-40,0,{wall:'#f0e2c8',trim:'#ffffff',band:'#006a4e',floors:2,cols:14,arch:true,brick:false},0x006a4e,g);
+ const roof=new THREE.Mesh(new THREE.CylinderGeometry(30,30,224,20,1,true,0,Math.PI),new THREE.MeshStandardMaterial({color:0x2e7d6b,side:THREE.DoubleSide}));
+ roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;roof.position.set(0,46,-40);roof.scale.set(1,1,.55);g.add(roof);
+ putSign('রাজশাহী রেলওয়ে স্টেশন',110,16,0,38,-12.5,0,'#004d40','#ffffff','RAJSHAHI RAILWAY STATION',g);
+ plane(300,26,0xbdbdbd,0,.25,18,g); // platform
+ for(let i=0;i<9;i++)box(3,15,3,0x78909c,-120+i*30,7.5,26,g);box(270,2,20,0x90a4ae,0,16,26,g);
+ [-1,1].forEach(s=>box(340,.8,.9,0x9e9e9e,0,1,48+s*3.4,g));
+ for(let i=-16;i<=16;i++)box(3,.7,10,0x5d4037,i*10,.4,48,g);
+ // train
+ const train=new THREE.Group();train.position.set(-40,0,48);g.add(train);
+ for(let i=0;i<5;i++){box(52,17,13,i===0?0x1565c0:0x2e7d32,i*55,11,0,train);box(52,5,13.6,0xf5f5f5,i*55,16.5,0,train);
+  for(let wn=0;wn<6;wn++)box(6,5,.6,0x22343e,i*55-20+wn*8,13,6.8,train);
+  [-18,18].forEach(wx=>{const wh=cyl(3,3,2,0x212121,i*55+wx,3,5,train);wh.rotation.x=Math.PI/2})}
+ putSign('আন্তঃনগর এক্সপ্রেস',60,9,110,12,55.4,0,'#1565c0','#ffffff','',g);
+ return g}
+function sahebBazar(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ // Boro Mosque: white, domes + minarets
+ building(90,40,70,-95,-60,0,{wall:'#faf7ef',trim:'#c8b88a',band:'#c8b88a',floors:2,cols:7,arch:true,brick:false},0xe8e2d4,g);
+ [[-95,-60,20],[-130,-60,12],[-60,-60,12]].forEach(([px,pz,r])=>{const dome=new THREE.Mesh(new THREE.SphereGeometry(r,24,14,0,6.28,0,Math.PI/2),M(0x2e7d6b));dome.position.set(px,42,pz);dome.castShadow=true;g.add(dome);cyl(.5,.5,10,0xc8a93c,px,42+r+4,pz,g);sph(1.6,0xc8a93c,px,42+r+9,pz,g)});
+ [-145,-45].forEach(px=>{cyl(5,7,86,0xfaf7ef,px,43,-60,g,12);cyl(8,8,4,0xc8b88a,px,66,-60,g,12);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(7,20,14),M(0x2e7d6b));cone.position.set(px,96,-60);g.add(cone)});
+ putSign('বড় মসজিদ',52,11,-95,30,-23.5,0,'#1b5e4b','#ffffff','সাহেব বাজার',g);
+ // RDA Market multi-storey + shop rows with signs
+ building(150,58,64,85,-55,0,{wall:'#e8dcc8',trim:'#fff',band:'#c62828',floors:4,cols:10,arch:false,brick:false,door:false},0x8d6e63,g);
+ putSign('RDA MARKET',86,15,85,52,-21.5,0,'#b71c1c','#ffffff','আরডিএ মার্কেট • সাহেব বাজার',g);
+ const shops=['মিষ্টি ঘর','কাপড় বাজার','ইলেকট্রনিক্স','জুতা ঘর','ঘড়ি সেন্টার','ফার্মেসি'];
+ shops.forEach((s,i)=>{building(40,26,30,-125+i*50,62,Math.PI,{wall:shopCols[i%7],trim:'#fff',band:'#37474f',floors:2,cols:3,arch:false,brick:false,door:false},0x607d8b,g);
+  putSign(s,34,8,-125+i*50,21,46.4,0,['#c62828','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f'][i],'#ffffff','',g)});
+ chottor(x,z+150,'সাহেব বাজার জিরো পয়েন্ট','disc');
+ footbridge(x,z+150,Math.PI/2);
+ return g}
+function medical(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ building(210,66,58,0,-50,0,{wall:'#f7f9fa',trim:'#cfd8dc',band:'#c62828',floors:5,cols:14,arch:false,brick:false,door:false},0x90a4ae,g);
+ building(90,44,50,-150,-35,.3,{wall:'#eef4f6',trim:'#cfd8dc',band:'#1565c0',floors:3,cols:7,arch:false,brick:false,door:false},0x90a4ae,g);
+ putSign('রাজশাহী মেডিকেল কলেজ হাসপাতাল',130,17,0,58,-19.5,0,'#ffffff','#c62828','RAJSHAHI MEDICAL COLLEGE HOSPITAL',g);
+ box(6,22,2,0xd32f2f,0,42,-19,g);box(22,6,2,0xd32f2f,0,42,-19,g); // red cross
+ [-40,40].forEach(px=>box(9,30,9,0xeceff1,px,15,55,g));
+ putSign('জরুরি বিভাগ →',52,10,0,26,56,0,'#c62828','#ffffff','EMERGENCY',g);
+ box(13,9,30,0xffffff,70,6.5,70,g);box(13,7,11,0xe3f2fd,70,5.5,90,g);putSign('AMBULANCE',24,6,70,10,54.6,Math.PI,'#ffffff','#c62828','',g);
+ return g}
+function ruGate(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g); // Binodpur RU gate
+ plane(360,260,0x6fa856,0,.05,-40,g);
+ building(190,52,56,0,-130,0,{wall:'#a8432f',trim:'#f7efdc',band:'#f7efdc',floors:4,cols:13,arch:true},0x6d2c1e,g);
+ putSign('রাজশাহী বিশ্ববিদ্যালয়',96,15,0,45,-100.5,0,'#7f2418','#ffe082','UNIVERSITY OF RAJSHAHI',g);
+ // grand gate: twin brick towers + arch beam + iron gates
+ [-42,42].forEach(px=>{building(20,56,20,px,45,0,{wall:'#9e3b28',trim:'#f7efdc',band:'#f7efdc',floors:3,cols:2,arch:true},0x5d2a20,g);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(15,16,4),M(0x37474f));cap.position.set(px,66,45);cap.rotation.y=Math.PI/4;g.add(cap);sph(2.4,0xe8b93c,px,76,45,g)});
+ box(104,13,10,0x9e3b28,0,50,45,g);box(108,3,12,0xf7efdc,0,58,45,g);
+ putSign('রাজশাহী বিশ্ববিদ্যালয়',92,11,0,50,50.6,0,'#7f2418','#ffffff','BINODPUR GATE • বিনোদপুর গেট',g);
+ for(let i=-9;i<=9;i++)box(.6,26,.6,0x263238,i*4.2,13,45,g);box(80,1.4,1.4,0x263238,0,25,45,g);
+ box(340,9,3.5,0x9e3b28,0,4.5,45,g);box(340,2.4,4.5,0x2e7d32,0,10,45,g);
+ for(let i=-4;i<=4;i++){if(i)tree(x+i*38,z-20,1.35)}palm(x-90,z+10,1.2);palm(x+90,z+10,1.2);
+ shaheedMinar(x-150,z-30,.4,.7,'বিশ্ববিদ্যালয় শহীদ মিনার');
+ return g}
+function talaimari(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ // wide Talaimari road junction: shops, overbridge, signs, Shaheed Minar
+ const shops=['তালাইমারী বাজার','হোটেল','মোবাইল সেন্টার','বই ঘর','কোচিং সেন্টার','রেস্টুরেন্ট'];
+ shops.forEach((s,i)=>{const side=i<3?-1:1;building(52,30+(i%3)*10,38,side*95,-90+(i%3)*85,side<0?Math.PI/2:-Math.PI/2,
+  {wall:shopCols[i%7],trim:'#fff',band:'#006a4e',floors:3,cols:4,arch:false,brick:false,door:false},0x607d8b,g);
+  putSign(s,44,9,side*68,26,-90+(i%3)*85,side<0?Math.PI/2:-Math.PI/2,['#006a4e','#c62828','#1565c0','#e65100','#6a1b9a','#00838f'][i],'#ffffff','',g)});
+ putSign('তালাইমারী মোড়',70,13,0,30,120,0,'#004d40','#ffffff','TALAIMARI • রাজশাহী',g);
+ [-34,34].forEach(px=>cyl(.7,.7,30,0x37474f,px,15,120,g));
+ footbridge(x,z+40,0);
+ shaheedMinar(x+150,z-60,-.6,.9,'তালাইমারী শহীদ মিনার');
+ return g}
+function padma(){const river=plane(2800,420,new THREE.MeshStandardMaterial({color:0x2e7fb8,roughness:.2,metalness:.15}),0,.15,1220);
+ plane(2800,60,0xd7c49a,0,.4,990); // sandy bank / T-Badh
+ box(2800,7,16,0x8d9a7a,0,3.5,962);plane(2800,12,0x9e9e9e,0,7.2,962);
+ putSign('টি-বাঁধ • পদ্মা গার্ডেন',90,14,-160,20,950,0,'#1b5e4b','#ffffff','PADMA RIVER',scene);
+ [-200,200].forEach(px=>cyl(.7,.7,20,0x37474f,px,10,950));
+ for(let i=0;i<26;i++)tree(-900+i*72,930,1.1);
+ for(let i=0;i<7;i++){const bx=-700+i*230,bz=1130+(i%3)*70; // boats
+  box(34,5,10,0x6d4c41,bx,2,bz);box(12,7,8,0xf5f5f5,bx,7,bz);cyl(.4,.4,22,0x5d4037,bx+8,13,bz);
+  const sail=new THREE.Mesh(new THREE.ConeGeometry(8,18,3),M(0xffffff));sail.position.set(bx+8,15,bz);scene.add(sail)}
+ return river}
+const river=padma();
+// ---------- place landmarks FAR apart (real distance feel) ----------
+const places=[
+ ['মহিলা কলেজ',420,-850],['রাজশাহী কলেজ',-480,-520],['C&B মোড়',0,-520],['ফলের বাজার',420,-200],
+ ['ম্যুরাল ওয়াল',-420,-200],['রেল স্টেশন',-520,80],['সাহেব বাজার',520,80],['লক্ষ্মীপুর মিন্টু চত্বর',0,330],
+ ['মেডিকেল কলেজ',520,330],['মনি চত্বর',-420,580],['ভদ্রা মোড়',420,580],['বিনোদপুর RU গেট',-480,820],
+ ['তালাইমারী',520,820],['শহীদ মিনার',0,820],['পদ্মা / টি-বাঁধ',0,940]];
+womensCollege(420,-920);rajshahiCollege(-480,-640);chottor(0,-520,'C&B মোড়','disc');
+fruitMarket(420,-300);muralWall(-420,-260,0);railStation(-520,40);sahebBazar(520,-40);
+chottor(0,330,'লক্ষ্মীপুর মিন্টু চত্বর','pillar');footbridge(0,430,0);
+medical(520,260);chottor(-420,580,'মনি চত্বর','mango');chottor(420,580,'ভদ্রা মোড়','disc');
+ruGate(-480,760);talaimari(520,780);shaheedMinar(0,760,0,1.25,'কেন্দ্রীয় শহীদ মিনার');
+// ---------- vehicles: traffic + driveable cars ----------
+function carMesh(color){const g=new THREE.Group();
+ box(9,3.4,19,color,0,2.6,0,g);box(8.2,3.2,10,0x22343e,0,5.6,-.5,g);box(8.6,.8,10.6,color,0,7.4,-.5,g);
+ box(9.2,1.2,2,0xeeeeee,0,1.8,9.6,g);[-3,3].forEach(x=>{sph(1,0xfff9c4,x,3,9.7,g);sph(.8,0xe53935,x,3,-9.7,g)});
+ [[-4.4,6.4],[4.4,6.4],[-4.4,-6.4],[4.4,-6.4]].forEach(([x,z])=>{const w=cyl(1.9,1.9,1.4,0x212121,x,1.9,z,g);w.rotation.z=Math.PI/2;
+  const hub=cyl(.9,.9,1.5,0xbdbdbd,x,1.9,z,g);hub.rotation.z=Math.PI/2});
+ return g}
+function rickshaw(color){const g=new THREE.Group();
+ box(5.5,1,7,color,0,3.4,-1,g);box(5.5,4.5,1,color,0,6,-4.4,g);
+ const hood=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,5.6,12,1,true,0,Math.PI),new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide}));
+ hood.rotation.z=Math.PI/2;hood.position.set(0,7.6,-2.6);g.add(hood);
+ sph(1.5,0x8d5524,0,6.6,3.4,g);box(3,4,2,0x42a5f5,0,4.4,3.4,g); // driver
+ [[-2.8,-3.4],[2.8,-3.4],[0,6.4]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.TorusGeometry(2,.32,8,20),M(0x212121));w.position.set(x,2,z);w.rotation.y=Math.PI/2;g.add(w)});
+ return g}
+const traffic=[];
+for(let i=0;i<16;i++){const isCar=i%3!==2;const g=isCar?carMesh([0xe53935,0x1e88e5,0xf5f5f5,0xffb300,0x43a047][i%5]):rickshaw([0xec407a,0x26a69a,0xff7043][i%3]);
+ const horiz=i%2===0;g.position.set(horiz?-850+i*110:(i%4<2?-9:9),0,horiz?roadZ[i%roadZ.length]+(i%4<2?-8:8):-900+i*120);
+ scene.add(g);traffic.push({g,horiz,s:(14+rnd()*16)*(i%4<2?1:-1)})}
+const driveCars=[];
+places.forEach(([n,x,z],i)=>{const g=carMesh([0xd32f2f,0x1565c0,0x2e7d32,0x6a1b9a,0xef6c00][i%5]);
+ g.position.set(x+38,0,z+52);g.rotation.y=Math.PI;scene.add(g);
+ putSign('🚗',10,10,x+38,14,z+52,0,'#ffca28','#222222','',scene);
+ driveCars.push({g,heading:Math.PI,speed:0})});
+// ---------- player ----------
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,-760);
+const torso=new THREE.Group();player.add(torso);
+box(3.4,5,2,0x1565c0,0,6.4,0,torso);sph(1.9,0x8d5524,0,10.6,0,torso);box(4,1.2,4,0x006a4e,0,12.2,0,torso);
+[-2.3,2.3].forEach(x=>box(1.3,4.6,1.3,0x1565c0,x,6.6,0,torso));
+const legs=new THREE.Group();player.add(legs);[-1,1].forEach(x=>box(1.5,4.4,1.6,0x37474f,x,2.2,0,legs));
+let yaw=0,pitch=.42,started=false,driving=null,walk=0;
+const keys={},joy={x:0,y:0};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')toggleCar()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null;ren.domElement.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY});
 addEventListener('pointerup',()=>drag=null);
-addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.005;pitch=Math.max(.08,Math.min(1.1,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
-// joystick
+addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.005;pitch=Math.max(.06,Math.min(1.15,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');let joyId=null;
 joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);moveJoy(e)});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
-const endJoy=()=>{joyId=null;joy.x=joy.y=0;stick.style.left='35px';stick.style.top='35px'};
+const endJoy=()=>{joyId=null;joy.x=joy.y=0;stick.style.left='38px';stick.style.top='38px'};
 joyEl.addEventListener('pointerup',endJoy);joyEl.addEventListener('pointercancel',endJoy);
-function moveJoy(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+55),dy=e.clientY-(r.top+55);const d=Math.hypot(dx,dy);if(d>38){dx*=38/d;dy*=38/d}joy.x=dx/38;joy.y=dy/38;stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px'}
-// teleport chips
+function moveJoy(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+59),dy=e.clientY-(r.top+59);const d=Math.hypot(dx,dy);if(d>40){dx*=40/d;dy*=40/d}joy.x=dx/40;joy.y=dy/40;stick.style.left=(38+dx)+'px';stick.style.top=(38+dy)+'px'}
+const carBtn=document.getElementById('carBtn'),speedEl=document.getElementById('speed'),nearEl=document.getElementById('near');
+function nearestCar(){let best=null,bd=1e9;driveCars.forEach(c=>{const d=c.g.position.distanceTo(player.position);if(d<bd){bd=d;best=c}});return{car:best,dist:bd}}
+function toggleCar(){if(driving){driving.speed=0;player.position.set(driving.g.position.x+11,0,driving.g.position.z);player.visible=true;driving=null;
+  carBtn.textContent='🚗 Gari te Otho (E)';speedEl.style.display='none';return}
+ const{car,dist}=nearestCar();if(car&&dist<42){driving=car;player.visible=false;yaw=car.heading+Math.PI;
+  carBtn.textContent='🚶 Gari theke Namo (E)';speedEl.style.display='block'}}
+carBtn.onclick=()=>{start();toggleCar()};
 const top=document.getElementById('top');
-places.forEach(([name,x,z])=>{const b=document.createElement('button');b.className='chip';b.textContent=name;b.onclick=()=>{player.position.set(x,0,z+24);yaw=0;start()};top.appendChild(b)});
+places.forEach(([name,x,z])=>{const b=document.createElement('button');b.className='chip';b.textContent=name;
+ b.onclick=()=>{if(driving)toggleCar();player.position.set(x,0,z+58);yaw=0;start()};top.appendChild(b)});
 function start(){if(started)return;started=true;document.getElementById('start').style.display='none';
  if(innerWidth<innerHeight&&screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});
  document.documentElement.requestFullscreen?.().catch(()=>{})}
 document.getElementById('go').onclick=start;
-// minimap
 const mm=document.getElementById('map').getContext('2d');
-function drawMap(){mm.fillStyle='#9ccc65';mm.fillRect(0,0,260,260);mm.fillStyle='#1976d2';mm.fillRect(0,232,260,28);mm.strokeStyle='#546e7a';mm.lineWidth=5;
- roadZ.forEach(z=>{mm.beginPath();mm.moveTo(0,(z+280)/560*260);mm.lineTo(260,(z+280)/560*260);mm.stroke()});
- roadX.forEach(x=>{mm.beginPath();mm.moveTo((x+280)/560*260,0);mm.lineTo((x+280)/560*260,232);mm.stroke()});
- mm.fillStyle='#c62828';places.forEach(p=>{mm.beginPath();mm.arc((p[1]+280)/560*260,(p[2]+280)/560*260,4,0,7);mm.fill()});
- mm.fillStyle='#ffea00';mm.strokeStyle='#000';mm.lineWidth=2;mm.beginPath();mm.arc((player.position.x+280)/560*260,(player.position.z+280)/560*260,6,0,7);mm.fill();mm.stroke()}
-const clock=new THREE.Clock();let walk=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
+function drawMap(px,pz){const S=v=>(v+1250)/2500*300;mm.fillStyle='#8fbf6a';mm.fillRect(0,0,300,300);
+ mm.fillStyle='#2e7fb8';mm.fillRect(0,S(1010),300,300-S(1010));mm.strokeStyle='#546e7a';mm.lineWidth=4;
+ roadZ.forEach(z=>{mm.beginPath();mm.moveTo(S(-950),S(z));mm.lineTo(S(950),S(z));mm.stroke()});
+ mm.beginPath();mm.moveTo(S(0),S(-1150));mm.lineTo(S(0),S(990));mm.stroke();
+ mm.fillStyle='#c62828';places.forEach(p=>{mm.beginPath();mm.arc(S(p[1]),S(p[2]),4,0,7);mm.fill()});
+ mm.fillStyle='#ffea00';mm.strokeStyle='#000';mm.lineWidth=2;mm.beginPath();mm.arc(S(px),S(pz),6,0,7);mm.fill();mm.stroke()}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=performance.now()*.001;
  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
  let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
- const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
- const speed=(keys.shift?34:19)*dt;
- const sin=Math.sin(yaw),cos=Math.cos(yaw);
- player.position.x+=( -sin*f+cos*s)*speed;player.position.z+=(-cos*f-sin*s)*speed;
- player.position.x=Math.max(-268,Math.min(268,player.position.x));player.position.z=Math.max(-225,Math.min(205,player.position.z));
- if(len>.1){player.rotation.y=Math.atan2(-sin*f+cos*s,-cos*f-sin*s);walk+=dt*11;player.position.y=Math.abs(Math.sin(walk))*.28;legs.rotation.x=Math.sin(walk)*.45;torso.rotation.x=Math.sin(walk)*.07}else player.position.y=0;
- vehicles.forEach(v=>{if(v.horiz){v.g.position.x+=v.s*dt;v.g.rotation.y=v.s>0?0:Math.PI;if(Math.abs(v.g.position.x)>270)v.s*=-1}else{v.g.position.z+=v.s*dt;v.g.rotation.y=v.s>0?Math.PI/2:-Math.PI/2;if(Math.abs(v.g.position.z)>215)v.s*=-1}});
- river.material.color.offsetHSL(0,0,Math.sin(performance.now()*.001)*.0004);
- const dist=30;cam.position.set(player.position.x+Math.sin(yaw)*Math.cos(pitch)*dist,6+Math.sin(pitch)*dist,player.position.z+Math.cos(yaw)*Math.cos(pitch)*dist);
- cam.lookAt(player.position.x,5,player.position.z);
- drawMap();ren.render(scene,cam)}
+ let focus=player.position;
+ if(driving){ // drive far on long roads
+  const accel=f>0?46:(f<0?-60:0);driving.speed+=accel*dt;
+  if(!f)driving.speed*=Math.pow(.35,dt); // coast
+  driving.speed=Math.max(-34,Math.min(105,driving.speed));
+  if(Math.abs(driving.speed)>.5)driving.heading-=s*dt*1.25*Math.sign(driving.speed)*Math.min(1,Math.abs(driving.speed)/30);
+  driving.g.position.x+=Math.sin(driving.heading)*driving.speed*dt;
+  driving.g.position.z+=Math.cos(driving.heading)*driving.speed*dt;
+  driving.g.position.x=Math.max(-1180,Math.min(1180,driving.g.position.x));
+  driving.g.position.z=Math.max(-1180,Math.min(985,driving.g.position.z));
+  driving.g.rotation.y=driving.heading;focus=driving.g.position;
+  speedEl.textContent=Math.abs(Math.round(driving.speed*2.2))+' km/h';
+ }else{
+  const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+  const speed=(keys.shift?30:16)*dt,sin=Math.sin(yaw),cos=Math.cos(yaw);
+  player.position.x+=(-sin*f+cos*s)*speed;player.position.z+=(-cos*f-sin*s)*speed;
+  player.position.x=Math.max(-1180,Math.min(1180,player.position.x));
+  player.position.z=Math.max(-1180,Math.min(985,player.position.z));
+  if(len>.1){player.rotation.y=Math.atan2(-sin*f+cos*s,-cos*f-sin*s);walk+=dt*10;player.position.y=Math.abs(Math.sin(walk))*.3;legs.rotation.x=Math.sin(walk)*.45}
+  else player.position.y=0;
+  const{dist}=nearestCar();carBtn.textContent=dist<42?'🚗 Gari te Otho (E)':'🚗 Gari khujo — chip-e jaygay jao';
+ }
+ // nearest place + distance (1 unit ≈ 2 m)
+ let np=null,nd=1e18;places.forEach(p=>{const d=Math.hypot(focus.x-p[1],focus.z-p[2]);if(d<nd){nd=d;np=p}});
+ nearEl.textContent='📍 '+np[0]+' — '+Math.round(nd*2)+' m'+(driving?'  🚗 driving':'');
+ traffic.forEach(v=>{if(v.horiz){v.g.position.x+=v.s*dt;v.g.rotation.y=v.s>0?Math.PI/2:-Math.PI/2;if(Math.abs(v.g.position.x)>940)v.s*=-1}
+  else{v.g.position.z+=v.s*dt;v.g.rotation.y=v.s>0?0:Math.PI;if(Math.abs(v.g.position.z)>980)v.s*=-1}});
+ flags.forEach(({f,cloth},i)=>{f.rotation.y=Math.sin(t*1.6+i)*.28;cloth.rotation.y=Math.sin(t*3+i)*.12});
+ river.material.color.offsetHSL(0,0,Math.sin(t)*.00035);
+ sun.position.set(focus.x+500,800,focus.z+300);sun.target.position.copy(focus);
+ const dist=driving?52:34;
+ cam.position.set(focus.x+Math.sin(yaw)*Math.cos(pitch)*dist,(driving?13:7)+Math.sin(pitch)*dist,focus.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+ cam.lookAt(focus.x,6,focus.z);drawMap(focus.x,focus.z);ren.render(scene,cam)}
 animate();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 </script></body></html>
