@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss Analytics — Visitor Dashboard</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:#07130d;color:#eafff2;padding:16px;max-width:900px;margin:auto}
+h1{font-size:28px;margin:8px 0 2px}.sub{color:#9fd8b4;margin:0 0 16px;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.btn{background:#0d2b1a;color:#eafff2;border:1px solid #1f6b3d;border-radius:999px;padding:10px 16px;font-size:16px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:#00c853;color:#04140a;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:#0b2114;border:1px solid #1f6b3d;border-radius:16px;padding:14px}
+.card small{color:#9fd8b4;display:block;font-size:14px}.card b{font-size:34px;display:block;line-height:1.2}
+.card span{color:#c9f5d8;font-size:14px}
+section{background:#0b2114;border:1px solid #1f6b3d;border-radius:16px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:20px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:140px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;background:linear-gradient(#00e676,#008a3d);border-radius:4px 4px 0 0;min-height:2px}
+.bar small{font-size:10px;color:#9fd8b4;margin-top:4px;writing-mode:vertical-rl}
+.bar em{font-style:normal;font-size:11px;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid #17452a;text-align:left}
+input[type=date]{background:#07130d;color:#fff;border:1px solid #1f6b3d;border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+.note{color:#9fd8b4;font-size:14px;line-height:1.6}
+#status{color:#ffd54f;min-height:22px;margin:6px 0}
+ul{margin:0;padding-left:18px;line-height:1.9;font-size:16px}
+</style>
+</head>
+<body>
+<h1>📊 Boss Analytics</h1>
+<p class="sub">দুই website-এর visitor হিসাব — auto count হয়, কারো হাত নাই। Counting শুরু: 20 Dec 2026 থেকে।</p>
+<div class="tabs">
+  <button id="tab-bd" class="on" onclick="show('bd')">🏆 Bangladesh Top 1</button>
+  <button id="tab-ti" onclick="show('ti')">👬 Three Idiots Hometown</button>
+  <button onclick="loadAll()">🔄 Refresh</button>
+</div>
+<div id="status">Load হইতেছে…</div>
+
+<div class="grid">
+  <div class="card"><small>আজকের Visitor</small><b id="vToday">–</b><span id="pToday"></span></div>
+  <div class="card"><small>এই সপ্তাহে Visitor</small><b id="vWeek">–</b><span id="pWeek"></span></div>
+  <div class="card"><small>এই মাসে Visitor</small><b id="vMonth">–</b><span id="pMonth"></span></div>
+</div>
+
+<section><h2>📈 শেষ 14 দিনের Visitor</h2><div class="bars" id="chart"></div></section>
+
+<section><h2>📅 যেকোনো দিনের হিসাব</h2>
+<input type="date" id="pick"> <button class="btn" onclick="pickDay()">দেখাও</button>
+<p id="pickOut" style="font-size:18px"></p></section>
+
+<section><h2>📋 শেষ 30 দিনের Table</h2>
+<button class="btn" onclick="loadTable()">30 দিনের table load করো</button>
+<div id="tableWrap" style="margin-top:10px"></div></section>
+
+<section><h2>🔥 কোন page বেশি দেখে (মোট)</h2><ul id="pages"><li>Load হইতেছে…</li></ul></section>
+
+<section><h2>📱 Device / কোথা থেকে আসে (মোট visitor)</h2><ul id="dev"><li>Load হইতেছে…</li></ul></section>
+
+<p class="note">সৎ কথা বস: এটা free counter system — visitor মানে একটা browser থেকে দিনে একবার count (একই মানুষ phone+PC দুইটা থেকে আসলে 2 visitor)। কোন মানুষ কে, নাম/ঠিকানা — এসব জানা যায় না, শুধু সংখ্যা। Dashboard-এর এই page দেখলে count বাড়ে না।</p>
+
+<script>
+var SITES={
+ bd:{ns:"bdtop1-boss-7f3k9x",pages:["index","matches","players","news","social-update","achievements","gallery","fanzone","quiz","compare","player"]},
+ ti:{ns:"threeidiots-boss-7f3k9x",pages:["index","store","games","quiz","birthday","community","three-idiots-3d","dada-game","guru-game","kedu-game"]}
+};
+var cur="bd", cache={};
+function dhakaToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function addDays(ds,n){var d=new Date(ds+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function mondayOf(ds){var d=new Date(ds+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
+var queue=[],running=0;
+function get(ns,key){
+  var ck=ns+"/"+key;
+  if(cache[ck]!==undefined)return Promise.resolve(cache[ck]);
+  return new Promise(function(res){queue.push({ns:ns,key:key,res:res,ck:ck});pump()});
+}
+function pump(){
+  if(running>=2||!queue.length)return;
+  var job=queue.shift();running++;
+  fetch("https://abacus.jasoncameron.dev/get/"+job.ns+"/"+job.key)
+    .then(function(r){return r.json()})
+    .then(function(j){var v=(j&&typeof j.value==="number")?j.value:0;cache[job.ck]=v;job.res(v)})
+    .catch(function(){job.res(0)})
+    .then(function(){running--;setTimeout(pump,380)});
+}
+function show(k){cur=k;document.getElementById("tab-bd").className=k==="bd"?"on":"";document.getElementById("tab-ti").className=k==="ti"?"on":"";loadAll()}
+function set(id,v){document.getElementById(id).textContent=v}
+function loadAll(){
+  var ns=SITES[cur].ns,today=dhakaToday(),week=mondayOf(today),month=today.slice(0,7);
+  set("status","Load হইতেছে…");
+  ["vToday","vWeek","vMonth"].forEach(function(i){set(i,"–")});
+  document.getElementById("tableWrap").innerHTML="";document.getElementById("pickOut").textContent="";
+  Promise.all([get(ns,"v-"+today),get(ns,"p-"+today),get(ns,"vw-"+week),get(ns,"pw-"+week),get(ns,"vm-"+month),get(ns,"pm-"+month)])
+  .then(function(a){
+    set("vToday",a[0]);set("pToday","Pageview: "+a[1]);
+    set("vWeek",a[2]);set("pWeek","Pageview: "+a[3]);
+    set("vMonth",a[4]);set("pMonth","Pageview: "+a[5]);
+    set("status","✅ Live হিসাব — "+today+" (Dhaka time)");
+  });
+  // 14-day chart
+  var days=[];for(var i=13;i>=0;i--)days.push(addDays(today,-i));
+  Promise.all(days.map(function(d){return get(ns,"v-"+d)})).then(function(vals){
+    var max=Math.max.apply(null,vals.concat([1]));
+    document.getElementById("chart").innerHTML=days.map(function(d,i){
+      return '<div class="bar"><em>'+vals[i]+'</em><i style="height:'+Math.max(2,vals[i]/max*100)+'%"></i><small>'+d.slice(5)+'</small></div>';
+    }).join("");
+  });
+  // top pages + device (background)
+  Promise.all(SITES[cur].pages.map(function(p){return get(ns,"pg-"+p).then(function(v){return[p,v]})}))
+  .then(function(rows){
+    rows.sort(function(a,b){return b[1]-a[1]});
+    document.getElementById("pages").innerHTML=rows.map(function(r){return "<li>"+r[0]+" — <b>"+r[1]+"</b> বার</li>"}).join("");
+  });
+  Promise.all(["dev-mobile","dev-desktop","ref-direct","ref-search","ref-social","ref-other"].map(function(k){return get(ns,k)}))
+  .then(function(a){
+    document.getElementById("dev").innerHTML=
+      "<li>📱 Mobile: <b>"+a[0]+"</b> &nbsp; 💻 PC: <b>"+a[1]+"</b></li>"+
+      "<li>সরাসরি link থেকে: <b>"+a[2]+"</b> · Google/search: <b>"+a[3]+"</b> · Facebook/YouTube/TikTok: <b>"+a[4]+"</b> · অন্য: <b>"+a[5]+"</b></li>";
+  });
+}
+function pickDay(){
+  var d=document.getElementById("pick").value;if(!d)return;
+  var ns=SITES[cur].ns;
+  document.getElementById("pickOut").textContent="Load হইতেছে…";
+  Promise.all([get(ns,"v-"+d),get(ns,"p-"+d)]).then(function(a){
+    document.getElementById("pickOut").innerHTML="📅 <b>"+d+"</b> — Visitor: <b>"+a[0]+"</b>, Pageview: <b>"+a[1]+"</b>"+(d<"2026-12-20"?" (counting শুরুর আগের দিন, তাই 0)":"");
+  });
+}
+function loadTable(){
+  var ns=SITES[cur].ns,today=dhakaToday(),days=[];
+  for(var i=29;i>=0;i--)days.push(addDays(today,-i));
+  document.getElementById("tableWrap").innerHTML="Load হইতেছে, একটু সময় লাগবে…";
+  Promise.all(days.map(function(d){return Promise.all([get(ns,"v-"+d),get(ns,"p-"+d)]).then(function(a){return[d,a[0],a[1]]})}))
+  .then(function(rows){
+    var tv=0,tp=0;
+    var html="<table><tr><th>তারিখ</th><th>Visitor</th><th>Pageview</th></tr>"+rows.slice().reverse().map(function(r){tv+=r[1];tp+=r[2];return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("")+
+      "<tr><td><b>মোট 30 দিন</b></td><td><b>"+tv+"</b></td><td><b>"+tp+"</b></td></tr></table>";
+    document.getElementById("tableWrap").innerHTML=html;
+  });
+}
+document.getElementById("pick").value=dhakaToday();
+loadAll();
+</script>
+</body>
+</html>

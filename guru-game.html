@@ -160,5 +160,6 @@ $("start").addEventListener("click",startGame);$("again").addEventListener("clic
 document.addEventListener("keydown",e=>{if(e.key==="ArrowUp")move(0,-25);if(e.key==="ArrowDown")move(0,25);if(e.key==="ArrowLeft")move(-25,0);if(e.key==="ArrowRight")move(25,0);if(e.code==="Space"&&started){power=120;say("⚡ POWER ACTIVATED!")}});
 newLevel();draw();update();
 </script>
+<script src="boss-analytics.js" defer></script>
 </body>
 </html>
