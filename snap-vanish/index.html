@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Snap Vanish Camera — স্ন্যাপে গায়েব!</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1020;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:#000}
+canvas#view{width:100%;height:100%;object-fit:cover;display:block}
+video{display:none}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;background:linear-gradient(#000c,#0000);text-align:center;pointer-events:none;z-index:5}
+#top h1{margin:0;font-size:22px}
+#top h1 span{color:#ffd54a}
+#step{margin-top:6px;display:inline-block;background:#ffffff22;border:1px solid #ffffff44;backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;font-size:16px;font-weight:700}
+#controls{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(#0000,#000d 35%);z-index:5;text-align:center}
+#mainBtn{width:min(92vw,420px);min-height:72px;border:0;border-radius:22px;font-size:24px;font-weight:900;color:#141414;background:linear-gradient(135deg,#ffd54a,#ff9f43);box-shadow:0 10px 30px #ff9f4355;cursor:pointer}
+#mainBtn:active{transform:scale(.98)}
+#mainBtn.vanish{background:linear-gradient(135deg,#7CFC9B,#22c55e);color:#06280f}
+.row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.small{border:1px solid #ffffff55;background:#ffffff1c;color:#fff;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#hint{margin:10px auto 0;max-width:520px;font-size:14px;line-height:1.45;color:#ffffffcc}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.particle{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:8}
+#err{position:fixed;inset:auto 16px 170px 16px;background:#7f1d1dee;border:1px solid #fca5a5;color:#fff;padding:14px;border-radius:16px;font-size:15px;line-height:1.5;display:none;z-index:10}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view" width="720" height="1280"></canvas></div>
+<video id="cam" playsinline autoplay muted></video>
+<div id="flash"></div>
+<div id="top"><h1>✨ Snap <span>Vanish</span> Camera</h1><div id="step">১) ক্যামেরা চালু করো</div></div>
+<div id="err"></div>
+<div id="controls">
+<button id="mainBtn">📷 ক্যামেরা চালু করো</button>
+<div class="row">
+<button class="small" id="flipBtn" hidden>🔄 ক্যামেরা বদলাও</button>
+<button class="small" id="redoBtn" hidden>↺ আবার ব্যাকগ্রাউন্ড নাও</button>
+<button class="small" id="shotBtn" hidden>⬇ ছবি সেভ করো</button>
+</div>
+<p id="hint">ফোনটা এক জায়গায় স্থির রাখো। প্রথমে খালি জায়গার ছবি নেবে, তারপর সামনে এসে স্ন্যাপ দিলেই গায়েব!</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+<script>
+const video=document.getElementById('cam'),canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const mainBtn=document.getElementById('mainBtn'),stepEl=document.getElementById('step'),errEl=document.getElementById('err');
+const flipBtn=document.getElementById('flipBtn'),redoBtn=document.getElementById('redoBtn'),shotBtn=document.getElementById('shotBtn');
+let stream=null,facing='user',state='idle';
+let bgCanvas=document.createElement('canvas'),seg=null,segReady=false,lastMask=null,rafId=null,sending=false;
+function showErr(m){errEl.textContent=m;errEl.style.display='block';}
+function setStep(t){stepEl.textContent=t;}
+async function startCamera(){
+ errEl.style.display='none';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showErr('এই ব্রাউজারে ক্যামেরা চলবে না। Chrome দিয়ে লিংকটা খোলো।');return;}
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=stream;await video.play();
+  canvas.width=video.videoWidth||720;canvas.height=video.videoHeight||1280;
+  flipBtn.hidden=false;state='bg';
+  setStep('২) খালি জায়গা দেখিয়ে বাটনে চাপ দাও');
+  mainBtn.textContent='🖼️ খালি ব্যাকগ্রাউন্ড নাও';mainBtn.className='';
+  initSeg();loop();
+ }catch(e){showErr('ক্যামেরা চালু হয়নি। Camera permission Allow করো, তারপর আবার চাপ দাও। ('+(e.name||e)+')');}
+}
+function initSeg(){
+ if(seg||typeof SelfieSegmentation==='undefined')return;
+ try{
+  seg=new SelfieSegmentation({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/'+f});
+  seg.setOptions({modelSelection:1});
+  seg.onResults(r=>{lastMask=r.segmentationMask;segReady=true;sending=false;});
+ }catch(e){seg=null;}
+}
+function drawM(c,src,w,h){c.save();if(facing==='user'){c.translate(w,0);c.scale(-1,1);}c.drawImage(src,0,0,w,h);c.restore();}
+function sendSeg(){if(seg&&!sending){sending=true;seg.send({image:video}).catch(()=>{sending=false;});}}
+function loop(){
+ cancelAnimationFrame(rafId);
+ const draw=()=>{
+  rafId=requestAnimationFrame(draw);
+  if(video.readyState<2)return;
+  const w=canvas.width,h=canvas.height;
+  if(state==='vanished'&&bgCanvas.width){
+   if(segReady&&lastMask){
+    ctx.globalCompositeOperation='source-over';drawM(ctx,video,w,h);
+    ctx.globalCompositeOperation='destination-out';drawM(ctx,lastMask,w,h);
+    ctx.globalCompositeOperation='destination-over';ctx.drawImage(bgCanvas,0,0,w,h);
+    ctx.globalCompositeOperation='source-over';
+   }else{ctx.drawImage(bgCanvas,0,0,w,h);}
+   sendSeg();
+  }else{drawM(ctx,video,w,h);if(state==='ready')sendSeg();}
+ };
+ draw();
+}
+function captureBg(){
+ bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;
+ drawM(bgCanvas.getContext('2d'),video,bgCanvas.width,bgCanvas.height);
+ state='ready';redoBtn.hidden=false;shotBtn.hidden=false;
+ setStep('৩) এবার সামনে এসে স্ন্যাপ দাও! 🫰');
+ mainBtn.textContent='🫰 স্ন্যাপ! গায়েব হও';mainBtn.className='vanish';flashFx();
+}
+function snapSound(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(1800,ac.currentTime);o.frequency.exponentialRampToValueAtTime(300,ac.currentTime+.07);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.09);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.1);}catch(e){}}
+function flashFx(){
+ const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=.85;
+ requestAnimationFrame(()=>{f.style.transition='opacity .45s';f.style.opacity=0;});
+ for(let i=0;i<36;i++){const p=document.createElement('div');p.className='particle';p.style.background=['#ffd54a','#7CFC9B','#fff','#ff9f43'][i%4];p.style.left='50%';p.style.top='55%';document.body.appendChild(p);const a=Math.random()*Math.PI*2,d=90+Math.random()*220;p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d-60)+'px) scale(0)',opacity:0}],{duration:750+Math.random()*450,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>p.remove();}
+}
+function toggleVanish(){
+ snapSound();flashFx();
+ if(state==='ready'){state='vanished';setStep('😱 গায়েব! আবার স্ন্যাপ দিলে ফিরে আসবে');mainBtn.textContent='🫰 স্ন্যাপ! ফিরে আসো';if(navigator.vibrate)navigator.vibrate(60);}
+ else if(state==='vanished'){state='ready';setStep('৩) আবার স্ন্যাপ দাও! 🫰');mainBtn.textContent='🫰 স্ন্যাপ! গায়েব হও';}
+}
+mainBtn.addEventListener('click',()=>{if(state==='idle')startCamera();else if(state==='bg')captureBg();else toggleVanish();});
+document.getElementById('stage').addEventListener('click',()=>{if(state==='ready'||state==='vanished')toggleVanish();});
+flipBtn.addEventListener('click',()=>{facing=facing==='user'?'environment':'user';startCamera();});
+redoBtn.addEventListener('click',()=>{state='bg';setStep('২) খালি জায়গা দেখিয়ে বাটনে চাপ দাও');mainBtn.textContent='🖼️ খালি ব্যাকগ্রাউন্ড নাও';mainBtn.className='';});
+shotBtn.addEventListener('click',()=>{const a=document.createElement('a');a.download='snap-vanish.png';a.href=canvas.toDataURL('image/png');a.click();});
+</script>
+</body>
+</html>
