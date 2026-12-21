@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14102e">
+<title>Cartoon Avatar Camera — মুখ না দেখিয়ে কার্টুন!</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14102e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0820}
+canvas#view{height:100%;max-width:100%;aspect-ratio:9/16;display:block}
+video{display:none}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;text-align:center;pointer-events:none;z-index:5;text-shadow:0 2px 10px #000a}
+#top h1{margin:0;font-size:21px}
+#top h1 span{color:#ffd54a}
+#status{margin-top:6px;display:inline-block;background:#00000066;border:1px solid #ffffff44;backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;font-size:15px;font-weight:700}
+#controls{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(#0000,#000c 40%);z-index:5;text-align:center}
+#mainBtn{width:min(92vw,420px);min-height:68px;border:0;border-radius:22px;font-size:23px;font-weight:900;color:#191228;background:linear-gradient(135deg,#ffd54a,#ff9f43);box-shadow:0 10px 30px #ff9f4355;cursor:pointer}
+#mainBtn:active{transform:scale(.98)}
+#mainBtn.rec{background:linear-gradient(135deg,#ff5a5a,#e11d48);color:#fff}
+.row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.small{border:1px solid #ffffff55;background:#ffffff1c;color:#fff;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.small.on{background:#ffd54a;color:#191228;border-color:#ffd54a}
+#hint{margin:9px auto 0;max-width:540px;font-size:13.5px;line-height:1.45;color:#ffffffd9}
+#err{position:fixed;inset:auto 16px 190px 16px;background:#7f1d1dee;border:1px solid #fca5a5;color:#fff;padding:14px;border-radius:16px;font-size:15px;line-height:1.5;display:none;z-index:10}
+#dl{display:none;margin-top:10px}
+#dl a{display:inline-block;background:#22c55e;color:#06280f;font-weight:900;padding:12px 20px;border-radius:999px;text-decoration:none;font-size:16px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view" width="720" height="1280"></canvas></div>
+<video id="cam" playsinline autoplay muted></video>
+<div id="top"><h1>🎭 Cartoon <span>Avatar</span> Camera</h1><div id="status">তোমার মুখ দেখা যাবে না — কার্টুনটাই তুমি!</div></div>
+<div id="err"></div>
+<div id="controls">
+<button id="mainBtn">📷 ক্যামেরা চালু করো</button>
+<div class="row" id="charRow">
+<button class="small on" data-char="boy">🧑 ছেলে</button>
+<button class="small" data-char="girl">👧 মেয়ে</button>
+<button class="small" data-char="cat">🐱 বিড়াল</button>
+<button class="small" data-char="robot">🤖 রোবট</button>
+</div>
+<div class="row">
+<button class="small" id="bgBtn">🖼️ ব্যাকগ্রাউন্ড: স্টুডিও</button>
+<button class="small" id="flipBtn" hidden>🔄 ক্যামেরা বদলাও</button>
+<button class="small" id="shotBtn" hidden>⬇ ছবি সেভ</button>
+</div>
+<div id="dl"><a id="dlLink" href="#" download="cartoon-avatar-video.webm">⬇ ভিডিও ডাউনলোড করো</a></div>
+<p id="hint">ক্যামেরা চালু করে সামনে কথা বলো, হাসো, মাথা ঘোরাও — কার্টুনটা হুবহু তোমার মুখ, চোখ আর মাথার movement copy করবে। তোমার আসল মুখ screen-এ আসবেই না। রেকর্ড করলে তোমার voice সহ কার্টুন ভিডিও সেভ হবে।</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+<script>
+const video=document.getElementById('cam'),canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const mainBtn=document.getElementById('mainBtn'),statusEl=document.getElementById('status'),errEl=document.getElementById('err');
+const flipBtn=document.getElementById('flipBtn'),shotBtn=document.getElementById('shotBtn'),bgBtn=document.getElementById('bgBtn');
+let stream=null,facing='user',running=false,faceMesh=null,sending=false,faceFound=false,lastFaceAt=0;
+let character='boy',bgIndex=0;
+const BGS=['স্টুডিও','মহাকাশ','সবুজ পর্দা (Green Screen)','গোলাপি রুম'];
+// smoothed face state
+const F={yaw:0,pitch:0,roll:0,mouth:0,smile:0,blinkL:0,blinkR:0,brow:0,gazeX:0,gazeY:0,scale:1,cx:0,cy:0};
+const T={...F};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function showErr(m){errEl.textContent=m;errEl.style.display='block';}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+
+async function startCamera(){
+ errEl.style.display='none';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showErr('এই ব্রাউজারে ক্যামেরা চলবে না। Chrome দিয়ে লিংকটা খোলো।');return;}
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=stream;await video.play();
+  running=true;flipBtn.hidden=false;shotBtn.hidden=false;
+  statusEl.textContent='👀 মুখ খুঁজতেছি… ক্যামেরার সামনে আসো';
+  mainBtn.textContent='🔴 রেকর্ড শুরু করো';
+  initFaceMesh();
+ }catch(e){showErr('ক্যামেরা চালু হয়নি। Camera permission Allow করো, তারপর আবার চাপ দাও। ('+(e.name||e)+')');}
+}
+function initFaceMesh(){
+ if(faceMesh)return;
+ if(typeof FaceMesh==='undefined'){showErr('Face tracking load হয়নি। Internet চালু করে page refresh করো।');return;}
+ faceMesh=new FaceMesh({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/'+f});
+ faceMesh.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+ faceMesh.onResults(onFace);
+ pump();
+}
+async function pump(){
+ if(!running)return;
+ if(faceMesh&&!sending&&video.readyState>=2){
+  sending=true;
+  try{await faceMesh.send({image:video});}catch(e){}
+  sending=false;
+ }
+ requestAnimationFrame(pump);
+}
+function onFace(r){
+ const lm=r.multiFaceLandmarks&&r.multiFaceLandmarks[0];
+ if(!lm){faceFound=false;return;}
+ faceFound=true;lastFaceAt=performance.now();
+ // mirror x so it feels like a mirror
+ const P=i=>({x:1-lm[i].x,y:lm[i].y});
+ const nose=P(1),fore=P(10),chin=P(152),cheekL=P(234),cheekR=P(454);
+ const eyeL=P(33),eyeR=P(263),mouthL=P(61),mouthR=P(291),lipU=P(13),lipD=P(14);
+ const faceW=Math.max(.05,dist(cheekL,cheekR)),faceH=Math.max(.05,dist(fore,chin));
+ const eyeCx=(eyeL.x+eyeR.x)/2,eyeCy=(eyeL.y+eyeR.y)/2;
+ T.yaw=clamp((nose.x-eyeCx)/faceW*2.2,-1,1);
+ T.pitch=clamp(((nose.y-eyeCy)/faceH-.28)*2.4,-1,1);
+ T.roll=clamp(Math.atan2(eyeR.y-eyeL.y,eyeR.x-eyeL.x),-.6,.6);
+ T.mouth=clamp(dist(lipU,lipD)/faceH*4.2-.06,0,1);
+ T.smile=clamp((dist(mouthL,mouthR)/faceW-.34)*2.6,0,1);
+ const blink=(u,d,o,i)=>clamp(1-dist(P(u),P(d))/Math.max(.01,dist(P(o),P(i)))*3.4,0,1);
+ T.blinkL=blink(159,145,33,133);T.blinkR=blink(386,374,263,362);
+ const browGap=(dist(P(105),P(159))+dist(P(334),P(386)))/2;
+ T.brow=clamp((browGap/faceH-.13)*5,-.5,1);
+ if(lm[468]&&lm[473]){
+  const irisL=P(468),irisR=P(473);
+  T.gazeX=clamp(((irisL.x-(P(33).x+P(133).x)/2)+(irisR.x-(P(263).x+P(362).x)/2))/faceW*4,-1,1);
+  T.gazeY=clamp(((irisL.y-(P(159).y+P(145).y)/2)+(irisR.y-(P(386).y+P(374).y)/2))/faceH*4,-1,1);
+ }
+ T.scale=clamp(faceW*2.4,.75,1.3);
+ T.cx=clamp((nose.x-.5)*.7,-.3,.3);T.cy=clamp((nose.y-.45)*.7,-.25,.3);
+ statusEl.textContent='✅ পাইছি! এখন কথা বলো, হাসো, মাথা ঘোরাও';
+}
+
+// ---------- drawing ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function ellipse(x,y,rx,ry,rot=0){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);}
+function drawBG(t){
+ const W=720,H=1280;
+ if(bgIndex===2){ctx.fillStyle='#00b140';ctx.fillRect(0,0,W,H);return;}
+ let g;
+ if(bgIndex===1){g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07031f');g.addColorStop(1,'#2b1065');}
+ else if(bgIndex===3){g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ffd6e8');g.addColorStop(1,'#ff9ec4');}
+ else{g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1b5e');g.addColorStop(.6,'#4c1d95');g.addColorStop(1,'#831843');}
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // floating dots / stars
+ for(let i=0;i<46;i++){
+  const x=(i*167)%W,y=((i*271)+t*(12+(i%5)*7))%H;
+  ctx.globalAlpha=.25+.55*Math.abs(Math.sin(t*1.6+i));
+  ctx.fillStyle=bgIndex===3?'#ffffff':'#ffd54a';
+  ellipse(x,y,2+(i%3),2+(i%3));ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ // floor glow
+ const fg=ctx.createRadialGradient(360,1130,40,360,1130,430);
+ fg.addColorStop(0,'rgba(255,213,74,.4)');fg.addColorStop(1,'rgba(255,213,74,0)');
+ ctx.fillStyle=fg;ctx.fillRect(0,700,W,580);
+}
+const SKIN={boy:'#f2b98a',girl:'#f6c39a',cat:'#ffb26b',robot:'#c7d2e0'};
+function drawAvatar(t){
+ const idle=!faceFound||performance.now()-lastFaceAt>900;
+ if(idle){ // gentle idle so it never looks dead
+  T.yaw=Math.sin(t*.7)*.14;T.pitch=Math.sin(t*1.1)*.06;T.roll=Math.sin(t*.5)*.04;
+  T.mouth=.05+Math.max(0,Math.sin(t*2))*.04;T.smile=.45;
+  const bl=(t%3.4)>3.25?1:0;T.blinkL=T.blinkR=bl;T.gazeX=Math.sin(t*.9)*.4;T.gazeY=0;T.brow=.1;
+  if(running)statusEl.textContent='👀 মুখ খুঁজতেছি… ক্যামেরার সামনে আসো';
+ }
+ for(const k in F)F[k]=lerp(F[k],T[k],.35);
+ const cx=360+F.cx*300,cy=560+F.cy*260+Math.sin(t*1.8)*7;
+ const s=F.scale,headR=215*s;
+ const fx=F.yaw*46,fy=F.pitch*34; // face features shift with head turn
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(F.roll*.8);
+ // body / hoodie
+ const bodyY=headR*.82;
+ ctx.fillStyle=character==='robot'?'#64748b':character==='cat'?'#f97316':character==='girl'?'#ec4899':'#2f6b3a';
+ rr(-215*s,bodyY,430*s,430*s,120*s);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.16)';rr(-215*s,bodyY,430*s,90*s,60*s);ctx.fill();
+ // hoodie pocket + strings (boy/girl)
+ if(character==='boy'||character==='girl'){
+  ctx.strokeStyle='#ffffffcc';ctx.lineWidth=9*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-52*s,bodyY+58*s);ctx.lineTo(-44*s,bodyY+150*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(52*s,bodyY+58*s);ctx.lineTo(44*s,bodyY+150*s);ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.18)';rr(-105*s,bodyY+250*s,210*s,110*s,34*s);ctx.fill();
+ }
+ // neck
+ ctx.fillStyle=SKIN[character];rr(-52*s,headR*.62,104*s,110*s,40*s);ctx.fill();
+ // ears
+ if(character==='cat'){
+  for(const dir of[-1,1]){
+   ctx.fillStyle='#ffb26b';ctx.beginPath();
+   ctx.moveTo(dir*headR*.78,-headR*.52);ctx.lineTo(dir*headR*1.02,-headR*1.22);ctx.lineTo(dir*headR*.28,-headR*.88);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ff8fab';ctx.beginPath();
+   ctx.moveTo(dir*headR*.72,-headR*.66);ctx.lineTo(dir*headR*.88,-headR*1.05);ctx.lineTo(dir*headR*.42,-headR*.86);ctx.closePath();ctx.fill();
+  }
+ }else if(character!=='robot'){
+  ctx.fillStyle=SKIN[character];
+  ellipse(-headR*.98,10*s,34*s,48*s);ctx.fill();ellipse(headR*.98,10*s,34*s,48*s);ctx.fill();
+ }
+ // head
+ const hg=ctx.createRadialGradient(-60*s,-80*s,60*s,0,0,headR*1.25);
+ hg.addColorStop(0,character==='robot'?'#eef4fb':'#ffd9b3');hg.addColorStop(1,SKIN[character]);
+ ctx.fillStyle=hg;ellipse(fx*.25,fy*.25,headR*(1-Math.abs(F.yaw)*.07),headR*1.06);ctx.fill();
+ if(character==='robot'){
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=7*s;ellipse(fx*.25,fy*.25,headR,headR*1.06);ctx.stroke();
+  ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(0,-headR*1.04);ctx.lineTo(0,-headR*1.34);ctx.stroke();
+  ctx.fillStyle='#ffd54a';ellipse(0,-headR*1.42,20*s,20*s);ctx.fill();
+  ctx.fillStyle='#475569';rr(-headR*1.14,-30*s,44*s,96*s,20*s);ctx.fill();rr(headR*1.14-44*s,-30*s,44*s,96*s,20*s);ctx.fill();
+ }
+ // hair
+ if(character==='boy'||character==='girl'){
+  ctx.fillStyle=character==='girl'?'#4a2410':'#17120e';
+  ctx.beginPath();
+  ctx.ellipse(fx*.3,-headR*.62+fy*.3,headR*1.0,headR*.58,0,Math.PI,Math.PI*2);
+  ctx.quadraticCurveTo(headR*.55,-headR*.98,0,-headR*.9);
+  ctx.quadraticCurveTo(-headR*.6,-headR*1.0,-headR,-headR*.62);
+  ctx.closePath();ctx.fill();
+  if(character==='girl'){ // long side hair
+   rr(-headR*1.06,-headR*.7,64*s,headR*1.7,32*s);ctx.fill();
+   rr(headR*1.06-64*s,-headR*.7,64*s,headR*1.7,32*s);ctx.fill();
+   ctx.fillStyle='#ffd54a';ellipse(headR*.72,-headR*.88,17*s,17*s);ctx.fill();
+  }
+ }
+ // face features group (shifts with yaw/pitch = 3D feel)
+ ctx.save();ctx.translate(fx,fy);
+ const eyeY=-18*s,eyeDX=88*s;
+ // brows
+ ctx.strokeStyle=character==='robot'?'#334155':'#3a2415';ctx.lineWidth=13*s;ctx.lineCap='round';
+ const browY=eyeY-62*s-F.brow*20*s;
+ for(const dir of[-1,1]){
+  ctx.beginPath();
+  ctx.moveTo(dir*eyeDX-46*s,browY+8*s+F.brow*6*s);
+  ctx.quadraticCurveTo(dir*eyeDX,browY-16*s,dir*eyeDX+46*s,browY+6*s);
+  ctx.stroke();
+ }
+ // eyes
+ const drawEye=(ex,blink)=>{
+  const open=clamp(1-blink,0.04,1);
+  ctx.fillStyle='#fff';ellipse(ex,eyeY,47*s,52*s*open);ctx.fill();
+  if(open>.18){
+   const gx=F.gazeX*17*s+F.yaw*13*s,gy=F.gazeY*13*s+F.pitch*9*s;
+   ctx.fillStyle=character==='robot'?'#06b6d4':'#2b1a10';
+   ellipse(ex+gx,eyeY+gy,25*s,29*s*open);ctx.fill();
+   ctx.fillStyle='#fff';ellipse(ex+gx-8*s,eyeY+gy-10*s,8*s,8*s);ctx.fill();
+   ellipse(ex+gx+9*s,eyeY+gy+8*s,4.5*s,4.5*s);ctx.fill();
+  }
+  ctx.strokeStyle='#2b1a10';ctx.lineWidth=6*s;
+  ctx.beginPath();ctx.ellipse(ex,eyeY,47*s,52*s*open,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ };
+ drawEye(-eyeDX,F.blinkL);drawEye(eyeDX,F.blinkR);
+ // glasses for boy
+ if(character==='boy'){
+  ctx.strokeStyle='#1f2937';ctx.lineWidth=9*s;
+  rr(-eyeDX-62*s,eyeY-58*s,124*s,112*s,34*s);ctx.stroke();
+  rr(eyeDX-62*s,eyeY-58*s,124*s,112*s,34*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-26*s,eyeY-26*s);ctx.quadraticCurveTo(0,eyeY-42*s,26*s,eyeY-26*s);ctx.stroke();
+ }
+ // nose
+ ctx.strokeStyle='rgba(150,90,50,.75)';ctx.lineWidth=7*s;
+ if(character==='cat'){
+  ctx.fillStyle='#ff6b9d';ctx.beginPath();
+  ctx.moveTo(-17*s,44*s);ctx.lineTo(17*s,44*s);ctx.lineTo(0,64*s);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#8a4b2a';ctx.lineWidth=5*s;
+  for(const dir of[-1,1])for(let i=0;i<3;i++){
+   ctx.beginPath();ctx.moveTo(dir*70*s,(58+i*22)*s);ctx.lineTo(dir*185*s,(42+i*30)*s);ctx.stroke();
+  }
+ }else{
+  ctx.beginPath();ctx.moveTo(4*s,26*s);ctx.quadraticCurveTo(16*s,52*s,0,62*s);ctx.stroke();
+ }
+ // blush
+ ctx.globalAlpha=.5;ctx.fillStyle='#ff8fab';
+ ellipse(-138*s,66*s,40*s,22*s);ctx.fill();ellipse(138*s,66*s,40*s,22*s);ctx.fill();
+ ctx.globalAlpha=1;
+ // mouth: opens with speech, widens with smile
+ const my=118*s,mw=(62+F.smile*38)*s,mh=(7+F.mouth*58)*s;
+ if(F.mouth>.12){
+  ctx.fillStyle='#7c2d3e';ellipse(0,my+mh*.35,mw*.72,mh);ctx.fill();
+  ctx.fillStyle='#fff';rr(-mw*.6,my-mh*.55,mw*1.2,17*s,8*s);ctx.fill();
+  ctx.fillStyle='#ff7d9c';ellipse(0,my+mh*.85,mw*.42,mh*.42);ctx.fill();
+ }else{
+  ctx.strokeStyle='#8a3b2e';ctx.lineWidth=11*s;
+  ctx.beginPath();ctx.arc(0,my-16*s,mw,Math.PI*.18,Math.PI*.82);ctx.stroke();
+ }
+ ctx.restore();
+ ctx.restore();
+}
+function loop(ts){
+ const t=ts/1000;
+ drawBG(t);drawAvatar(t);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- recording (cartoon + voice, face never recorded) ----------
+let recorder=null,chunks=[],recording=false,micStream=null;
+async function toggleRecord(){
+ if(recording){recorder.stop();return;}
+ try{
+  const vs=canvas.captureStream(30);
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});micStream.getAudioTracks().forEach(tr=>vs.addTrack(tr));}
+  catch(e){/* voice optional */}
+  const mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+  recorder=new MediaRecorder(vs,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+  chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+   recording=false;mainBtn.classList.remove('rec');mainBtn.textContent='🔴 আবার রেকর্ড করো';
+   if(micStream){micStream.getTracks().forEach(tr=>tr.stop());micStream=null;}
+   const type=recorder.mimeType||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+   const url=URL.createObjectURL(new Blob(chunks,{type}));
+   const a=document.getElementById('dlLink');a.href=url;a.download='cartoon-avatar-video.'+ext;
+   document.getElementById('dl').style.display='block';
+   statusEl.textContent='🎉 ভিডিও ready! নিচে ডাউনলোড করো';
+  };
+  recorder.start(250);recording=true;
+  document.getElementById('dl').style.display='none';
+  mainBtn.classList.add('rec');mainBtn.textContent='⏹ রেকর্ড বন্ধ করো';
+  statusEl.textContent='🔴 রেকর্ড হচ্ছে… কথা বলো!';
+ }catch(e){showErr('রেকর্ড শুরু হয়নি। ('+(e.name||e)+')');}
+}
+mainBtn.addEventListener('click',()=>{if(!running)startCamera();else toggleRecord();});
+flipBtn.addEventListener('click',()=>{facing=facing==='user'?'environment':'user';startCamera();});
+shotBtn.addEventListener('click',()=>{const a=document.createElement('a');a.download='cartoon-avatar.png';a.href=canvas.toDataURL('image/png');a.click();});
+bgBtn.addEventListener('click',()=>{bgIndex=(bgIndex+1)%BGS.length;bgBtn.textContent='🖼️ ব্যাকগ্রাউন্ড: '+BGS[bgIndex];});
+document.querySelectorAll('#charRow .small').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('#charRow .small').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');character=b.dataset.char;
+}));
+</script>
+</body>
+</html>
