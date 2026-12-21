@@ -1,231 +1,170 @@
 <!doctype html>
-<html lang="bn">
-<head>
+<html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1d2440">
-<title>Cartoon Avatar — মুখ না দেখিয়ে কার্টুন!</title>
+<meta name="theme-color" content="#000000">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Cartoon Avatar</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#1d2440;color:#fff;font-family:system-ui,Roboto,"Noto Sans Bengali",sans-serif;overflow:hidden}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-canvas#view{height:100%;max-width:100%;aspect-ratio:9/16;display:block;background:#232c4d}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
 video{display:none}
-#top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;text-align:center;pointer-events:none;z-index:5}
-#top h1{margin:0;font-size:20px}
-#top h1 span{color:#ffd54a}
-#status{margin-top:6px;display:inline-block;background:#0009;padding:7px 14px;border-radius:999px;font-size:15px;font-weight:700}
-#fps{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;background:#0009;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;z-index:5}
-#controls{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 16px);z-index:5;text-align:center;background:#141a33e6}
-#mainBtn{width:min(92vw,420px);min-height:66px;border:0;border-radius:22px;font-size:23px;font-weight:900;color:#191228;background:#ffd54a;cursor:pointer}
-#mainBtn.rec{background:#e11d48;color:#fff}
-.row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-.small{border:1px solid #ffffff55;background:#ffffff1c;color:#fff;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
-.small.on{background:#22c55e;color:#06280f}
-#hint{margin:9px auto 0;max-width:540px;font-size:13.5px;line-height:1.45;color:#ffffffd9}
-#err{position:fixed;inset:auto 16px 200px 16px;background:#7f1d1d;border:1px solid #fca5a5;color:#fff;padding:14px;border-radius:16px;font-size:15px;line-height:1.5;display:none;z-index:10}
-#dl{display:none;margin-top:10px}
-#dl a{display:inline-block;background:#22c55e;color:#06280f;font-weight:900;padding:12px 20px;border-radius:999px;text-decoration:none;font-size:16px}
-</style>
-</head>
+/* ekmatro button: record on/off. kono lekha nai. */
+#rec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);
+ width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:transparent;padding:0;cursor:pointer;z-index:5}
+#rec i{display:block;margin:auto;width:56px;height:56px;border-radius:50%;background:#e11d48;transition:none}
+#rec.on i{width:32px;height:32px;border-radius:7px}
+</style></head>
 <body>
-<div id="stage"><canvas id="view" width="540" height="960"></canvas></div>
+<canvas id="view" width="360" height="640"></canvas>
 <video id="cam" playsinline autoplay muted></video>
-<div id="fps">— fps</div>
-<div id="top"><h1>🎭 Cartoon <span>Avatar</span></h1><div id="status">তোমার মুখ দেখা যাবে না — কার্টুনটাই তুমি!</div></div>
-<div id="err"></div>
-<div id="controls">
-<button id="mainBtn">📷 ক্যামেরা চালু করো</button>
-<div class="row">
-<button class="small" id="bgBtn">🟩 Green Screen</button>
-<button class="small" id="flipBtn" hidden>🔄 ক্যামেরা বদলাও</button>
-<button class="small" id="shotBtn" hidden>⬇ ছবি সেভ</button>
-</div>
-<div id="dl"><a id="dlLink" href="#" download="cartoon-avatar-video.mp4">⬇ ভিডিও ডাউনলোড করো</a></div>
-<p id="hint">ক্যামেরার সামনে কথা বলো — মুখ খুললে কার্টুনের মুখ খুলবে, যেদিকে তাকাবা সেদিকে তাকাবে। তোমার আসল মুখ screen-এ আসবেই না।</p>
-</div>
+<button id="rec" aria-label="record"><i></i></button>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
 <script>
+'use strict';
+/* ULTRA LITE — lag/delay komanor jonno:
+   - camera matro 320px, canvas 360x640
+   - kono background animation / lekha / option nai, shudhu kalo screen
+   - alada draw loop nai: notun face data ashle sathe sathe draw
+   - smoothing pray nai (mouth 100% direct) = mukh norlei sathe sathe norbe
+   - detection queue nai: ager ta sesh hoilei porer latest frame
+   - recording e shudhu notun frame encode hoy (requestFrame), halka bitrate */
 const video=document.getElementById('cam'),canvas=document.getElementById('view');
 const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
-const mainBtn=document.getElementById('mainBtn'),statusEl=document.getElementById('status'),errEl=document.getElementById('err'),fpsEl=document.getElementById('fps');
-const flipBtn=document.getElementById('flipBtn'),shotBtn=document.getElementById('shotBtn'),bgBtn=document.getElementById('bgBtn');
-let stream=null,facing='user',running=false,faceMesh=null,sending=false,faceFound=false,lastFaceAt=0,green=false,lastStatus='';
-const F={yaw:0,pitch:0,roll:0,mouth:0,smile:.3,blinkL:0,blinkR:0,brow:0};
-const T={...F};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
-function setStatus(s){if(s!==lastStatus){lastStatus=s;statusEl.textContent=s;}}
-function showErr(m){errEl.textContent=m;errEl.style.display='block';}
-function dist(a,b){const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+const recBtn=document.getElementById('rec');
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const dist=(a,b)=>{const x=a.x-b.x,y=a.y-b.y;return Math.sqrt(x*x+y*y);};
+// face state: direct value, smoothing chara
+let yaw=0,pitch=0,roll=0,mouth=0,smile=.35,blinkL=0,blinkR=0,brow=0,found=false;
+let stream=null,faceMesh=null,running=false,busy=false;
 
-async function startCamera(){
- errEl.style.display='none';
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showErr('এই ব্রাউজারে ক্যামেরা চলবে না। Chrome দিয়ে লিংকটা খোলো।');return;}
- try{
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  // LITE: chhoto camera size = onek kom lag (OPPO A54 friendly)
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:480,max:640},height:{ideal:480,max:640},frameRate:{ideal:24,max:30}},audio:false});
-  video.srcObject=stream;await video.play();
-  running=true;flipBtn.hidden=false;shotBtn.hidden=false;
-  setStatus('👀 মুখ খুঁজতেছি… ক্যামেরার সামনে আসো');
-  mainBtn.textContent='🔴 রেকর্ড শুরু করো';
-  initFaceMesh();
- }catch(e){showErr('ক্যামেরা চালু হয়নি। Camera permission Allow করো, তারপর আবার চাপ দাও। ('+(e.name||e)+')');}
-}
-function initFaceMesh(){
- if(faceMesh)return;
- if(typeof FaceMesh==='undefined'){showErr('Face tracking load হয়নি। Internet চালু করে page refresh করো।');return;}
- faceMesh=new FaceMesh({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/'+f});
- // LITE: modelComplexity 0 + refineLandmarks off = halka, smooth
- faceMesh.setOptions({maxNumFaces:1,modelComplexity:0,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
- faceMesh.onResults(onFace);
-}
-let lastSend=0;
-function maybeSend(now){
- if(!running||!faceMesh||sending||video.readyState<2)return;
- if(now-lastSend<50)return; // max ~20 detection/sec, draw cholbe alada
- lastSend=now;sending=true;
- faceMesh.send({image:video}).catch(()=>{}).finally(()=>{sending=false;});
-}
-function onFace(r){
- const lm=r.multiFaceLandmarks&&r.multiFaceLandmarks[0];
- if(!lm){faceFound=false;return;}
- faceFound=true;lastFaceAt=performance.now();
- const P=i=>({x:1-lm[i].x,y:lm[i].y});
- const nose=P(1),fore=P(10),chin=P(152),cheekL=P(234),cheekR=P(454);
- const eyeL=P(33),eyeR=P(263),mouthL=P(61),mouthR=P(291),lipU=P(13),lipD=P(14);
- const faceW=Math.max(.05,dist(cheekL,cheekR)),faceH=Math.max(.05,dist(fore,chin));
- const eyeCx=(eyeL.x+eyeR.x)/2,eyeCy=(eyeL.y+eyeR.y)/2;
- T.yaw=clamp((nose.x-eyeCx)/faceW*2.4,-1,1);
- T.pitch=clamp(((nose.y-eyeCy)/faceH-.28)*2.6,-1,1);
- T.roll=clamp(Math.atan2(eyeR.y-eyeL.y,eyeR.x-eyeL.x),-.6,.6);
- T.mouth=clamp(dist(lipU,lipD)/faceH*4.6-.07,0,1);
- T.smile=clamp((dist(mouthL,mouthR)/faceW-.34)*2.8,0,1);
- const blink=(u,d,o,i)=>clamp(1-dist(P(u),P(d))/Math.max(.01,dist(P(o),P(i)))*3.4,0,1);
- T.blinkL=blink(159,145,33,133);T.blinkR=blink(386,374,263,362);
- const browGap=(dist(P(105),P(159))+dist(P(334),P(386)))/2;
- T.brow=clamp((browGap/faceH-.13)*5,-.5,1);
- setStatus(recording?'🔴 রেকর্ড হচ্ছে… কথা বলো!':'✅ পাইছি! এখন কথা বলো, হাসো, মাথা ঘোরাও');
-}
-
-// ---------- drawing: plain background, ekta perfect character ----------
-function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-function ellipse(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);}
-function draw(t){
- // plain solid background — kono animation nai
- ctx.fillStyle=green?'#00b140':'#232c4d';ctx.fillRect(0,0,540,960);
- if(!green){ctx.fillStyle='#2c3763';ellipse(270,430,215,215);ctx.fill();}
- const idle=!faceFound||performance.now()-lastFaceAt>900;
- if(idle){
-  T.yaw=0;T.pitch=0;T.roll=0;T.mouth=.04;T.smile=.45;T.brow=.1;
-  const bl=(t%3.4)>3.26?1:0;T.blinkL=T.blinkR=bl;
-  if(running&&!recording)setStatus('👀 মুখ খুঁজতেছি… ক্যামেরার সামনে আসো');
- }
- // mouth druto, baki smooth
- F.mouth=lerp(F.mouth,T.mouth,.65);
- for(const k of['yaw','pitch','roll','smile','blinkL','blinkR','brow'])F[k]=lerp(F[k],T[k],.45);
- const cx=270,cy=425,headR=168;
- const fx=F.yaw*38,fy=F.pitch*28;
- ctx.save();ctx.translate(cx,cy);ctx.rotate(F.roll*.8);
- // body — green hoodie
- ctx.fillStyle='#2f6b3a';rr(-172,138,344,330,96);ctx.fill();
- ctx.strokeStyle='#ffffffcc';ctx.lineWidth=7;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-42,182);ctx.lineTo(-36,252);ctx.stroke();
- ctx.beginPath();ctx.moveTo(42,182);ctx.lineTo(36,252);ctx.stroke();
- ctx.fillStyle='rgba(0,0,0,.18)';rr(-84,330,168,88,28);ctx.fill();
- // neck + ears
- ctx.fillStyle='#e8a878';rr(-42,104,84,88,32);ctx.fill();
- ctx.fillStyle='#f2b98a';ellipse(-164,8,27,39);ctx.fill();ellipse(164,8,27,39);ctx.fill();
- // head
- ctx.fillStyle='#f2b98a';ellipse(fx*.25,fy*.25,headR*(1-Math.abs(F.yaw)*.07),headR*1.06);ctx.fill();
+function ellipse(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.2832);ctx.fill();}
+function draw(){
+ ctx.fillStyle='#000';ctx.fillRect(0,0,360,640);
+ const fx=yaw*26,fy=pitch*19;
+ ctx.save();ctx.translate(180,285);ctx.rotate(roll*.8);
+ // body: hoodie (simple flat)
+ ctx.fillStyle='#2f6b3a';
+ ctx.beginPath();ctx.roundRect(-118,92,236,240,64);ctx.fill();
+ ctx.strokeStyle='#ffffffcc';ctx.lineWidth=5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-28,122);ctx.lineTo(-24,168);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(28,122);ctx.lineTo(24,168);ctx.stroke();
+ // neck + ears + head
+ ctx.fillStyle='#e8a878';ctx.beginPath();ctx.roundRect(-28,70,56,60,22);ctx.fill();
+ ctx.fillStyle='#f2b98a';ellipse(-110,6,18,26);ellipse(110,6,18,26);
+ ellipse(fx*.25,fy*.25,112*(1-Math.abs(yaw)*.07),119);
  // babri hair
  ctx.fillStyle='#17120e';ctx.beginPath();
- ctx.ellipse(fx*.3,-78+fy*.3,170,104,0,Math.PI,Math.PI*2);
- ctx.quadraticCurveTo(120,-96,62,-78);
- ctx.quadraticCurveTo(20,-104,-30,-82);
- ctx.quadraticCurveTo(-96,-106,-170,-78);
+ ctx.ellipse(fx*.3,-52+fy*.3,114,70,0,Math.PI,6.2832);
+ ctx.quadraticCurveTo(80,-64,42,-52);
+ ctx.quadraticCurveTo(14,-70,-20,-55);
+ ctx.quadraticCurveTo(-64,-71,-114,-52);
  ctx.closePath();ctx.fill();
- // face (yaw/pitch onujayi sore = takano bujha jay)
- ctx.save();ctx.translate(fx,fy);
- const eyeY=-14,eyeDX=70;
- ctx.strokeStyle='#3a2415';ctx.lineWidth=11;ctx.lineCap='round';
- const browY=eyeY-50-F.brow*16;
- for(const dir of[-1,1]){
-  ctx.beginPath();ctx.moveTo(dir*eyeDX-38,browY+7);
-  ctx.quadraticCurveTo(dir*eyeDX,browY-14,dir*eyeDX+38,browY+5);ctx.stroke();
+ // face: jedike takabe sedike sorbe
+ ctx.translate(fx,fy);
+ const eyeY=-9,eyeDX=47;
+ ctx.strokeStyle='#3a2415';ctx.lineWidth=8;
+ const browY=eyeY-34-brow*11;
+ for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(d*eyeDX-26,browY+5);
+  ctx.quadraticCurveTo(d*eyeDX,browY-10,d*eyeDX+26,browY+4);ctx.stroke();}
+ for(const [ex,bl] of [[-eyeDX,blinkL],[eyeDX,blinkR]]){
+  const open=clamp(1-bl,.05,1);
+  ctx.fillStyle='#fff';ellipse(ex,eyeY,26,29*open);
+  if(open>.2){ctx.fillStyle='#2b1a10';ellipse(ex+yaw*14,eyeY+pitch*9,14,16*open);
+   ctx.fillStyle='#fff';ellipse(ex+yaw*14-4,eyeY+pitch*9-5,4.5,4.5);}
  }
- const drawEye=(ex,blink)=>{
-  const open=clamp(1-blink,.05,1);
-  ctx.fillStyle='#fff';ellipse(ex,eyeY,38,42*open);ctx.fill();
-  if(open>.2){
-   const gx=F.yaw*20,gy=F.pitch*13;
-   ctx.fillStyle='#2b1a10';ellipse(ex+gx,eyeY+gy,20,23*open);ctx.fill();
-   ctx.fillStyle='#fff';ellipse(ex+gx-6,eyeY+gy-8,6.5,6.5);ctx.fill();
-  }
- };
- drawEye(-eyeDX,F.blinkL);drawEye(eyeDX,F.blinkR);
  // glasses
- ctx.strokeStyle='#1f2937';ctx.lineWidth=8;
- rr(-eyeDX-50,eyeY-47,100,90,28);ctx.stroke();
- rr(eyeDX-50,eyeY-47,100,90,28);ctx.stroke();
- ctx.beginPath();ctx.moveTo(-20,eyeY-20);ctx.quadraticCurveTo(0,eyeY-34,20,eyeY-20);ctx.stroke();
+ ctx.strokeStyle='#1f2937';ctx.lineWidth=6;
+ ctx.beginPath();ctx.roundRect(-eyeDX-34,eyeY-32,68,62,19);ctx.stroke();
+ ctx.beginPath();ctx.roundRect(eyeDX-34,eyeY-32,68,62,19);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-13,eyeY-14);ctx.quadraticCurveTo(0,eyeY-23,13,eyeY-14);ctx.stroke();
  // nose + blush
- ctx.strokeStyle='rgba(150,90,50,.8)';ctx.lineWidth=6;
- ctx.beginPath();ctx.moveTo(3,20);ctx.quadraticCurveTo(13,42,0,50);ctx.stroke();
+ ctx.strokeStyle='rgba(150,90,50,.8)';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(2,14);ctx.quadraticCurveTo(9,28,0,34);ctx.stroke();
  ctx.globalAlpha=.45;ctx.fillStyle='#ff8fab';
- ellipse(-112,54,32,18);ctx.fill();ellipse(112,54,32,18);ctx.fill();
- ctx.globalAlpha=1;
- // mouth: khulle khulbe, bondho korle bondho
- const my=96,mw=50+F.smile*30,mh=6+F.mouth*46;
- if(F.mouth>.1){
-  ctx.fillStyle='#7c2d3e';ellipse(0,my+mh*.35,mw*.72,mh);ctx.fill();
-  ctx.fillStyle='#fff';rr(-mw*.6,my-mh*.55,mw*1.2,14,7);ctx.fill();
-  ctx.fillStyle='#ff7d9c';ellipse(0,my+mh*.85,mw*.42,mh*.42);ctx.fill();
+ ellipse(-75,37,22,12);ellipse(75,37,22,12);ctx.globalAlpha=1;
+ // mouth: khulle khulbe, bondho korle bondho — direct, delay nai
+ const my=65,mw=34+smile*20,mh=4+mouth*32;
+ if(mouth>.09){
+  ctx.fillStyle='#7c2d3e';ellipse(0,my+mh*.35,mw*.72,mh);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(-mw*.6,my-mh*.55,mw*1.2,10,5);ctx.fill();
+  ctx.fillStyle='#ff7d9c';ellipse(0,my+mh*.85,mw*.42,mh*.42);
  }else{
-  ctx.strokeStyle='#8a3b2e';ctx.lineWidth=9;
-  ctx.beginPath();ctx.arc(0,my-13,mw,Math.PI*.18,Math.PI*.82);ctx.stroke();
+  ctx.strokeStyle='#8a3b2e';ctx.lineWidth=6;
+  ctx.beginPath();ctx.arc(0,my-9,mw,Math.PI*.18,Math.PI*.82);ctx.stroke();
  }
- ctx.restore();ctx.restore();
+ ctx.restore();
+ if(recording&&capTrack&&capTrack.requestFrame)capTrack.requestFrame();
 }
-let lastDraw=0,frames=0,fpsAt=performance.now();
-function loop(ts){
- requestAnimationFrame(loop);
- maybeSend(ts);
- if(ts-lastDraw<33)return; // draw max 30fps
- lastDraw=ts;draw(ts/1000);
- frames++;if(ts-fpsAt>=1000){fpsEl.textContent=frames+' fps';frames=0;fpsAt=ts;}
-}
-requestAnimationFrame(loop);
+draw(); // prothome ekbar
 
-// ---------- recording: 24fps, halka bitrate = lag kom ----------
-let recorder=null,chunks=[],recording=false,micStream=null;
-async function toggleRecord(){
+function onFace(r){
+ const lm=r.multiFaceLandmarks&&r.multiFaceLandmarks[0];
+ if(lm){
+  found=true;
+  const P=i=>({x:1-lm[i].x,y:lm[i].y});
+  const nose=P(1),fore=P(10),chin=P(152),cL=P(234),cR=P(454);
+  const eL=P(33),eR=P(263),mL=P(61),mR=P(291),lU=P(13),lD=P(14);
+  const fW=Math.max(.05,dist(cL,cR)),fH=Math.max(.05,dist(fore,chin));
+  const eCx=(eL.x+eR.x)/2,eCy=(eL.y+eR.y)/2;
+  yaw=clamp((nose.x-eCx)/fW*2.4,-1,1);
+  pitch=clamp(((nose.y-eCy)/fH-.28)*2.6,-1,1);
+  roll=clamp(Math.atan2(eR.y-eL.y,eR.x-eL.x),-.6,.6);
+  mouth=clamp(dist(lU,lD)/fH*4.6-.07,0,1);
+  smile=clamp((dist(mL,mR)/fW-.34)*2.8,0,1);
+  const bl=(u,d,o,i)=>clamp(1-dist(P(u),P(d))/Math.max(.01,dist(P(o),P(i)))*3.4,0,1);
+  blinkL=bl(159,145,33,133);blinkR=bl(386,374,263,362);
+  brow=clamp(((dist(P(105),P(159))+dist(P(334),P(386)))/2/fH-.13)*5,-.5,1);
+  draw();
+ }
+ busy=false;sendNext();
+}
+function sendNext(){
+ if(!running||!faceMesh||busy||video.readyState<2)return;
+ busy=true;
+ faceMesh.send({image:video}).catch(()=>{busy=false;setTimeout(sendNext,100);});
+}
+async function start(){
+ if(running)return;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320,max:320},height:{ideal:320,max:320},frameRate:{ideal:30,max:30}},audio:false});
+  video.srcObject=stream;await video.play();
+  if(!faceMesh){
+   faceMesh=new FaceMesh({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/'+f});
+   faceMesh.setOptions({maxNumFaces:1,modelComplexity:0,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+   faceMesh.onResults(onFace);
+  }
+  running=true;sendNext();
+ }catch(e){/* permission na dile record button e chap dile abar try hobe */}
+}
+start(); // page khullei camera chaibe — alada button nai
+
+/* recording: ekmatro on/off button. sesh hoile video auto download. */
+let recorder=null,chunks=[],recording=false,mic=null,capTrack=null;
+recBtn.addEventListener('click',async()=>{
+ if(!running){start();return;}
  if(recording){recorder.stop();return;}
  try{
-  const vs=canvas.captureStream(24);
-  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});micStream.getAudioTracks().forEach(tr=>vs.addTrack(tr));}
-  catch(e){}
-  const mime=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
-  recorder=new MediaRecorder(vs,mime?{mimeType:mime,videoBitsPerSecond:2500000}:undefined);
+  const vs=canvas.captureStream(0);
+  capTrack=vs.getVideoTracks()[0];
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:true});
+      mic.getAudioTracks().forEach(t=>vs.addTrack(t));}catch(e){}
+  const mime=['video/mp4','video/webm;codecs=vp8,opus','video/webm']
+    .find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+  recorder=new MediaRecorder(vs,mime?{mimeType:mime,videoBitsPerSecond:1200000}:undefined);
   chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   recorder.onstop=()=>{
-   recording=false;mainBtn.classList.remove('rec');mainBtn.textContent='🔴 আবার রেকর্ড করো';
-   if(micStream){micStream.getTracks().forEach(tr=>tr.stop());micStream=null;}
-   const type=recorder.mimeType||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
-   const a=document.getElementById('dlLink');a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download='cartoon-avatar-video.'+ext;
-   document.getElementById('dl').style.display='block';
-   setStatus('🎉 ভিডিও ready! নিচে ডাউনলোড করো');
+   recording=false;recBtn.classList.remove('on');capTrack=null;
+   if(mic){mic.getTracks().forEach(t=>t.stop());mic=null;}
+   const type=recorder.mimeType||'video/webm';
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob(chunks,{type}));
+   a.download='cartoon-avatar.'+(type.includes('mp4')?'mp4':'webm');
+   a.click();
   };
-  recorder.start(500);recording=true;
-  document.getElementById('dl').style.display='none';
-  mainBtn.classList.add('rec');mainBtn.textContent='⏹ রেকর্ড বন্ধ করো';
-  setStatus('🔴 রেকর্ড হচ্ছে… কথা বলো!');
- }catch(e){showErr('রেকর্ড শুরু হয়নি। ('+(e.name||e)+')');}
-}
-mainBtn.addEventListener('click',()=>{if(!running)startCamera();else toggleRecord();});
-flipBtn.addEventListener('click',()=>{facing=facing==='user'?'environment':'user';startCamera();});
-shotBtn.addEventListener('click',()=>{const a=document.createElement('a');a.download='cartoon-avatar.png';a.href=canvas.toDataURL('image/png');a.click();});
-bgBtn.addEventListener('click',()=>{green=!green;bgBtn.classList.toggle('on',green);});
+  recorder.start(500);recording=true;recBtn.classList.add('on');draw();
+ }catch(e){}
+});
 </script>
-</body>
-</html>
+</body></html>
