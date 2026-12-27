@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: tih-store-payment
+    runtime: node
+    plan: free
+    rootDir: payment-backend
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: STORE_ORIGIN
+        value: https://three-idiots-hometown.github.io
+      - key: ADVANCE_AMOUNT
+        value: "300"
+      - key: UDDOKTAPAY_BASE_URL
+        sync: false
+      - key: UDDOKTAPAY_API_KEY
+        sync: false
+      - key: ORDER_SHEET_WEBHOOK_URL
+        sync: false
+      - key: NOTIFY_WEBHOOK_URL
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
