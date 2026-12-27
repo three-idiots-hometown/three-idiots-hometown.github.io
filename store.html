@@ -700,7 +700,7 @@ function checkout(){
         <textarea name="instructions" placeholder="অর্ডার সম্পর্কে বিশেষ কোনো নির্দেশনা থাকলে লিখুন"></textarea>
 
         <h3>💳 Payment Information</h3>
-        <p style="font-size:14px;color:#ddd">অর্ডার কনফার্ম করতে ৳৩০০ অগ্রিম পেমেন্ট করুন। Payment method select kore Confirm Order chaple payment page-e niye jabe (bKash/Nagad/Rocket auto-verify).</p><p id="paymentStatus" style="font-size:13px;color:#ffd54f;margin-top:6px"></p>
+        <p style="font-size:14px;color:#ddd">অর্ডার কনফার্ম করতে ৳৩০০ অগ্রিম পেমেন্ট করুন। Payment method select kore Confirm Order chaple payment step asbe. Nijer bKash/Nagad/Rocket app theke ৳৩০০ pathaben, Reference-e Order ID likhben. Website kokhono PIN chaibe na.</p><p id="paymentStatus" style="font-size:13px;color:#ffd54f;margin-top:6px"></p>
         <div class="payment-info">
           <p>পেমেন্ট নম্বর:</p>
           <div class="payment-number">01975480033</div>
@@ -735,9 +735,33 @@ function choosePayment(method){
   document.getElementById("selectedPayment").textContent=method+" নির্বাচিত হয়েছে। 01975480033 নম্বরে ৳৩০০ অগ্রিম পাঠান।";
 }
 
-/* PAYMENT SYSTEM (UddoktaPay auto-verify via backend; manual fallback) */
-const PAYMENT_API_BASE=""; // Render backend URL bosale auto payment chalu hobe
+/* PAYMENT SYSTEM — own free SMS-verify (no third-party gateway).
+   Customer pays personal bKash/Nagad/Rocket with Reference = Order ID;
+   backend matches payment SMS and confirms. Manual WhatsApp fallback. */
+const PAYMENT_API_BASE=""; // Render backend URL bosale auto-verify chalu hobe
 const ORDER_WHATSAPP="8801975480033";
+const PAY_NUMBER="01975480033";
+let payPollTimer=null;
+function copyText(t,btn){
+  const done=()=>{ if(btn){const o=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=o,1500);} };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(()=>{}); }
+}
+
+const WALLET_APPS={
+  bKash:{pkg:"com.bKash.customerapp",label:"bKash app khulun"},
+  Nagad:{pkg:"com.konasl.nagad",label:"Nagad app khulun"},
+  Rocket:{pkg:"com.dbbl.mbs.apps.main",label:"Rocket app khulun"}
+};
+function openWalletApp(method){
+  const app=WALLET_APPS[method]; if(!app) return;
+  const isAndroid=/Android/i.test(navigator.userAgent);
+  if(isAndroid){
+    // Official app-er dike niye jay; app na thakle Play Store fallback.
+    window.location.href="intent://#Intent;package="+app.pkg+";scheme=https;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+app.pkg)+";end";
+  }else{
+    alert(method+" app ta phone theke khulun. Number ar Reference copy kore payment korun.");
+  }
+}
 async function confirmOrder(event){
   event.preventDefault();
   const form=event.target;
@@ -753,51 +777,63 @@ async function confirmOrder(event){
     total:getTotal(), advance:300, paymentMethod:data.get("paymentMethod"),
     transactionId:(data.get("transactionId")||"").trim()
   };
-  const status=document.getElementById("paymentStatus");
-  if(PAYMENT_API_BASE){
-    if(status) status.textContent="Payment page toiri hocche, ektu opekkha korun...";
-    try{
-      const r=await fetch(PAYMENT_API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-      const j=await r.json();
-      if(j.payment_url){ window.location.href=j.payment_url; return; }
-      if(status) status.textContent=j.setupPending?"Auto payment setup ekhono baki. Nicher WhatsApp button-e order pathan, manual payment korun.":"Payment session hoyni. WhatsApp-e order pathan ba abar try korun.";
-    }catch(e){ if(status) status.textContent="Payment server-e jogajog hoyni. WhatsApp-e order pathan."; }
-  } else if(status){
-    status.textContent="Auto payment setup ekhono baki. Manual payment kore WhatsApp button-e order pathan.";
-  }
   const orderText=["Order ID: "+orderId,"Customer: "+payload.customer.fullName,"Phone: "+payload.customer.phone,
     "WhatsApp: "+(payload.customer.whatsapp||"Not provided"),"Email: "+(payload.customer.email||"Not provided"),
     "Division: "+payload.customer.division,"District: "+payload.customer.district,"Upazila: "+payload.customer.upazila,
     "Address: "+payload.customer.address,"Special Instructions: "+(payload.customer.instructions||"None"),
-    "Payment Method: "+payload.paymentMethod,"Advance: ৳300","Transaction ID: "+(payload.transactionId||"Auto/manual pending"),
+    "Payment Method: "+payload.paymentMethod,"Advance: ৳300","Reference: "+orderId,
+    "Transaction ID: "+(payload.transactionId||"Pending"),
     "Total: ৳"+payload.total,"","Products:",
     ...payload.items.map(i=>i.name+" | Size: "+i.size+" | Qty: "+i.qty)].join("\n");
   const box=document.querySelector(".checkout-box");
-  if(box){
-    box.innerHTML=`<h2>✅ Order Ready</h2>
-      <p>Order ID: <b>${orderId}</b></p>
-      <p style="color:#ddd;font-size:14px;margin:10px 0">৳৩০০ অগ্রিম ${payload.paymentMethod}-এ 01975480033 নম্বরে পাঠিয়ে নিচের button-এ order-টি WhatsApp-এ পাঠান। Auto payment setup শেষ হলে এই step-টাই payment page-এ নিয়ে যাবে।</p>
-      <div class="checkout-actions">
-        <button class="primary" onclick="window.open('https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(orderText)}','_blank')">WhatsApp-e Order Pathan</button>
-        <button class="close-checkout" onclick="document.getElementById('paymentModal').remove()">Close</button>
-      </div>`;
+  if(!box) return;
+  box.innerHTML=`<h2>💳 Payment Step</h2>
+    <p style="color:#ddd;font-size:14px">Order ID: <b>${orderId}</b></p>
+    <div class="payment-info">
+      <p>${payload.paymentMethod}-এ অগ্রিম পাঠান:</p>
+      <div class="payment-number">৳300</div>
+      <p style="margin-top:10px">নম্বর: <b>${PAY_NUMBER}</b>
+        <button type="button" class="close-checkout" onclick="copyText('${PAY_NUMBER}',this)">Copy Number</button></p>
+      <p style="margin-top:10px">Reference-এ লিখুন: <b>${orderId}</b>
+        <button type="button" class="close-checkout" onclick="copyText('${orderId}',this)">Copy Reference</button></p>
+      <p style="color:#ffd54f;font-size:13px;margin-top:12px">নিজের ${payload.paymentMethod} app খুলে Send Money / Payment করে ৳300 পাঠান, Reference-এ Order ID দিন। এই website কখনো আপনার PIN চাইবে না — PIN শুধু নিজের app-এ দেবেন।</p>
+      <div class="checkout-actions" style="margin-top:14px">
+        <button type="button" class="primary" onclick="openWalletApp('${payload.paymentMethod}')">${payload.paymentMethod} app khulun</button>
+        <button type="button" class="close-checkout" onclick="copyText('${PAY_NUMBER} ৳300 Reference: ${orderId}',this)">Sob Copy Korun</button>
+      </div>
+      <p style="color:#bbb;font-size:12px;margin-top:8px">App khulle Send Money-te giye number, ৳300 ar Reference bosan. Payment hole ei page-ei auto confirm dekhabe.</p>
+    </div>
+    <p id="payWait" style="color:#d6b2ff;margin:14px 0">${PAYMENT_API_BASE?"⏳ Payment check hocche… payment korlei ekhane confirm dekhabe.":"Payment kore niche WhatsApp button-e order pathan, amra check kore confirm korbo."}</p>
+    <div class="checkout-actions">
+      <button class="primary" onclick="window.open('https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(orderText)}','_blank')">WhatsApp-e Order Pathan</button>
+      <button class="close-checkout" onclick="if(payPollTimer)clearInterval(payPollTimer);document.getElementById('paymentModal').remove()">Close</button>
+    </div>`;
+  box.scrollTop=0;
+  if(PAYMENT_API_BASE){
+    try{ await fetch(PAYMENT_API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}); }catch(e){}
+    let tries=0;
+    payPollTimer=setInterval(async()=>{
+      tries++;
+      try{
+        const r=await fetch(PAYMENT_API_BASE+"/api/orders/"+orderId+"/status");
+        const j=await r.json();
+        if(j.status==="paid"){
+          clearInterval(payPollTimer);
+          box.innerHTML=`<h2>✅ Payment Confirm!</h2>
+            <p style="color:#ddd;margin:10px 0">Order ID: <b>${orderId}</b> — ৳300 advance peyechi. Dhonnobad! Baki taka deliveryr somoy.</p>
+            <div class="checkout-actions"><button class="primary" onclick="document.getElementById('paymentModal').remove()">Thik Ache</button></div>`;
+        }else if(j.status==="manual_check"){
+          const w=document.getElementById("payWait");
+          if(w) w.textContent="Payment peyechi, check kore confirm kora hocche. WhatsApp-e order-ta pathiye rakhun.";
+        }
+      }catch(e){}
+      if(tries>60){ clearInterval(payPollTimer);
+        const w=document.getElementById("payWait");
+        if(w) w.textContent="Auto check-e deri hocche. WhatsApp button-e order pathan, manual confirm kora hobe.";
+      }
+    },5000);
   }
 }
-/* payment return banner */
-(function(){
-  const q=new URLSearchParams(location.search);
-  if(q.get("payment")==="success"){
-    const d=document.createElement("div");
-    d.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#123d22;color:#fff;padding:14px;border-radius:12px;text-align:center";
-    d.textContent="✅ Payment complete! Order ID: "+(q.get("order")||"")+" — dhonnobad!";
-    document.body.appendChild(d);
-  } else if(q.get("payment")==="cancelled"){
-    const d=document.createElement("div");
-    d.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#4a1420;color:#fff;padding:14px;border-radius:12px;text-align:center";
-    d.textContent="Payment cancel hoyeche. Abar try korte cart theke checkout korun.";
-    document.body.appendChild(d);
-  }
-})();
 
 /* GOPAL AI SYSTEM */
 (function(){

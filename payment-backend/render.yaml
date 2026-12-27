@@ -11,13 +11,9 @@ services:
         value: https://three-idiots-hometown.github.io
       - key: ADVANCE_AMOUNT
         value: "300"
-      - key: UDDOKTAPAY_BASE_URL
-        sync: false
-      - key: UDDOKTAPAY_API_KEY
-        sync: false
+      - key: SMS_WEBHOOK_SECRET
+        generateValue: true
       - key: ORDER_SHEET_WEBHOOK_URL
         sync: false
       - key: NOTIFY_WEBHOOK_URL
-        sync: false
-      - key: PUBLIC_BASE_URL
         sync: false
