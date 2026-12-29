@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অর্ডার | AI Master Series</title><meta name="description" content="AI Master Series — Habibur Rahman Habib"><style>:root{--bg:#070510;--gold:#f5c451;--gold2:#ffe29a;--vio:#7c3aed;--txt:#f6f1ff;--mut:#b9aed6;--card:rgba(255,255,255,.06);--line:rgba(245,196,81,.35)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font-family:system-ui,'Noto Sans Bengali',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.65}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(60% 50% at 20% 0%,rgba(124,58,237,.55),transparent 60%),radial-gradient(50% 40% at 90% 20%,rgba(245,196,81,.28),transparent 60%),radial-gradient(70% 60% at 50% 110%,rgba(59,7,100,.8),transparent 65%),linear-gradient(160deg,#0b0620,#070510 55%,#12071f);animation:bgmove 14s ease-in-out infinite alternate}
+@keyframes bgmove{to{filter:hue-rotate(18deg) brightness(1.12)}}
+.stars{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(2px 2px at 20% 30%,#fff9,transparent),radial-gradient(1.5px 1.5px at 70% 15%,#ffe29a99,transparent),radial-gradient(2px 2px at 85% 60%,#fff7,transparent),radial-gradient(1.5px 1.5px at 35% 75%,#c4b5fd99,transparent),radial-gradient(2px 2px at 55% 45%,#fff6,transparent);animation:tw 5s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.45}}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,5,16,.72);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;padding:14px 18px}.logo{font-weight:900;letter-spacing:.08em}.logo b{color:var(--gold)}
+.menu{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.menu a{color:var(--txt);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px}.menu a:hover,.menu a.on{background:linear-gradient(90deg,var(--vio),#b45309);color:#fff}
+.wrap{max-width:1180px;margin:auto;padding:28px 18px 90px}
+.hero{text-align:center;padding:54px 0 20px;animation:up .8s ease both}@keyframes up{from{opacity:0;transform:translateY(26px)}}
+.pill{display:inline-block;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:7px 16px;background:rgba(245,196,81,.08);font-weight:700}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.15;margin:20px 0}.gold{background:linear-gradient(90deg,var(--gold),#fff3c4,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(28px,4.5vw,44px);margin:10px 0 14px}.lead{color:var(--mut);font-size:19px;max-width:780px;margin:0 auto}
+.covers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:38px auto;max-width:920px;perspective:900px}
+.covers figure{animation:float 5s ease-in-out infinite}.covers figure:nth-child(2){animation-delay:.6s}.covers figure:nth-child(3){animation-delay:1.2s}.covers figure:nth-child(4){animation-delay:1.8s}
+@keyframes float{50%{transform:translateY(-12px) rotateY(-4deg)}}
+.covers img,.card img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 34px rgba(245,196,81,.18);display:block}
+.btn{display:inline-block;background:linear-gradient(90deg,#f59e0b,var(--gold));color:#1a1000;font-weight:900;text-decoration:none;padding:15px 28px;border-radius:999px;box-shadow:0 12px 34px rgba(245,196,81,.35);border:0;cursor:pointer;font-size:17px}.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line);box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:26px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;backdrop-filter:blur(8px);transition:transform .35s,box-shadow .35s}.card:hover{transform:translateY(-8px);box-shadow:0 24px 50px rgba(0,0,0,.5),0 0 30px rgba(124,58,237,.35)}
+.price{font-size:30px;color:var(--gold);font-weight:900}.mut{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:30px 0}.stat{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.stat b{font-size:34px;color:var(--gold);display:block}
+.writer{display:grid;grid-template-columns:320px 1fr;gap:30px;align-items:center}.writer img{width:100%;border-radius:24px;border:2px solid var(--gold);box-shadow:0 0 50px rgba(245,196,81,.35)}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:12px 0}summary{cursor:pointer;font-weight:800;font-size:18px}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);margin:6px 0 16px;font-size:16px}label{font-weight:700}
+.sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(10,6,24,.9);border:1px solid var(--gold);border-radius:999px;padding:10px 10px 10px 22px;backdrop-filter:blur(12px)}
+footer{text-align:center;color:var(--mut);padding:40px 18px 110px;border-top:1px solid var(--line)}
+.reveal{animation:up .8s ease both}.search{max-width:560px;margin:20px auto}
+@media(max-width:760px){.covers{grid-template-columns:repeat(2,1fr)}.writer{grid-template-columns:1fr}.nav{flex-direction:column;gap:8px}.menu{margin:0;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px}.menu a{padding:7px 10px;font-size:14px;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head>
+<body><div class="bg"></div><div class="stars"></div>
+<header><nav class="nav"><div class="logo">HRH <b>PUBLICATION</b></div><div class="menu"><a href="index.html" class="">হোম</a><a href="books.html" class="">বইসমূহ</a><a href="preview.html" class="">প্রিভিউ</a><a href="writer.html" class="">লেখক</a><a href="achievements.html" class="">অর্জন</a><a href="order.html" class="on">অর্ডার / FAQ</a></div></nav></header>
+<main class="wrap"><section class="hero"><span class="pill">অর্ডার</span><h1>অর্ডার <span class="gold">করুন</span></h1><p class="lead">PDF বই — পেমেন্ট নিশ্চিত হলেই WhatsApp / ইমেইলে পাঠানো হবে।</p></section>
+<div class="grid"><div class="card"><h3>ধাপ ১</h3><p class="mut">ফর্ম পূরণ করে WhatsApp-এ অর্ডার পাঠান।</p></div>
+<div class="card"><h3>ধাপ ২</h3><p class="mut">উত্তরে bKash/Nagad নম্বর পাবেন, পেমেন্ট করুন।</p></div>
+<div class="card"><h3>ধাপ ৩</h3><p class="mut">TrxID পাঠালেই PDF বই পাঠানো হবে।</p></div></div>
+<form class="card" id="orderForm"><label>কোনটি নিতে চান?</label>
+<select id="product" onchange="upd()"><option value="package">Complete Package (৩টি বই) — ৳৩৯৯</option>
+<option value="book1">Book 1: Prompt for Using AI — ৳১৯৯</option><option value="book2">Book 2: Create Website and Video with AI — ৳১৯৯</option>
+<option value="book3">Book 3: Masterclass of AI A to Z — ৳১৯৯</option><option value="book4">Book 4: Expert Edition — ৳১৯৯</option></select>
+<label>আপনার নাম *</label><input id="name" required placeholder="আপনার পুরো নাম">
+<label>মোবাইল / WhatsApp নম্বর *</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX">
+<label>ইমেইল</label><input id="email" type="email" placeholder="you@example.com">
+<label>পেমেন্ট মাধ্যম</label><select id="pay"><option>bKash</option><option>Nagad</option></select>
+<label>TrxID (পেমেন্ট করে থাকলে)</label><input id="trx">
+<label>কিছু বলতে চাইলে</label><textarea id="note" rows="2"></textarea>
+<div class="price" id="totalBox">মোট: ৳৩৯৯</div>
+<button class="btn" style="width:100%;margin-top:16px" type="submit">WhatsApp-এ অর্ডার পাঠান</button></form>
+<section><h2>সাধারণ জিজ্ঞাসা</h2>
+<details><summary>বইগুলো কীভাবে পাবো?</summary><p>PDF আকারে WhatsApp বা ইমেইলে, সব ডিভাইসে পড়া যাবে।</p></details>
+<details><summary>পেমেন্ট কীভাবে করবো?</summary><p>bKash/Nagad-এ, অর্ডারের উত্তরে নম্বর দেওয়া হবে।</p></details>
+<details><summary>আমি একদম নতুন, বুঝতে পারবো তো?</summary><p>হ্যাঁ, সহজ বাংলায় ধাপে ধাপে সাজানো। Expert-দের জন্য Book 4।</p></details></section>
+<script>const prices={package:399,book1:199,book2:199,book3:199,book4:199};
+const names={package:'Complete Package (3 books)',book1:'Book 1',book2:'Book 2',book3:'Book 3',book4:'Book 4 Expert'};
+function upd(){document.getElementById('totalBox').textContent='মোট: ৳'+prices[document.getElementById('product').value]}
+let q=new URLSearchParams(location.search).get('book');if(q&&prices[q]){document.getElementById('product').value=q;upd()}
+document.getElementById('orderForm').addEventListener('submit',e=>{e.preventDefault();let p=document.getElementById('product').value;
+let msg=['AI Master Series অর্ডার','বই: '+names[p],'মূল্য: ৳'+prices[p],'নাম: '+document.getElementById('name').value,'মোবাইল: '+document.getElementById('phone').value,'ইমেইল: '+document.getElementById('email').value,'পেমেন্ট: '+document.getElementById('pay').value,'TrxID: '+document.getElementById('trx').value,'নোট: '+document.getElementById('note').value].join('\n');
+location.href='https://wa.me/8801928074636?text='+encodeURIComponent(msg)})</script></main>
+<div class="sticky"><span>প্যাকেজ <b style="color:var(--gold)">৳৩৯৯</b></span><a class="btn" href="order.html">অর্ডার করুন</a></div>
+<footer><b style="color:var(--gold)">AI MASTER SERIES</b><br>লেখক: Habibur Rahman Habib • HRH Publication<br>যোগাযোগ (WhatsApp): 01928-074636<br>© 2026 HRH Publication</footer>
+</body></html>
