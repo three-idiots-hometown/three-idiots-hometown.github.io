@@ -37,28 +37,28 @@ footer{text-align:center;color:var(--mut);padding:40px 18px 110px;border-top:1px
 <div class="card"><h3>ধাপ ২</h3><p class="mut">উত্তরে bKash/Nagad নম্বর পাবেন, পেমেন্ট করুন।</p></div>
 <div class="card"><h3>ধাপ ৩</h3><p class="mut">TrxID পাঠালেই PDF বই পাঠানো হবে।</p></div></div>
 <form class="card" id="orderForm"><label>কোনটি নিতে চান?</label>
-<select id="product" onchange="upd()"><option value="package">Complete Package (৩টি বই) — ৳৩৯৯</option>
+<select id="product" onchange="upd()"><option value="package">AI Master Series Combo (৩টি বই) — ৳২৯৯</option>
 <option value="book1">Book 1: Prompt for Using AI — ৳১৯৯</option><option value="book2">Book 2: Create Website and Video with AI — ৳১৯৯</option>
-<option value="book3">Book 3: Masterclass of AI A to Z — ৳১৯৯</option><option value="book4">Book 4: Expert Edition — ৳১৯৯</option></select>
+<option value="book3">Book 3: Masterclass of AI A to Z — ৳১৯৯</option><option value="expert">AI Expert: Claude আর Muse গোপন হ্যাকস + A-Z FREE (New Year Offer, ৩ জানুয়ারি পর্যন্ত) — ৳৩৫০</option><option value="book4">AI Expert: AI চালানোর মাস্টারক্লাস A to Z — ৳১৫০</option></select>
 <label>আপনার নাম *</label><input id="name" required placeholder="আপনার পুরো নাম">
 <label>মোবাইল / WhatsApp নম্বর *</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX">
 <label>ইমেইল</label><input id="email" type="email" placeholder="you@example.com">
 <label>পেমেন্ট মাধ্যম</label><select id="pay"><option>bKash</option><option>Nagad</option></select>
 <label>TrxID (পেমেন্ট করে থাকলে)</label><input id="trx">
 <label>কিছু বলতে চাইলে</label><textarea id="note" rows="2"></textarea>
-<div class="price" id="totalBox">মোট: ৳৩৯৯</div>
+<div class="price" id="totalBox">মোট: ৳২৯৯</div>
 <button class="btn" style="width:100%;margin-top:16px" type="submit">WhatsApp-এ অর্ডার পাঠান</button></form>
 <section><h2>সাধারণ জিজ্ঞাসা</h2>
 <details><summary>বইগুলো কীভাবে পাবো?</summary><p>PDF আকারে WhatsApp বা ইমেইলে, সব ডিভাইসে পড়া যাবে।</p></details>
 <details><summary>পেমেন্ট কীভাবে করবো?</summary><p>bKash/Nagad-এ, অর্ডারের উত্তরে নম্বর দেওয়া হবে।</p></details>
 <details><summary>আমি একদম নতুন, বুঝতে পারবো তো?</summary><p>হ্যাঁ, সহজ বাংলায় ধাপে ধাপে সাজানো। Expert-দের জন্য Book 4।</p></details></section>
-<script>const prices={package:399,book1:199,book2:199,book3:199,book4:199};
-const names={package:'Complete Package (3 books)',book1:'Book 1',book2:'Book 2',book3:'Book 3',book4:'Book 4 Expert'};
+<script>const prices={package:299,book1:199,book2:199,book3:199,book4:150,expert:350};
+const names={package:'AI Master Series Combo (3 books)',book1:'Book 1',book2:'Book 2',book3:'Book 3',book4:'AI Expert A-Z',expert:'AI Expert Claude+Muse Gopon Hacks + A-Z FREE (New Year Offer)'};
 function upd(){document.getElementById('totalBox').textContent='মোট: ৳'+prices[document.getElementById('product').value]}
 let q=new URLSearchParams(location.search).get('book');if(q&&prices[q]){document.getElementById('product').value=q;upd()}
 document.getElementById('orderForm').addEventListener('submit',e=>{e.preventDefault();let p=document.getElementById('product').value;
 let msg=['AI Master Series অর্ডার','বই: '+names[p],'মূল্য: ৳'+prices[p],'নাম: '+document.getElementById('name').value,'মোবাইল: '+document.getElementById('phone').value,'ইমেইল: '+document.getElementById('email').value,'পেমেন্ট: '+document.getElementById('pay').value,'TrxID: '+document.getElementById('trx').value,'নোট: '+document.getElementById('note').value].join('\n');
 location.href='https://wa.me/8801928074636?text='+encodeURIComponent(msg)})</script></main>
-<div class="sticky"><span>প্যাকেজ <b style="color:var(--gold)">৳৩৯৯</b></span><a class="btn" href="order.html">অর্ডার করুন</a></div>
+<div class="sticky"><span>AI Master Combo <b style="color:var(--gold)">৳২৯৯</b></span><a class="btn" href="order.html">অর্ডার করুন</a></div>
 <footer><b style="color:var(--gold)">AI MASTER SERIES</b><br>লেখক: Habibur Rahman Habib • HRH Publication<br>যোগাযোগ (WhatsApp): 01928-074636<br>© 2026 HRH Publication</footer>
 </body></html>
