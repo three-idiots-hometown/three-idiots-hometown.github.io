@@ -558,7 +558,7 @@
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
       }
-    </style>
+    .gift-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;background:rgba(127,92,255,.10);border-radius:12px}.gift-item b{font-size:15px}.gift-item small{display:block;opacity:.75}.gift-dl{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ffe18a,#e9ae37);color:#291b2b;white-space:nowrap}.modal{max-width:min(560px,94vw)!important}</style>
   <link rel="stylesheet" href="./diamond-agent.css">
 </head>
   <body>
@@ -706,12 +706,12 @@
           </div>
           <div>
             <h2>Mystery Gift Vault</h2>
-            <p>One sealed premium gift for each celebrant.</p>
+            <p>12 real downloadable gifts for each celebrant — poster, wallpaper, letter, card & more. Click, download, keep forever.</p>
           </div>
         </div>
         <div class="vault-note">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <span>The house rule: every gift stays locked until its owner&rsquo;s birthday. On the day itself, the seal breaks and the gift opens right here. No peeking before that &mdash; the surprise is the whole point.</span>
+          <span>The house rule: all 12 gifts stay locked until its owner&rsquo;s birthday. On the day itself, click and download every gift right here — real files, nothing imaginary. No peeking before that &mdash; the surprise is the whole point.</span>
         </div>
         <div class="gifts" id="gifts"></div>
       </section>
@@ -730,7 +730,7 @@
         </div>
         <h3 id="modalTitle">Happy Birthday!</h3>
         <p class="m-gift" id="modalGift"></p>
-        <p class="m-msg" id="modalMsg"></p>
+        <p class="m-msg" id="modalMsg"></p><div id="giftList" style="text-align:left;max-height:46vh;overflow:auto;margin:12px 0"></div>
         <button class="btn" id="modalClose" type="button">Wonderful!</button>
       </div>
     </div>
@@ -755,8 +755,7 @@
             photoAlt: "Habib's profile picture from the homepage \u2014 wearing his black Everything 07 hoodie",
             vip: true,
             fun: "The boss of the gang and the most premium profile of the house. His birthday opens the year \u2014 so the party has to start the year with a bang.",
-            gift: "A premium flagship smartwatch, plus a VIP dinner treat for the whole gang at a top restaurant in town.",
-            giftMsg: "For the boss himself \u2014 the most premium gift of the vault, saved for the very first day of the year. Happy birthday, Habib!"
+            giftMsg: "12 ta real gift tomar jonno — ekta ekta kore download kore nao!"
           },
           {
             id: "kedu",
@@ -771,8 +770,7 @@
             photoAlt: "Kedu's profile picture \u2014 a white cat wearing a black bow",
             vip: false,
             fun: "The gang's official Comedy Queen. If Kedu is at the party, nobody stops laughing \u2014 the birthday roast is guaranteed.",
-            gift: "A professional wireless microphone set, plus front-row tickets to a live comedy show for the whole gang.",
-            giftMsg: "For the Comedy Queen \u2014 gear worthy of the stage, because the whole hometown is the audience. Happy birthday, Kedu!"
+            giftMsg: "12 ta real gift tomar jonno — ekta ekta kore download kore nao!"
           },
           {
             id: "partho",
@@ -787,8 +785,7 @@
             photoAlt: "Partho Dada's profile picture from the homepage \u2014 wearing sunglasses",
             vip: false,
             fun: "Confidence level: unlimited. Partho Dada walks into his own birthday party like he owns the place \u2014 honestly, on that day, he does.",
-            gift: "A premium gift hamper \u2014 designer sunglasses, a luxury perfume and a leather wallet, packed in a signature box.",
-            giftMsg: "For the most confident man in the hometown \u2014 only premium will do. Happy birthday, Partho Dada!"
+            giftMsg: "12 ta real gift tomar jonno — ekta ekta kore download kore nao!"
           }
         ];
 
@@ -1096,14 +1093,51 @@
         });
 
         /* ----- Gift reveal modal ----- */
+        var GIFTS=[
+         ["Birthday Poster","Premium poster with your name","poster"],["Phone Wallpaper","1080x1920 wallpaper for your phone","wallpaper"],
+         ["Story Poster","Facebook/WhatsApp story size","story"],["Greeting Card","Beautiful birthday card","card"],
+         ["Birthday Letter","Heartfelt letter, download & keep","letter"],["Winner Certificate","Official birthday certificate","certificate"],
+         ["DP Frame","Profile picture frame poster","dp"],["Quote Card","Motivational quote card","quote"],
+         ["Party Invitation","Invitation card for your party","invite"],["Calendar Card","Your special day calendar card","calendar"],
+         ["Thank You Card","Thank-you card for your friends","thanks"],["Royal Name Art","Golden royal name artwork","royal"]];
+        function drawGift(m,g){
+          var c=document.createElement("canvas");var tall=(g[2]==="wallpaper"||g[2]==="story");
+          c.width=tall?1080:1200;c.height=tall?1920:1500;var x=c.getContext("2d");
+          var gr=x.createLinearGradient(0,0,c.width,c.height);gr.addColorStop(0,"#1b1035");gr.addColorStop(.55,m.accentHex);gr.addColorStop(1,"#120a24");
+          x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);
+          for(var i=0;i<140;i++){x.fillStyle="rgba(255,255,255,"+(Math.random()*.7+.2)+")";x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*4+1,0,7);x.fill();}
+          x.strokeStyle="#ffd66b";x.lineWidth=10;x.strokeRect(36,36,c.width-72,c.height-72);
+          x.textAlign="center";x.fillStyle="#ffd66b";x.font="800 54px Arial";x.fillText("HAPPY BIRTHDAY",c.width/2,c.height*.22);
+          x.fillStyle="#fff";x.font="900 92px Arial";
+          var nm=m.name.split(" ");x.fillText(nm[0],c.width/2,c.height*.34);if(nm.length>1)x.fillText(nm.slice(1).join(" "),c.width/2,c.height*.34+105);
+          x.font="700 44px Arial";x.fillStyle="#ffe9a8";x.fillText(g[0],c.width/2,c.height*.56);
+          x.font="400 36px Arial";x.fillStyle="#fff";
+          var lines=g[2]==="letter"?["Dear "+m.short+",","Today is your day.","May Allah bless you with health,","success and endless happiness.","- Three Idiots Hometown"]:g[2]==="certificate"?["This certificate is proudly","presented to "+m.short,"for being the star of","Three Idiots Hometown."]:["Three Idiots Hometown","Made with love for you"];
+          lines.forEach(function(L,i){x.fillText(L,c.width/2,c.height*.65+i*54);});
+          x.font="800 40px Arial";x.fillStyle="#ffd66b";x.fillText(MONTHS[m.month-1]+" "+m.day,c.width/2,c.height*.9);
+          return c;
+        }
+        function downloadGift(m,g){
+          if(g[2]==="letter"){
+            var t="Happy Birthday, "+m.name+"!\n\nDear "+m.short+",\n\nToday is your special day. May Allah bless you with health, success, happiness and a long beautiful life. You are not just a member of Three Idiots Hometown, you are family.\n\nWith love,\nThree Idiots Hometown\n"+MONTHS[m.month-1]+" "+m.day;
+            var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=m.id+"-birthday-letter.txt";a.click();return;
+          }
+          var c=drawGift(m,g);var a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=m.id+"-"+g[2]+".png";a.click();
+        }
         function openGift(m) {
           document.getElementById("modalTitle").textContent = "Happy Birthday, " + m.short + "!";
-          document.getElementById("modalGift").textContent = m.gift;
+          document.getElementById("modalGift").textContent = "Tomar 12 ta real gift ready! Protita Download chaplei file peye jaba.";
           document.getElementById("modalMsg").textContent = m.giftMsg;
+          var list=document.getElementById("giftList");list.innerHTML="";
+          GIFTS.forEach(function(g,i){
+            var d=document.createElement("div");d.className="gift-item";
+            d.innerHTML="<div><b>"+(i+1)+". "+g[0]+"</b><small>"+g[1]+"</small></div>";
+            var b=document.createElement("button");b.className="gift-dl";b.textContent="Download";
+            b.addEventListener("click",function(){downloadGift(m,g);toast(g[0]+" download hocche!");});
+            d.appendChild(b);list.appendChild(d);
+          });
           overlay.hidden = false;
           burst(window.innerWidth / 2, window.innerHeight / 3, 130);
-          setTimeout(function () { burst(window.innerWidth / 4, window.innerHeight / 2, 70); }, 180);
-          setTimeout(function () { burst(window.innerWidth * 3 / 4, window.innerHeight / 2, 70); }, 340);
         }
         document.getElementById("modalClose").addEventListener("click", function () { overlay.hidden = true; });
         overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.hidden = true; });
